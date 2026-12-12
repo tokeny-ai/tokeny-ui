@@ -280,7 +280,7 @@ function DocsApp({
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1600px]">
+      <div className="flex w-full">
         {/* Mobile Backdrop */}
         {sidebarOpen && (
           <div
