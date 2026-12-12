@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   AiCopilotHeader,
+  AiPromptBar,
   AiProposalCard,
   AiSettingsDrawer,
   Badge,
@@ -768,6 +769,31 @@ export function EcosystemDemoSection({ id }: { id: string }) {
                   </Button>
                 </div>
               </ErrorBoundary>
+            </div>
+          </DemoBox>
+
+          <DemoBox
+            fullWidth
+            title="AiPromptBar 一句话 AI 快速生成栏（SM / MD / LG 等距内嵌按钮）"
+            description="严格对齐 32 / 36 / 42px 三档控件高度，内嵌提交按钮上/右/下三边保持 3px/4px 精准等距。"
+            code={`<AiPromptBar size="md" placeholder="一句话描述架构或流程，回车由 AI 生成..." actionLabel="AI 生成" onSubmit={handleSubmit} />`}
+          >
+            <div className="space-y-3">
+              <AiPromptBar
+                size="sm"
+                placeholder="SM 32px：紧凑工具栏内嵌 AI 提示词..."
+                onSubmit={(val) => toast.push({ tone: 'brand', title: `SM 提交：${val || '（空输入）'}` })}
+              />
+              <AiPromptBar
+                size="md"
+                placeholder="MD 36px：一句话描述架构或流程，回车由 AI 生成..."
+                onSubmit={(val) => toast.push({ tone: 'brand', title: `MD 提交：${val || '（空输入）'}` })}
+              />
+              <AiPromptBar
+                size="lg"
+                placeholder="LG 42px：首屏 Hero 或大卡片 AI 入口..."
+                onSubmit={(val) => toast.push({ tone: 'brand', title: `LG 提交：${val || '（空输入）'}` })}
+              />
             </div>
           </DemoBox>
         </div>

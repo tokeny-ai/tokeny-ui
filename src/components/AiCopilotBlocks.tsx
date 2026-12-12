@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -21,9 +21,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { cn } from '../lib/cn';
+import type { Size } from '../lib/types';
 import { useEscapeStack } from '../lib/useEscapeStack';
 import { Button } from './Button';
 import { Select } from './Select';
+import { useTokenyTheme } from './ThemeProvider';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * 1. AiCopilotHeader (Multi-session switcher, rename, dock/float toggle, BYOK dot)
@@ -622,6 +624,163 @@ export function AiSettingsDrawer({
           </Button>
         </div>
       </div>
+    </form>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 4. AiPromptBar (Single-line AI quick-create prompt bar with flush action button)
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+export interface AiPromptBarProps {
+  /** 受控输入值 */
+  value?: string;
+  /** 非受控默认值 */
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onSubmit?: (value: string) => void;
+  placeholder?: string;
+  actionLabel?: ReactNode;
+  leadingIcon?: ReactNode;
+  size?: Size;
+  loading?: boolean;
+  disabled?: boolean;
+  clearable?: boolean;
+  inputRef?: RefObject<HTMLInputElement | null>;
+  testId?: string;
+  inputTestId?: string;
+  submitTestId?: string;
+  className?: string;
+}
+
+const PROMPT_BAR_SIZES: Record<
+  Size,
+  { shell: string; icon: string; input: string; button: string; clear: string }
+> = {
+  sm: {
+    shell: 'h-8 rounded-[9px] p-[3px] pl-2.5 gap-1.5',
+    icon: 'h-3.5 w-3.5',
+    input: 'text-xs',
+    button: 'h-[24px] rounded-[6px] px-2.5 text-[11.5px] gap-1',
+    clear: 'h-5 w-5',
+  },
+  md: {
+    shell: 'h-9 rounded-[10px] p-[3px] pl-3 gap-2',
+    icon: 'h-4 w-4',
+    input: 'text-[13px]',
+    button: 'h-[28px] rounded-[7px] px-3 text-xs gap-1.5',
+    clear: 'h-5 w-5',
+  },
+  lg: {
+    shell: 'h-[42px] rounded-xl p-[4px] pl-3.5 gap-2',
+    icon: 'h-4 w-4',
+    input: 'text-sm',
+    button: 'h-[32px] rounded-[8px] px-3.5 text-[13px] gap-1.5',
+    clear: 'h-6 w-6',
+  },
+};
+
+/**
+ * 统一 AI 一句话快速生成栏：
+ * - 严格对齐全库 32 / 36 / 42px 三档高度阶梯，与同排 Button / Input / Select 像素级齐平
+ * - 右侧内嵌动作按钮保持上/右/下严密等距（3px / 4px），消除空隙失衡
+ */
+export function AiPromptBar({
+  value,
+  defaultValue = '',
+  onChange,
+  onSubmit,
+  placeholder = '一句话描述需求，回车由 AI 生成...',
+  actionLabel = 'AI 生成',
+  leadingIcon,
+  size,
+  loading = false,
+  disabled = false,
+  clearable = true,
+  inputRef,
+  testId,
+  inputTestId,
+  submitTestId,
+  className,
+}: AiPromptBarProps) {
+  const ctx = useTokenyTheme();
+  const resolvedSize = size ?? ctx.size;
+  const sz = PROMPT_BAR_SIZES[resolvedSize];
+
+  const [innerValue, setInnerValue] = useState(defaultValue);
+  const currentValue = value !== undefined ? value : innerValue;
+
+  const updateValue = (next: string) => {
+    if (value === undefined) setInnerValue(next);
+    onChange?.(next);
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (disabled || loading) return;
+    onSubmit?.(currentValue);
+  };
+
+  return (
+    <form
+      data-testid={testId}
+      onSubmit={handleFormSubmit}
+      className={cn(
+        'group flex min-w-0 items-center border border-brand-border/80 bg-subtle shadow-tk-inset transition-all duration-150',
+        'hover:border-brand/60 focus-within:border-brand focus-within:bg-surface focus-within:ring-[3px] focus-within:ring-brand/15',
+        disabled && 'cursor-not-allowed opacity-60',
+        sz.shell,
+        className,
+      )}
+    >
+      <span className="inline-flex shrink-0 items-center text-brand">
+        {leadingIcon ?? <Sparkles className={sz.icon} />}
+      </span>
+
+      <input
+        ref={inputRef}
+        type="text"
+        data-testid={inputTestId}
+        value={currentValue}
+        disabled={disabled || loading}
+        onChange={(e) => updateValue(e.target.value)}
+        placeholder={placeholder}
+        className={cn(
+          'h-full min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-dim disabled:cursor-not-allowed',
+          sz.input,
+        )}
+      />
+
+      {clearable && currentValue.length > 0 && !disabled && !loading && (
+        <button
+          type="button"
+          aria-label="清空输入"
+          onClick={() => updateValue('')}
+          className={cn(
+            'inline-flex shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-muted hover:text-fg',
+            sz.clear,
+          )}
+        >
+          <X className="h-3 w-3" />
+        </button>
+      )}
+
+      <button
+        type="submit"
+        data-testid={submitTestId}
+        disabled={disabled || loading}
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center whitespace-nowrap font-semibold text-brand-foreground transition-colors tk-btn-primary',
+          'disabled:cursor-not-allowed disabled:opacity-55',
+          sz.button,
+        )}
+      >
+        {loading ? (
+          <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <span>{actionLabel}</span>
+        )}
+      </button>
     </form>
   );
 }

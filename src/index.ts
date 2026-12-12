@@ -279,11 +279,13 @@ export {
 } from './components/WorkspaceBlocks';
 export {
   AiCopilotHeader,
+  AiPromptBar,
   AiProposalCard,
   AiSettingsDrawer,
   type AiByokConfig,
   type AiCopilotHeaderProps,
   type AiCopilotSession,
+  type AiPromptBarProps,
   type AiProposalCardProps,
   type AiProposalChange,
   type AiProposalStatus,
