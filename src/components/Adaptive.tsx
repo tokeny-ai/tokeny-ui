@@ -123,12 +123,19 @@ export function NavigationRail({
       aria-label="平板导航轨"
       data-testid="navigation-rail"
       className={cn(
-        'flex w-[76px] shrink-0 flex-col items-center border-r border-line bg-surface py-2.5',
+        'flex w-[76px] shrink-0 flex-col items-center border-r border-line bg-surface pb-2.5',
         className,
       )}
     >
-      {header && <div className="mb-2 flex flex-col items-center gap-1.5">{header}</div>}
-      {fab && <div className="mb-3">{fab}</div>}
+      {header && (
+        <div
+          data-testid="navigation-rail-header"
+          className="flex h-14 w-full shrink-0 items-center justify-center border-b border-line"
+        >
+          {header}
+        </div>
+      )}
+      {fab && <div className="mt-3 mb-2.5">{fab}</div>}
 
       <nav className="flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto px-1.5 tk-scrollbar">
         {items.map((item) => {
