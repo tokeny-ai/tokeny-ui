@@ -108,7 +108,7 @@ export function Badge({
         </span>
       )}
       {icon && <span className="inline-flex shrink-0 items-center">{icon}</span>}
-      <span>{children}</span>
+      <span className="inline-flex min-w-0 items-center gap-1">{children}</span>
       {closable && (
         <button
           type="button"
@@ -164,7 +164,7 @@ export function CheckableTag({
       {...props}
     >
       {checked && showCheckIcon && <Check size={11} strokeWidth={2.6} />}
-      <span>{children}</span>
+      <span className="inline-flex min-w-0 items-center gap-1">{children}</span>
     </button>
   );
 }
