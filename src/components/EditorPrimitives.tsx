@@ -292,13 +292,13 @@ export function EditorStatusBar({ left, center, right, className }: EditorStatus
   return (
     <div
       className={cn(
-        'flex h-7 w-full shrink-0 items-center justify-between gap-3 border-t border-line bg-surface px-3 text-[11px] text-fg-secondary select-none',
+        'flex h-7 w-full shrink-0 items-center justify-between gap-2 overflow-hidden border-t border-line bg-surface px-2.5 text-[11px] text-fg-secondary select-none sm:gap-3 sm:px-3',
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-2.5">{left}</div>
+      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-2.5">{left}</div>
       {center && <div className="hidden min-w-0 items-center gap-2 md:flex">{center}</div>}
-      <div className="flex shrink-0 items-center gap-2">{right}</div>
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">{right}</div>
     </div>
   );
 }

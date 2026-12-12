@@ -26,6 +26,7 @@ import { useEscapeStack } from '../lib/useEscapeStack';
 import { Button } from './Button';
 import { Select } from './Select';
 import { useTokenyTheme } from './ThemeProvider';
+import { useWindowSizeClass } from '../lib/useWindowSizeClass';
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * 1. AiCopilotHeader (Multi-session switcher, rename, dock/float toggle, BYOK dot)
@@ -44,6 +45,8 @@ export interface AiCopilotHeaderProps {
   activeSessionId: string;
   streaming?: boolean;
   docked?: boolean;
+  /** 隐藏「停靠右侧 / 浮窗」切换按钮；缺省在移动端（compact）自动隐藏 */
+  hideDockToggle?: boolean;
   showSettings?: boolean;
   settingsOpen?: boolean;
   needsSetup?: boolean;
@@ -64,6 +67,7 @@ export function AiCopilotHeader({
   activeSessionId,
   streaming = false,
   docked = true,
+  hideDockToggle,
   showSettings = false,
   settingsOpen = false,
   needsSetup = false,
@@ -77,10 +81,12 @@ export function AiCopilotHeader({
   onClose,
   className,
 }: AiCopilotHeaderProps) {
+  const { isCompact } = useWindowSizeClass();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
+  const showDockToggle = Boolean(onToggleDock) && !(hideDockToggle ?? isCompact);
 
   useEscapeStack(historyOpen, () => {
     setHistoryOpen(false);
@@ -192,7 +198,7 @@ export function AiCopilotHeader({
           </button>
         )}
 
-        {onToggleDock && (
+        {showDockToggle && (
           <button
             type="button"
             title={docked ? '切换为浮窗' : '停靠到右侧'}
