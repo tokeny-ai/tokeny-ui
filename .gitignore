@@ -2,8 +2,7 @@
 node_modules/
 .pnpm-store/
 
-# Build outputs
-dist/
+# Build outputs (dist/ is tracked so github:tokeny-ai/tokeny-ui installs cleanly without prepare scripts)
 dist-playground/
 *.tsbuildinfo
 
