@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/cn';
 import { readPortalTheme, useFloating } from '../lib/useFloating';
+import { AdaptiveNavigationShell } from './Adaptive';
 import { Badge } from './Badge';
 import { Button, IconButton } from './Button';
 import { Avatar } from './DataDisplay';
@@ -557,55 +558,33 @@ export function WorkspaceShell({
   className?: string;
 }) {
   return (
-    <div className={cn('flex min-h-[420px] w-full overflow-hidden rounded-2xl border border-line bg-canvas text-fg', className)}>
-      <aside className="flex w-[240px] shrink-0 flex-col border-r border-line bg-surface">
-        <div className="flex h-14 items-center gap-2 border-b border-line px-3.5">
+    <AdaptiveNavigationShell
+      brand={
+        <div className="flex min-w-0 items-center gap-2">
           <AppSwitcher current={currentApp} />
           <TokenyLogoMark size={22} />
           <span className="truncate text-[13px] font-bold text-fg">{productName}</span>
         </div>
-        <div className="p-3">
-          <Button variant="primary" size="sm" block leadingIcon={<Plus size={14} />} onClick={onCreate}>
-            {createLabel}
-          </Button>
-        </div>
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 pb-3 tk-scrollbar" aria-label="工作台导航">
-          {nav.map((item) => {
-            const active = item.id === activeNavId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                disabled={item.disabled}
-                onClick={() => onNavChange?.(item.id)}
-                className={cn(
-                  'flex h-9 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] font-medium transition',
-                  active
-                    ? 'bg-brand-soft/80 font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200'
-                    : 'text-fg-secondary hover:bg-muted hover:text-fg',
-                  item.disabled && 'cursor-not-allowed opacity-45',
-                )}
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  {item.icon && <span className="shrink-0 opacity-80">{item.icon}</span>}
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {item.badge}
-              </button>
-            );
-          })}
-        </nav>
-        {railFooter && <div className="border-t border-line p-3 text-xs text-fg-muted">{railFooter}</div>}
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
-          <div className="flex min-w-0 items-center gap-2">{topbarLeft}</div>
-          <div className="flex shrink-0 items-center gap-2">{topbarRight}</div>
-        </header>
-        <main className="flex-1 overflow-auto p-5 tk-scrollbar">{children}</main>
-      </div>
-    </div>
+      }
+      compactBrand={<TokenyLogoMark size={22} />}
+      items={nav.map((item) => ({
+        id: item.id,
+        label: item.label,
+        icon: item.icon ?? <Sparkles size={15} />,
+        badge: item.badge,
+        disabled: item.disabled,
+      }))}
+      activeId={activeNavId}
+      onChange={(id) => onNavChange?.(id)}
+      createLabel={createLabel}
+      onCreate={onCreate}
+      topbarLeft={topbarLeft}
+      topbarRight={topbarRight}
+      sidebarFooter={railFooter ? <div className="p-3 text-xs text-fg-muted">{railFooter}</div> : undefined}
+      className={cn('rounded-2xl border border-line', className)}
+    >
+      <div className="p-4 sm:p-5">{children}</div>
+    </AdaptiveNavigationShell>
   );
 }
 

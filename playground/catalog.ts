@@ -835,6 +835,22 @@ export const COMPONENTS: ComponentMeta[] = [
       { name: 'QuotaPromptCard: communityEdition', desc: 'CE 零商业噪音守卫与 402 充值/BYOK 逃生卡', type: 'boolean', defaultVal: 'false' },
     ],
   },
+  {
+    id: 'adaptive-shell',
+    name: 'AdaptiveShell & BottomSheet',
+    zh: '多端自适应导航与底部抽屉',
+    group: '布局',
+    summary: '对标 Android Material 3 WindowSizeClass（Compact <600px / Medium 600-839px / Expanded >=840px），同一套代码无缝适配手机、Tokeny 嵌入预览、平板竖屏与桌面端。',
+    imports: ['AdaptiveNavigationShell', 'BottomNavigationBar', 'NavigationRail', 'BottomSheet', 'AdaptiveSheet', 'useWindowSizeClass', 'useContainerSizeClass'],
+    badge: 'NEW',
+    badgeTone: 'brand',
+    keywords: ['mobile', 'tablet', 'android', 'responsive', 'compact', 'medium', 'expanded', 'bottomsheet', '移动端', '平板', '嵌入'],
+    props: [
+      { name: 'AdaptiveNavigationShell', desc: 'ResizeObserver 容器感知三态导航：底栏+抽屉 / 76px 图标轨 / 240px 侧栏', type: 'AdaptiveNavigationShellProps', defaultVal: '-' },
+      { name: 'BottomSheet', desc: 'Android 底部弹出抽屉，支持拖拽把手下滑关闭与安全区适配', type: 'BottomSheetProps', defaultVal: '-' },
+      { name: 'useContainerSizeClass', desc: '容器级尺寸分类 Hook（嵌入 Tokeny 侧栏/分屏精准感知）', type: '(ref) => WindowSizeInfo', defaultVal: '-' },
+    ],
+  },
 ];
 
 export function getComponentById(id: string): ComponentMeta | undefined {

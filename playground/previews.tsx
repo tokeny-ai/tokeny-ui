@@ -805,6 +805,37 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
         </div>
       );
 
+    case 'adaptive-shell':
+      return (
+        <div className="flex items-end gap-2">
+          <div className="flex h-16 w-10 flex-col justify-between rounded-lg border border-line bg-surface p-1 shadow-tk-xs">
+            <div className="h-1.5 w-5 rounded bg-brand/60" />
+            <div className="flex justify-around border-t border-line pt-1">
+              <span className="h-1.5 w-2.5 rounded-full bg-brand" />
+              <span className="h-1.5 w-1.5 rounded-full bg-line-strong" />
+              <span className="h-1.5 w-1.5 rounded-full bg-line-strong" />
+            </div>
+          </div>
+          <div className="flex h-16 w-16 overflow-hidden rounded-lg border border-line bg-surface shadow-tk-xs">
+            <div className="flex w-4 flex-col items-center gap-1 border-r border-line bg-subtle py-1.5">
+              <span className="h-2 w-2 rounded-full bg-brand" />
+              <span className="h-1.5 w-1.5 rounded-full bg-line-strong" />
+            </div>
+            <div className="flex-1 p-1.5">
+              <div className="h-2 w-7 rounded bg-muted" />
+            </div>
+          </div>
+          <div className="flex h-16 w-20 overflow-hidden rounded-lg border border-line bg-surface shadow-tk-xs">
+            <div className="w-6 border-r border-line bg-subtle p-1">
+              <div className="h-1.5 w-full rounded bg-brand/70" />
+            </div>
+            <div className="flex-1 p-1.5">
+              <div className="h-2 w-9 rounded bg-muted" />
+            </div>
+          </div>
+        </div>
+      );
+
     default:
       return <div className="h-12 w-24 rounded-lg bg-muted" />;
   }

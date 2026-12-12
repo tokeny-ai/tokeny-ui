@@ -13,6 +13,7 @@ import { AlertTriangle, Check, ChevronRight, Search, X } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size, Tone } from '../lib/types';
 import { readPortalTheme, useFloating, type FloatingPlacement } from '../lib/useFloating';
+import { useWindowSizeClass } from '../lib/useWindowSizeClass';
 import { Button, IconButton } from './Button';
 
 /* ---------- Dialog (Portal, never clips nested Select/Calendar popovers) ---------- */
@@ -29,6 +30,8 @@ export interface DialogProps {
   tone?: 'default' | 'warning' | 'danger';
   closeOnBackdrop?: boolean;
   closeOnEsc?: boolean;
+  /** 移动端/窄嵌入屏 (<600px) 自动变为 Android BottomSheet 底部滑出形态（默认 true） */
+  mobileSheet?: boolean;
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -55,6 +58,7 @@ export function Dialog({
   tone = 'default',
   closeOnBackdrop = true,
   closeOnEsc = true,
+  mobileSheet = true,
   footer,
   children,
   className,
@@ -62,6 +66,8 @@ export function Dialog({
   testId,
 }: DialogProps) {
   const titleId = useId();
+  const { isCompact } = useWindowSizeClass();
+  const asSheet = mobileSheet && isCompact;
 
   useEffect(() => {
     if (!open || !closeOnEsc) return;
@@ -82,7 +88,8 @@ export function Dialog({
       style={portalTheme.themeStyle}
       className={cn(
         portalTheme.isDark && 'dark',
-        'fixed inset-0 z-[5000] flex items-center justify-center p-4',
+        'fixed inset-0 z-[5000] flex',
+        asSheet ? 'items-end justify-center p-0' : 'items-center justify-center p-4',
       )}
     >
       <div
@@ -95,12 +102,20 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={!hideHeader && title ? titleId : undefined}
         data-testid={testId}
+        data-presentation={asSheet ? 'sheet' : 'dialog'}
         className={cn(
-          'relative z-10 flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg animate-tk-dialog-in',
-          DIALOG_WIDTH[size],
+          'relative z-10 flex w-full flex-col overflow-hidden border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg',
+          asSheet
+            ? 'max-h-[88dvh] rounded-t-[22px] rounded-b-none border-b-0 animate-tk-slide-up'
+            : cn('rounded-2xl animate-tk-dialog-in', DIALOG_WIDTH[size]),
           className,
         )}
       >
+        {asSheet && (
+          <div className="flex shrink-0 justify-center pt-2.5 pb-1">
+            <span className="h-1 w-9 rounded-full bg-line-strong" />
+          </div>
+        )}
         {!hideHeader && (
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div className="flex min-w-0 items-start gap-3">
@@ -135,7 +150,12 @@ export function Dialog({
           {children}
         </div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3.5">
+          <div
+            className={cn(
+              'flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5',
+              asSheet && 'pb-[max(0.85rem,env(safe-area-inset-bottom))]',
+            )}
+          >
             {footer}
           </div>
         )}
@@ -323,9 +343,9 @@ export interface DrawerProps {
 }
 
 const DRAWER_WIDTH: Record<Size, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-xl',
+  sm: 'max-w-[min(20rem,calc(100vw-24px))]',
+  md: 'max-w-[min(28rem,calc(100vw-24px))]',
+  lg: 'max-w-[min(36rem,calc(100vw-24px))]',
 };
 
 export function Drawer({

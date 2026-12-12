@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, type CSSProperties, type HTMLAttributes } from 'react';
 import { cn } from '../lib/cn';
 import { BRAND_PRESETS, type BrandTokens, type Size, type ThemeMode } from '../lib/types';
+import type { WindowWidthClass } from '../lib/useWindowSizeClass';
 
 interface ThemeContextValue {
   theme: ThemeMode;
   size: Size;
   brandPreset?: keyof typeof BRAND_PRESETS;
+  viewportOverride?: WindowWidthClass;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({ theme: 'light', size: 'md' });
@@ -19,6 +21,8 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
   size?: Size;
   brandPreset?: keyof typeof BRAND_PRESETS;
   brandTokens?: Partial<BrandTokens>;
+  /** 可选覆写响应式尺寸阶梯（compact/medium/expanded），用于嵌入预览或多端模拟器 */
+  viewportOverride?: WindowWidthClass;
   syncDocument?: boolean;
 }
 
@@ -27,6 +31,7 @@ export function ThemeProvider({
   size = 'md',
   brandPreset,
   brandTokens,
+  viewportOverride,
   syncDocument = false,
   className,
   style,
@@ -70,7 +75,7 @@ export function ThemeProvider({
   } as CSSProperties;
 
   return (
-    <ThemeContext.Provider value={{ theme, size, brandPreset }}>
+    <ThemeContext.Provider value={{ theme, size, brandPreset, viewportOverride }}>
       <div
         data-theme={theme}
         className={cn(

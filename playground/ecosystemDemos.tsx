@@ -2,6 +2,9 @@ import { useRef, useState } from 'react';
 import {
   Copy,
   FileCode2,
+  FolderKanban,
+  LayoutTemplate,
+  Users,
   Folder,
   Image as ImageIcon,
   Layers,
@@ -14,10 +17,16 @@ import {
   Type,
 } from 'lucide-react';
 import {
+  AdaptiveNavigationShell,
+  AdaptiveSheet,
   AiCopilotHeader,
   AiPromptBar,
   AiProposalCard,
   AiSettingsDrawer,
+  BottomSheet,
+  Segmented,
+  ThemeProvider,
+  TokenyLogoMark,
   Badge,
   Button,
   ContextMenu,
@@ -181,6 +190,10 @@ export function EcosystemDemoSection({ id }: { id: string }) {
   });
   const [quotaOpen, setQuotaOpen] = useState(true);
   const [shouldThrow, setShouldThrow] = useState(false);
+  const [simViewport, setSimViewport] = useState<'phone' | 'embed' | 'tablet' | 'desktop'>('embed');
+  const [simNav, setSimNav] = useState('all');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [adaptiveSheetOpen, setAdaptiveSheetOpen] = useState(false);
 
   const toggleLayerProp = (nodes: LayerItem[], targetId: string, key: 'visible' | 'locked'): LayerItem[] =>
     nodes.map((n) => ({
@@ -798,6 +811,139 @@ export function EcosystemDemoSection({ id }: { id: string }) {
           </DemoBox>
         </div>
       );
+
+    case 'adaptive-shell': {
+      const simWidths = { phone: 390, embed: 460, tablet: 720, desktop: 1020 } as const;
+      const simClasses = { phone: 'compact', embed: 'compact', tablet: 'medium', desktop: 'expanded' } as const;
+      const w = simWidths[simViewport];
+      const wc = simClasses[simViewport];
+      return (
+        <div className="grid grid-cols-1 gap-5">
+          <DemoBox
+            fullWidth
+            title="Android Material 3 多尺寸自适应模拟器（Compact / Medium / Expanded）"
+            description="基于 ResizeObserver 容器级感知，一键切换 390px 手机、460px Tokeny 嵌入预览窗、720px 平板竖屏与 1020px 桌面端，观察导航形态与内嵌控件自动重排。"
+            code={`<AdaptiveNavigationShell items={nav} activeId={id} onChange={setId} onCreate={handleCreate}>...</AdaptiveNavigationShell>`}
+          >
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Segmented
+                  size="sm"
+                  value={simViewport}
+                  onValueChange={(v) => setSimViewport(v as typeof simViewport)}
+                  options={[
+                    { value: 'phone', label: '手机 390px (Compact)' },
+                    { value: 'embed', label: 'Tokeny 嵌入 460px' },
+                    { value: 'tablet', label: '平板 720px (Medium)' },
+                    { value: 'desktop', label: '桌面 1020px (Expanded)' },
+                  ]}
+                />
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => setSheetOpen(true)}>
+                    打开 BottomSheet
+                  </Button>
+                  <Button size="sm" variant="soft" onClick={() => setAdaptiveSheetOpen(true)}>
+                    打开 AdaptiveSheet
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex justify-center overflow-x-auto rounded-2xl border border-dashed border-line-strong bg-subtle/50 p-4">
+                <div
+                  style={{ width: w, height: 520 }}
+                  className="shrink-0 overflow-hidden rounded-2xl border border-line shadow-tk-md transition-all duration-300"
+                >
+                  <ThemeProvider viewportOverride={wc} className="h-full w-full">
+                    <AdaptiveNavigationShell
+                      forceWidthClass={wc}
+                      brand={
+                        <div className="flex items-center gap-2">
+                          <TokenyLogoMark size={22} />
+                          <span className="text-[13.5px] font-bold text-fg">绘界</span>
+                        </div>
+                      }
+                      compactBrand={<TokenyLogoMark size={22} />}
+                      items={[
+                        { id: 'all', label: '全部项目', shortLabel: '项目', icon: <FolderKanban className="h-4 w-4" />, badge: 6 },
+                        { id: 'templates', label: '模板中心', shortLabel: '模板', icon: <LayoutTemplate className="h-4 w-4" />, badge: 114 },
+                        { id: 'team', label: '团队协作', shortLabel: '团队', icon: <Users className="h-4 w-4" /> },
+                        { id: 'settings', label: '空间设置', shortLabel: '设置', icon: <Sparkles className="h-4 w-4" /> },
+                      ]}
+                      activeId={simNav}
+                      onChange={setSimNav}
+                      createLabel="新建图表"
+                      onCreate={() => toast.push({ tone: 'brand', title: `在 ${wc} 模式下触发新建` })}
+                      topbarLeft={<span className="truncate text-sm font-semibold text-fg">全部项目</span>}
+                      topbarRight={<Badge size="sm" tone="brand">{wc.toUpperCase()}</Badge>}
+                    >
+                      <div className="space-y-3 p-3.5">
+                        <AiPromptBar
+                          size="md"
+                          placeholder="一句话描述架构或流程..."
+                          onSubmit={(v) => toast.push({ tone: 'brand', title: `AI 生成：${v || '示例架构'}` })}
+                        />
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          {['云原生微服务拓扑', '支付核心链路图', '双活灾备方案', 'AI Agent 编排'].map((name) => (
+                            <div key={name} className="rounded-xl border border-line bg-surface p-3 shadow-tk-xs">
+                              <div className="text-xs font-semibold text-fg">{name}</div>
+                              <div className="mt-1 text-[11px] text-fg-muted">自适应布局 · 零溢出</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </AdaptiveNavigationShell>
+                  </ThemeProvider>
+                </div>
+              </div>
+
+              <BottomSheet
+                open={sheetOpen}
+                onOpenChange={setSheetOpen}
+                title="新建画布类型"
+                description="支持顶部拖拽把手向下滑动关闭，适配移动端安全区。"
+                footer={
+                  <Button variant="secondary" size="sm" onClick={() => setSheetOpen(false)}>
+                    关闭
+                  </Button>
+                }
+              >
+                <div className="grid grid-cols-2 gap-2.5">
+                  {['架构流程图', '手绘草图', 'XMind 思维导图', '自由协作白板'].map((item) => (
+                    <Button
+                      key={item}
+                      variant="secondary"
+                      size="md"
+                      onClick={() => {
+                        setSheetOpen(false);
+                        toast.push({ tone: 'success', title: `已选择：${item}` });
+                      }}
+                    >
+                      {item}
+                    </Button>
+                  ))}
+                </div>
+              </BottomSheet>
+
+              <AdaptiveSheet
+                open={adaptiveSheetOpen}
+                onOpenChange={setAdaptiveSheetOpen}
+                title="自适应操作面板"
+                description="窄屏自动以 BottomSheet 底部滑出，宽屏自动以 Dialog 居中弹出。"
+                footer={
+                  <Button variant="primary" size="sm" onClick={() => setAdaptiveSheetOpen(false)}>
+                    确认
+                  </Button>
+                }
+              >
+                <p className="text-xs leading-relaxed text-fg-secondary">
+                  无需为手机、平板和桌面端维护两套弹窗代码。组件自动根据 WindowSizeClass 决定最佳交互形态。
+                </p>
+              </AdaptiveSheet>
+            </div>
+          </DemoBox>
+        </div>
+      );
+    }
 
     default:
       return null;

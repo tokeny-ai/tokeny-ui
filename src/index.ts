@@ -212,6 +212,27 @@ export {
 } from './components/AiImagePanel';
 
 export { useEscapeStack } from './lib/useEscapeStack';
+export {
+  WINDOW_BREAKPOINTS,
+  classifyWidth,
+  useContainerSizeClass,
+  useWindowSizeClass,
+  type WindowSizeInfo,
+  type WindowWidthClass,
+} from './lib/useWindowSizeClass';
+export {
+  AdaptiveNavigationShell,
+  AdaptiveSheet,
+  BottomNavigationBar,
+  BottomSheet,
+  NavigationRail,
+  type AdaptiveNavItem,
+  type AdaptiveNavigationShellProps,
+  type AdaptiveSheetProps,
+  type BottomNavigationBarProps,
+  type BottomSheetProps,
+  type NavigationRailProps,
+} from './components/Adaptive';
 export { ErrorBoundary, type ErrorBoundaryProps } from './components/ErrorBoundary';
 export {
   ContextMenu,

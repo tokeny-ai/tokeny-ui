@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size } from '../lib/types';
+import { useWindowSizeClass } from '../lib/useWindowSizeClass';
 import { useTokenyTheme } from './ThemeProvider';
 
 export type PaginationVariant = 'pages' | 'simple' | 'compact' | 'pills';
@@ -116,21 +117,24 @@ export function Pagination({
   };
 
   const ctx = useTokenyTheme();
+  const { isCompact } = useWindowSizeClass();
+  const effectiveVariant: PaginationVariant =
+    isCompact && (variant === 'pages' || variant === 'pills') ? 'simple' : variant;
   const resolvedSize = size ?? ctx.size;
   const sz = SIZE_MAP[resolvedSize];
-  const isPills = variant === 'pills';
+  const isPills = effectiveVariant === 'pills';
   const startRow = total && pageSize ? Math.min(total, (current - 1) * pageSize + 1) : 0;
   const endRow = total && pageSize ? Math.min(total, current * pageSize) : 0;
 
   useLayoutEffect(() => {
-    if (variant === 'simple' || variant === 'compact') return;
+    if (effectiveVariant === 'simple' || effectiveVariant === 'compact') return;
     const btn = pageBtnRefs.current[current];
     if (!btn) {
       setPill((p) => (p.ready ? { ...p, ready: false } : p));
       return;
     }
     setPill({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
-  }, [current, safeCount, resolvedSize, variant]);
+  }, [current, safeCount, resolvedSize, effectiveVariant]);
 
   return (
     <nav
@@ -178,15 +182,15 @@ export function Pagination({
           aria-label="上一页"
           className={cn(
             'group inline-flex items-center justify-center gap-1 border border-line bg-surface font-medium text-fg-secondary shadow-tk-xs transition-all duration-150 hover:border-line-strong hover:bg-subtle hover:text-fg active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100',
-            variant === 'compact' ? sz.item : sz.btn,
+            effectiveVariant === 'compact' ? sz.item : sz.btn,
             isPills && 'rounded-full',
           )}
         >
           <ChevronLeft size={14} className="transition-transform duration-150 group-hover:-translate-x-0.5" />
-          {variant !== 'compact' && <span>上一页</span>}
+          {effectiveVariant !== 'compact' && <span>上一页</span>}
         </button>
 
-        {variant === 'simple' || variant === 'compact' ? (
+        {effectiveVariant === 'simple' || effectiveVariant === 'compact' ? (
           <span
             className={cn(
               'inline-flex items-center gap-1.5 overflow-hidden px-2 font-mono font-semibold tabular-nums text-fg-secondary',
@@ -279,11 +283,11 @@ export function Pagination({
           aria-label="下一页"
           className={cn(
             'group inline-flex items-center justify-center gap-1 border border-line bg-surface font-medium text-fg-secondary shadow-tk-xs transition-all duration-150 hover:border-line-strong hover:bg-subtle hover:text-fg active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100',
-            variant === 'compact' ? sz.item : sz.btn,
+            effectiveVariant === 'compact' ? sz.item : sz.btn,
             isPills && 'rounded-full',
           )}
         >
-          {variant !== 'compact' && <span>下一页</span>}
+          {effectiveVariant !== 'compact' && <span>下一页</span>}
           <ChevronRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" />
         </button>
 
@@ -304,7 +308,7 @@ export function Pagination({
         )}
       </div>
 
-      {(showQuickJumper || (pageSizeOptions && pageSizeOptions.length > 0 && onPageSizeChange)) && (
+      {!isCompact && (showQuickJumper || (pageSizeOptions && pageSizeOptions.length > 0 && onPageSizeChange)) && (
         <div className="flex flex-wrap items-center gap-2.5">
           {pageSizeOptions && pageSizeOptions.length > 0 && onPageSizeChange && (
             <label className={cn('inline-flex items-center gap-1.5 text-fg-muted', sz.text)}>

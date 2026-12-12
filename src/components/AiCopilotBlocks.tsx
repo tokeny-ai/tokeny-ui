@@ -726,7 +726,7 @@ export function AiPromptBar({
       data-testid={testId}
       onSubmit={handleFormSubmit}
       className={cn(
-        'group flex min-w-0 items-center border border-brand-border/80 bg-subtle shadow-tk-inset transition-all duration-150',
+        'group flex w-full min-w-0 max-w-full items-center overflow-hidden border border-brand-border/80 bg-subtle shadow-tk-inset transition-all duration-150',
         'hover:border-brand/60 focus-within:border-brand focus-within:bg-surface focus-within:ring-[3px] focus-within:ring-brand/15',
         disabled && 'cursor-not-allowed opacity-60',
         sz.shell,
