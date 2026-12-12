@@ -574,6 +574,9 @@ export interface FindBarProps {
   placeholder?: string;
   caseSensitive?: boolean;
   onToggleCaseSensitive?: () => void;
+  testId?: string;
+  inputTestId?: string;
+  counterTestId?: string;
   className?: string;
 }
 
@@ -589,6 +592,9 @@ export function FindBar({
   placeholder = '查找节点、文本或属性...',
   caseSensitive,
   onToggleCaseSensitive,
+  testId,
+  inputTestId,
+  counterTestId,
   className,
 }: FindBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -616,6 +622,9 @@ export function FindBar({
   return (
     <div
       role="search"
+      data-testid={testId}
+      onPointerDown={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
       className={cn(
         'inline-flex items-center gap-1 rounded-xl border border-line bg-elevated/95 px-2.5 py-1.5 shadow-tk-lg backdrop-blur-md animate-tk-menu-in',
         className,
@@ -625,13 +634,21 @@ export function FindBar({
       <input
         ref={inputRef}
         type="text"
+        data-testid={inputTestId}
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             if (e.shiftKey) onPrev();
             else onNext();
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            onNext();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            onPrev();
           }
         }}
         placeholder={placeholder}
@@ -639,6 +656,7 @@ export function FindBar({
       />
       {counterText && (
         <span
+          data-testid={counterTestId}
           className={cn(
             'shrink-0 px-1 font-mono text-[11px] tabular-nums',
             totalMatches === 0 ? 'text-rose-600 dark:text-rose-400' : 'text-fg-muted',
