@@ -137,7 +137,7 @@ export function Tabs({
               className={cn(
                 'pointer-events-none absolute left-0 transition-all duration-[260ms] ease-[cubic-bezier(0.34,1.32,0.64,1)]',
                 variant === 'line'
-                  ? 'bottom-[-1px] h-[2px] rounded-full bg-brand shadow-[0_0_8px_rgb(var(--tk-brand)/0.55)]'
+                  ? 'bottom-[-1px] h-[2px] rounded-full bg-brand shadow-[0_0_8px_rgb(var(--tkui-brand)/0.55)]'
                   : cn(
                       'bottom-[3px] top-[3px] bg-surface shadow-tk-bevel dark:shadow-tk-dark-bevel',
                       resolvedSize === 'sm' ? 'rounded-[6px]' : resolvedSize === 'lg' ? 'rounded-[9px]' : 'rounded-[7px]',

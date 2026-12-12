@@ -179,7 +179,7 @@ export function readPortalTheme(triggerEl: HTMLElement | null): {
     document.documentElement.classList.contains('dark');
 
   const computed = getComputedStyle(el);
-  const vars = ['--tk-brand', '--tk-brand-hover', '--tk-brand-deep', '--tk-brand-soft', '--tk-brand-border'] as const;
+  const vars = ['--tkui-brand', '--tkui-brand-hover', '--tkui-brand-deep', '--tkui-brand-soft', '--tkui-brand-border'] as const;
   const themeStyle: Record<string, string> = {};
   for (const v of vars) {
     const val = computed.getPropertyValue(v).trim();

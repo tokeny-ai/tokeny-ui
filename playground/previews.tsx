@@ -492,10 +492,10 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
       return (
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <kbd className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] font-bold text-fg shadow-[0_1.5px_0_rgb(var(--tk-border-strong))]">
+            <kbd className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] font-bold text-fg shadow-[0_1.5px_0_rgb(var(--tkui-border-strong))]">
               ⌘
             </kbd>
-            <kbd className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] font-bold text-fg shadow-[0_1.5px_0_rgb(var(--tk-border-strong))]">
+            <kbd className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] font-bold text-fg shadow-[0_1.5px_0_rgb(var(--tkui-border-strong))]">
               K
             </kbd>
           </div>

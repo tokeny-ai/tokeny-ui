@@ -228,7 +228,7 @@ export function Kbd({
     <kbd
       className={cn(
         'inline-flex h-5 min-w-[20px] items-center justify-center rounded-md border border-line-strong bg-surface px-1.5 font-mono text-[11px] font-semibold text-fg-secondary',
-        'shadow-[0_1.5px_0_rgb(var(--tk-border-strong)),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_1.5px_0_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]',
+        'shadow-[0_1.5px_0_rgb(var(--tkui-border-strong)),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_1.5px_0_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]',
         className,
       )}
     >

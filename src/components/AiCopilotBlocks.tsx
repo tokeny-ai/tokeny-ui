@@ -115,11 +115,18 @@ export function AiCopilotHeader({
       )}
     >
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
+        <span className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
           <Sparkles className="h-3.5 w-3.5" />
+          {streaming && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-85" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+          )}
         </span>
         <button
           type="button"
+          data-testid="agent-active-session-trigger"
           onClick={() => setHistoryOpen((v) => !v)}
           className="flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle"
         >
@@ -138,6 +145,7 @@ export function AiCopilotHeader({
       <div className="flex shrink-0 items-center gap-0.5">
         <button
           type="button"
+          data-testid="agent-new-session-btn"
           title="新建对话"
           aria-label="新建对话"
           disabled={streaming}

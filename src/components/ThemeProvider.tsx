@@ -48,11 +48,11 @@ export function ThemeProvider({
     root.classList.toggle('dark', theme === 'dark');
     root.dataset.theme = theme;
     const pairs: Array<[string, string | undefined]> = [
-      ['--tk-brand', merged.brand],
-      ['--tk-brand-hover', merged.brandHover],
-      ['--tk-brand-deep', merged.brandDeep],
-      ['--tk-brand-soft', merged.brandSoft],
-      ['--tk-brand-border', merged.brandBorder],
+      ['--tkui-brand', merged.brand],
+      ['--tkui-brand-hover', merged.brandHover],
+      ['--tkui-brand-deep', merged.brandDeep],
+      ['--tkui-brand-soft', merged.brandSoft],
+      ['--tkui-brand-border', merged.brandBorder],
     ];
     for (const [k, v] of pairs) {
       if (v) root.style.setProperty(k, v);
@@ -62,11 +62,11 @@ export function ThemeProvider({
 
   const cssVars = {
     ...style,
-    ...(merged.brand ? { '--tk-brand': merged.brand } : {}),
-    ...(merged.brandHover ? { '--tk-brand-hover': merged.brandHover } : {}),
-    ...(merged.brandDeep ? { '--tk-brand-deep': merged.brandDeep } : {}),
-    ...(merged.brandSoft ? { '--tk-brand-soft': merged.brandSoft } : {}),
-    ...(merged.brandBorder ? { '--tk-brand-border': merged.brandBorder } : {}),
+    ...(merged.brand ? { '--tkui-brand': merged.brand } : {}),
+    ...(merged.brandHover ? { '--tkui-brand-hover': merged.brandHover } : {}),
+    ...(merged.brandDeep ? { '--tkui-brand-deep': merged.brandDeep } : {}),
+    ...(merged.brandSoft ? { '--tkui-brand-soft': merged.brandSoft } : {}),
+    ...(merged.brandBorder ? { '--tkui-brand-border': merged.brandBorder } : {}),
   } as CSSProperties;
 
   return (

@@ -1,15 +1,18 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { AlertOctagon, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import { cn } from '../lib/cn';
 import { Button } from './Button';
 import { Result } from './RichDisplay';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
+  variant?: 'panel' | 'card' | 'page';
+  panelName?: string;
   title?: string;
   description?: string;
   resetLabel?: string;
   showDetails?: boolean;
+  extraActions?: ReactNode | ((args: { error: Error; reset: () => void }) => ReactNode);
   onError?: (error: Error, info: ErrorInfo) => void;
   onReset?: () => void;
   fallback?: (args: { error: Error; reset: () => void }) => ReactNode;
@@ -41,10 +44,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const { error, detailsOpen } = this.state;
     const {
       children,
-      title = '当前视图遇到异常',
+      variant = 'card',
+      panelName,
+      title = panelName ? `${panelName} 暂时不可用` : '当前视图遇到异常',
       description = '您的本地草稿与数据不会被清除，可以尝试重新加载该区域。',
       resetLabel = '重新加载',
       showDetails = true,
+      extraActions,
       fallback,
       className,
     } = this.props;
@@ -52,11 +58,46 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!error) return children;
     if (fallback) return fallback({ error, reset: this.reset });
 
-    return (
+    const resolvedExtra =
+      typeof extraActions === 'function' ? extraActions({ error, reset: this.reset }) : extraActions;
+
+    if (variant === 'panel') {
+      return (
+        <div
+          role="alert"
+          className={cn(
+            'flex h-full flex-col items-center justify-center gap-2.5 p-4 text-center text-xs',
+            className,
+          )}
+        >
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/12 text-rose-500">
+            <AlertOctagon className="h-4.5 w-4.5" />
+          </span>
+          <div className="font-semibold text-fg">{title}</div>
+          <div className="max-w-[240px] break-words text-[11px] text-fg-muted">
+            {error.message || description}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<RotateCcw className="h-3.5 w-3.5" />}
+              onClick={this.reset}
+            >
+              {resetLabel}
+            </Button>
+            {resolvedExtra}
+          </div>
+        </div>
+      );
+    }
+
+    const content = (
       <div
         role="alert"
         className={cn(
-          'rounded-2xl border border-line bg-surface p-6 shadow-tk-sm',
+          'w-full rounded-2xl border border-line bg-surface p-6 shadow-tk-sm',
+          variant === 'page' && 'max-w-lg shadow-tk-lg',
           className,
         )}
       >
@@ -64,12 +105,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           status="error"
           title={title}
           subtitle={description}
-
           extra={
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Button variant="primary" size="sm" leadingIcon={<RotateCcw className="h-3.5 w-3.5" />} onClick={this.reset}>
                 {resetLabel}
               </Button>
+              {resolvedExtra}
               {showDetails && (
                 <Button
                   variant="secondary"
@@ -91,5 +132,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         )}
       </div>
     );
+
+    if (variant === 'page') {
+      return (
+        <div className="flex min-h-screen w-screen items-center justify-center bg-canvas p-6 text-fg">
+          {content}
+        </div>
+      );
+    }
+
+    return content;
   }
 }

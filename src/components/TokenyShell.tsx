@@ -3,8 +3,13 @@ import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ChevronDown,
+  Crown,
+  ExternalLink,
   Grid2x2,
+  LogIn,
+  LogOut,
   Plus,
+  Settings,
   Sparkles,
   Zap,
 } from 'lucide-react';
@@ -41,6 +46,34 @@ export function TokenyLogoMark({ size = 28, className }: { size?: number; classN
   );
 }
 
+export const TOKENY_MEMBERSHIP_URL = 'https://tokeny-ai.com/membership';
+export const TOKENY_SITE_URL = 'https://tokeny-ai.com';
+export const TOKENY_SSO_URL = 'https://tokeny-ai.com/auth/sso';
+export const DEFAULT_POINTS_PER_CREDIT = 100;
+
+/** 脱敏内部合成 SSO 邮箱（*@sso.tokeny.local），防止内部标识泄露到前端 */
+export function formatDisplayEmail(email?: string | null, fallback = 'Tokeny 统一账号'): string {
+  const trimmed = (email ?? '').trim();
+  if (!trimmed) return fallback;
+  if (trimmed.toLowerCase().endsWith('@sso.tokeny.local')) return fallback;
+  return trimmed;
+}
+
+/** Tokeny 账本内部以 points 存储（100 points = 1 credit），UI 统一换算展示 */
+export function formatTokenyCredits(
+  points: number | undefined | null,
+  pointsPerCredit: number | undefined = DEFAULT_POINTS_PER_CREDIT,
+): string {
+  if (typeof points !== 'number' || !Number.isFinite(points)) return '--';
+  const ratio = pointsPerCredit && pointsPerCredit > 0 ? pointsPerCredit : DEFAULT_POINTS_PER_CREDIT;
+  const credits = points / ratio;
+  if (Number.isInteger(credits)) return credits.toLocaleString('zh-CN');
+  return credits.toLocaleString('zh-CN', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+}
+
 export interface TokenyAppItem {
   id: string;
   name: string;
@@ -49,20 +82,25 @@ export interface TokenyAppItem {
   href?: string;
 }
 
-const DEFAULT_APPS: TokenyAppItem[] = [
-  { id: 'diagramforge', name: '绘界', nameEn: 'DiagramForge', description: '架构图与可视化设计画布' },
-  { id: 'inkgrid', name: '墨格', nameEn: 'InkGrid', description: '结构化文档与知识协作空间' },
-  { id: 'phasegrid', name: '序格', nameEn: 'PhaseGrid', description: '项目排期、甘特与里程碑管理' },
-  { id: 'lumagrid', name: '光格', nameEn: 'LumaGrid', description: 'AI 视觉创作与图像工作台' },
+export const TOKENY_ECOSYSTEM_APPS: TokenyAppItem[] = [
+  { id: 'lumagrid', name: '光格', nameEn: 'LumaGrid', description: 'AI 视觉工作流与高清图像修图台', href: 'https://luma.tokeny-ai.com' },
+  { id: 'inkgrid', name: '墨格', nameEn: 'InkGrid', description: '专业打印报表与可视化模板设计器', href: 'https://ink.tokeny-ai.com' },
+  { id: 'phasegrid', name: '序格', nameEn: 'PhaseGrid', description: '甘特图排期与 AI 项目进度管家', href: 'https://phase.tokeny-ai.com' },
+  { id: 'diagramforge', name: '绘界', nameEn: 'DiagramForge', description: '架构图、思维导图与可视化协作画布', href: 'https://diagram.tokeny-ai.com' },
+  { id: 'taskgrid', name: '任务格', nameEn: 'TaskGrid', description: '多视图敏捷任务、看板与团队协同', href: 'https://task.tokeny-ai.com' },
 ];
 
 export function AppSwitcher({
   current = 'diagramforge',
-  apps = DEFAULT_APPS,
+  apps = TOKENY_ECOSYSTEM_APPS,
+  align = 'start',
+  className,
   onSelect,
 }: {
   current?: string;
   apps?: TokenyAppItem[];
+  align?: 'start' | 'end';
+  className?: string;
   onSelect?: (app: TokenyAppItem) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -73,9 +111,9 @@ export function AppSwitcher({
     triggerRef,
     floatingRef,
     onClose: () => setOpen(false),
-    align: 'start',
-    minWidth: 260,
-    estimatedHeight: 240,
+    align,
+    minWidth: 276,
+    estimatedHeight: 280,
   });
 
   const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
@@ -85,10 +123,14 @@ export function AppSwitcher({
       <button
         ref={triggerRef}
         type="button"
+        title="切换 Tokeny 产品矩阵"
         aria-label="切换 Tokeny 产品"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-muted hover:text-fg"
+        className={cn(
+          'inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-muted hover:text-fg',
+          className,
+        )}
       >
         <Grid2x2 size={16} />
       </button>
@@ -123,7 +165,11 @@ export function AppSwitcher({
                     type="button"
                     role="menuitem"
                     onClick={() => {
-                      onSelect?.(app);
+                      if (onSelect) {
+                        onSelect(app);
+                      } else if (!isCurrent && app.href) {
+                        window.open(app.href, '_blank', 'noopener,noreferrer');
+                      }
                       setOpen(false);
                     }}
                     className={cn(
@@ -156,30 +202,244 @@ export function AppSwitcher({
   );
 }
 
+export interface CreditsPillProps {
+  points?: number | null;
+  /** 若为 1 则按原始值展示；默认 1（若传入账本 points 可传 100 换算为 credits） */
+  pointsPerCredit?: number;
+  lowThreshold?: number;
+  href?: string;
+  onClick?: () => void;
+  testId?: string;
+  className?: string;
+}
+
 export function CreditsPill({
   points,
+  pointsPerCredit = 1,
   lowThreshold = 50,
+  href,
   onClick,
-}: {
-  points: number;
-  lowThreshold?: number;
-  onClick?: () => void;
-}) {
-  const low = points <= lowThreshold;
+  testId,
+  className,
+}: CreditsPillProps) {
+  const hasBalance = typeof points === 'number' && Number.isFinite(points);
+  const creditsNum = hasBalance ? points / (pointsPerCredit > 0 ? pointsPerCredit : 1) : 0;
+  const low = hasBalance && creditsNum <= lowThreshold;
+  const label = hasBalance ? `${formatTokenyCredits(points, pointsPerCredit)} 积分` : '领取积分';
+
+  const cls = cn(
+    'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold tabular-nums transition',
+    low
+      ? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300'
+      : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
+    className,
+  );
+
+  if (href && !onClick) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid={testId}
+        className={cls}
+        title="查看或充值 Tokeny 积分"
+      >
+        <Zap size={13} className="shrink-0" />
+        <span>{label}</span>
+      </a>
+    );
+  }
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold tabular-nums transition',
-        low
-          ? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300'
-          : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
-      )}
-    >
+    <button type="button" data-testid={testId} onClick={onClick} className={cls}>
       <Zap size={13} className="shrink-0" />
-      <span>{points} 积分</span>
+      <span>{label}</span>
     </button>
+  );
+}
+
+export interface TokenyUserMenuProps {
+  user?: {
+    displayName?: string | null;
+    email?: string | null;
+    avatarUrl?: string | null;
+    role?: string | null;
+  } | null;
+  isGuest?: boolean;
+  loginHref?: string;
+  membershipUrl?: string;
+  onLogin?: () => void;
+  onOpenAdmin?: () => void;
+  onLogout?: () => Promise<void> | void;
+  extraItems?: Array<{
+    key: string;
+    label: string;
+    icon?: ReactNode;
+    onClick: () => void;
+  }>;
+  testId?: string;
+  className?: string;
+}
+
+/** 全矩阵统一账号下拉菜单（自动脱敏 *@sso.tokeny.local，支持访客登录态与企业管理入口） */
+export function TokenyUserMenu({
+  user,
+  isGuest = false,
+  loginHref,
+  membershipUrl = TOKENY_MEMBERSHIP_URL,
+  onLogin,
+  onOpenAdmin,
+  onLogout,
+  extraItems = [],
+  testId = 'account-menu-btn',
+  className,
+}: TokenyUserMenuProps) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const floatingRef = useRef<HTMLDivElement | null>(null);
+  const pos = useFloating({
+    open,
+    triggerRef,
+    floatingRef,
+    onClose: () => setOpen(false),
+    align: 'end',
+    minWidth: 224,
+    estimatedHeight: 220,
+  });
+
+  if (!user || isGuest) {
+    return (
+      <Button
+        variant="primary"
+        size="sm"
+        data-testid={testId}
+        leadingIcon={<LogIn size={13} />}
+        onClick={() => {
+          if (onLogin) onLogin();
+          else if (loginHref) window.location.href = loginHref;
+        }}
+        className={className}
+      >
+        登录
+      </Button>
+    );
+  }
+
+  const displayName = user.displayName?.trim() || formatDisplayEmail(user.email, 'Tokeny 用户');
+  const safeEmail = formatDisplayEmail(user.email, 'Tokeny 统一账号');
+  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        data-testid={testId}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          'inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 text-xs font-semibold text-fg transition hover:border-line-strong hover:bg-subtle',
+          className,
+        )}
+      >
+        <Avatar name={displayName} src={user.avatarUrl ?? undefined} size="sm" className="h-6 w-6 border-0 text-[10px]" />
+        <span className="hidden max-w-[96px] truncate sm:inline">{displayName}</span>
+        <ChevronDown size={13} className={cn('text-fg-dim transition-transform duration-150', open && 'rotate-180')} />
+      </button>
+
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={floatingRef}
+            role="menu"
+            data-theme={portalTheme.isDark ? 'dark' : 'light'}
+            style={{
+              ...portalTheme.themeStyle,
+              position: 'fixed',
+              top: pos.top,
+              left: pos.left,
+              visibility: pos.ready ? 'visible' : 'hidden',
+            }}
+            className={cn(
+              portalTheme.isDark && 'dark',
+              'z-[9999] w-60 rounded-2xl border border-line bg-elevated p-1.5 text-fg shadow-tk-md dark:shadow-tk-dark-md',
+              pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+            )}
+          >
+            <div className="border-b border-line px-3 py-2.5">
+              <div className="truncate text-[13px] font-semibold text-fg">{displayName}</div>
+              <div className="mt-0.5 truncate text-[11px] text-fg-muted">{safeEmail}</div>
+            </div>
+            <div className="py-1">
+              {extraItems.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    item.onClick();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg"
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              {onOpenAdmin && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    onOpenAdmin();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg"
+                >
+                  <Settings size={14} className="text-fg-muted" />
+                  <span>空间与团队管理</span>
+                </button>
+              )}
+              {membershipUrl && (
+                <a
+                  href={membershipUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Crown size={14} className="text-amber-500" />
+                    <span>Tokeny 会员与积分</span>
+                  </span>
+                  <ExternalLink size={12} className="text-fg-dim" />
+                </a>
+              )}
+            </div>
+            {onLogout && (
+              <div className="border-t border-line pt-1">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    void onLogout();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
+                >
+                  <LogOut size={14} />
+                  <span>退出登录</span>
+                </button>
+              </div>
+            )}
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 

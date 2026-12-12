@@ -182,7 +182,7 @@ export function Checkbox({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
           disabled ? 'cursor-not-allowed' : 'cursor-pointer',
           filled
-            ? 'border-brand bg-brand text-brand-foreground shadow-[0_2px_6px_-1px_rgb(var(--tk-brand)/0.4)]'
+            ? 'border-brand bg-brand text-brand-foreground shadow-[0_2px_6px_-1px_rgb(var(--tkui-brand)/0.4)]'
             : 'border-line-strong bg-surface shadow-tk-inset hover:border-brand/70',
           sz.box,
         )}
@@ -355,7 +355,7 @@ export function RadioGroup({
                   'rounded-xl border',
                   resolvedSize === 'sm' ? 'px-3 py-2' : resolvedSize === 'lg' ? 'px-4 py-3' : 'px-3.5 py-2.5',
                   active
-                    ? 'border-brand bg-brand-soft/65 shadow-[0_0_0_1px_rgb(var(--tk-brand)/0.25)] dark:bg-brand/15'
+                    ? 'border-brand bg-brand-soft/65 shadow-[0_0_0_1px_rgb(var(--tkui-brand)/0.25)] dark:bg-brand/15'
                     : 'border-line bg-surface hover:border-line-strong hover:bg-subtle',
                 ),
             )}

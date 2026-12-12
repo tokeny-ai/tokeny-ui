@@ -265,6 +265,8 @@ export interface QuotaPromptCardProps {
   onConfigureByok?: () => void;
   onSwitchOffline?: () => void;
   onClose: () => void;
+  testId?: string;
+  rechargeTestId?: string;
   className?: string;
 }
 
@@ -278,6 +280,8 @@ export function QuotaPromptCard({
   onConfigureByok,
   onSwitchOffline,
   onClose,
+  testId = 'quota-prompt-card',
+  rechargeTestId = 'quota-recharge-cta',
   className,
 }: QuotaPromptCardProps) {
   if (!open || communityEdition) return null;
@@ -285,6 +289,7 @@ export function QuotaPromptCard({
   return (
     <div
       role="alert"
+      data-testid={testId}
       className={cn(
         'w-80 rounded-2xl border border-amber-500/35 bg-elevated p-4 text-[12px] shadow-tk-lg animate-tk-menu-in-up',
         className,
@@ -313,6 +318,7 @@ export function QuotaPromptCard({
               href={rechargeUrl}
               target="_blank"
               rel="noopener noreferrer"
+              data-testid={rechargeTestId}
               onClick={onClose}
               className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 font-medium text-white transition-colors hover:bg-brand-hover"
             >
@@ -380,9 +386,12 @@ export interface SsoLoginGateProps {
     password: string;
     displayName?: string;
   }) => Promise<void> | void;
+  onAutoLogin?: () => Promise<void> | void;
+  autoLoginLabel?: string;
   onBackHome?: () => void;
   themeMode?: 'light' | 'dark';
   onToggleTheme?: () => void;
+  testId?: string;
   className?: string;
 }
 
@@ -398,9 +407,12 @@ export function SsoLoginGate({
   providerName = 'Tokeny',
   onSsoLogin,
   onLocalSubmit,
+  onAutoLogin,
+  autoLoginLabel = '一键快速进入体验空间',
   onBackHome,
   themeMode,
   onToggleTheme,
+  testId = 'sso-login-gate',
   className,
 }: SsoLoginGateProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -435,6 +447,7 @@ export function SsoLoginGate({
 
   return (
     <div
+      data-testid={testId}
       className={cn(
         'overflow-hidden rounded-2xl border border-line bg-surface shadow-tk-md',
         className,
@@ -564,6 +577,18 @@ export function SsoLoginGate({
               >
                 {mode === 'login' ? '立即登录' : '创建账号并进入'}
               </Button>
+              {onAutoLogin && (
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="sm"
+                  className="w-full"
+                  disabled={busy}
+                  onClick={() => void onAutoLogin()}
+                >
+                  {autoLoginLabel}
+                </Button>
+              )}
             </form>
           )}
         </div>

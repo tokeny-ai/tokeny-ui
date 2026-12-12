@@ -439,7 +439,7 @@ export function KanbanBoard<T extends KanbanCardItem = KanbanCardItem>({
               <div className="flex min-w-0 items-center gap-2">
                 <span
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: col.color ?? 'rgb(var(--tk-brand))' }}
+                  style={{ backgroundColor: col.color ?? 'rgb(var(--tkui-brand))' }}
 
                 />
                 <span className="truncate text-[13px] font-semibold text-fg">{col.title}</span>

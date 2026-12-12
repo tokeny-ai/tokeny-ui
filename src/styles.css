@@ -7,52 +7,52 @@
   :root,
   [data-theme="light"] {
     color-scheme: light;
-    --tk-brand: 79 70 229;
-    --tk-brand-hover: 67 56 202;
-    --tk-brand-deep: 55 48 163;
-    --tk-brand-soft: 238 242 255;
-    --tk-brand-border: 199 210 254;
-    --tk-brand-fg: 255 255 255;
+    --tkui-brand: 79 70 229;
+    --tkui-brand-hover: 67 56 202;
+    --tkui-brand-deep: 55 48 163;
+    --tkui-brand-soft: 238 242 255;
+    --tkui-brand-border: 199 210 254;
+    --tkui-brand-fg: 255 255 255;
 
-    --tk-canvas: 246 246 243;
-    --tk-surface: 255 255 255;
-    --tk-elevated: 255 255 255;
-    --tk-subtle: 249 249 247;
-    --tk-muted: 241 242 246;
+    --tkui-canvas: 246 246 243;
+    --tkui-surface: 255 255 255;
+    --tkui-elevated: 255 255 255;
+    --tkui-subtle: 249 249 247;
+    --tkui-muted: 241 242 246;
 
-    --tk-border: 226 228 233;
-    --tk-border-strong: 200 205 216;
+    --tkui-border: 226 228 233;
+    --tkui-border-strong: 200 205 216;
 
-    --tk-fg: 15 20 32;
-    --tk-fg-secondary: 52 62 82;
-    --tk-fg-muted: 102 112 133;
-    --tk-fg-dim: 148 158 175;
+    --tkui-fg: 15 20 32;
+    --tkui-fg-secondary: 52 62 82;
+    --tkui-fg-muted: 102 112 133;
+    --tkui-fg-dim: 148 158 175;
   }
 
   /* Tokeny Precision Studio — Obsidian Forge Dark */
   .dark,
   [data-theme="dark"] {
     color-scheme: dark;
-    --tk-brand: 129 140 248;
-    --tk-brand-hover: 99 102 241;
-    --tk-brand-deep: 79 70 229;
-    --tk-brand-soft: 49 46 129;
-    --tk-brand-border: 79 70 229;
-    --tk-brand-fg: 255 255 255;
+    --tkui-brand: 129 140 248;
+    --tkui-brand-hover: 99 102 241;
+    --tkui-brand-deep: 79 70 229;
+    --tkui-brand-soft: 49 46 129;
+    --tkui-brand-border: 79 70 229;
+    --tkui-brand-fg: 255 255 255;
 
-    --tk-canvas: 8 10 16;
-    --tk-surface: 14 18 28;
-    --tk-elevated: 20 26 40;
-    --tk-subtle: 17 22 34;
-    --tk-muted: 26 33 49;
+    --tkui-canvas: 8 10 16;
+    --tkui-surface: 14 18 28;
+    --tkui-elevated: 20 26 40;
+    --tkui-subtle: 17 22 34;
+    --tkui-muted: 26 33 49;
 
-    --tk-border: 35 44 64;
-    --tk-border-strong: 52 65 92;
+    --tkui-border: 35 44 64;
+    --tkui-border-strong: 52 65 92;
 
-    --tk-fg: 243 245 250;
-    --tk-fg-secondary: 202 210 224;
-    --tk-fg-muted: 142 153 175;
-    --tk-fg-dim: 94 106 128;
+    --tkui-fg: 243 245 250;
+    --tkui-fg-secondary: 202 210 224;
+    --tkui-fg-muted: 142 153 175;
+    --tkui-fg-dim: 94 106 128;
   }
 
   * {
@@ -65,8 +65,8 @@
     min-width: 320px;
     min-height: 100%;
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: rgb(var(--tk-fg));
-    background-color: rgb(var(--tk-canvas));
+    color: rgb(var(--tkui-fg));
+    background-color: rgb(var(--tkui-canvas));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -86,16 +86,16 @@
   }
 
   ::selection {
-    background-color: rgb(var(--tk-brand) / 0.22);
-    color: rgb(var(--tk-fg));
+    background-color: rgb(var(--tkui-brand) / 0.22);
+    color: rgb(var(--tkui-fg));
   }
 }
 
 @layer components {
   /* Tokeny 精工表面：顶部高光 + 清晰描边 */
   .tk-surface {
-    background-color: rgb(var(--tk-surface));
-    border: 1px solid rgb(var(--tk-border));
+    background-color: rgb(var(--tkui-surface));
+    border: 1px solid rgb(var(--tkui-border));
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
   .dark .tk-surface,
@@ -105,19 +105,19 @@
 
   /* 精工点阵背景（文档 Hero、编辑器画布、预览容器） */
   .tk-dot-grid {
-    background-image: radial-gradient(rgb(var(--tk-border-strong) / 0.65) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(var(--tkui-border-strong) / 0.65) 1px, transparent 1px);
     background-size: 18px 18px;
   }
   .dark .tk-dot-grid,
   [data-theme="dark"] .tk-dot-grid {
-    background-image: radial-gradient(rgb(var(--tk-border-strong) / 0.42) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(var(--tkui-border-strong) / 0.42) 1px, transparent 1px);
   }
 
   /* 品牌顶部柔光氛围 */
   .tk-brand-glow {
     background-image: radial-gradient(
       640px 220px at 14% 0%,
-      rgb(var(--tk-brand) / 0.11),
+      rgb(var(--tkui-brand) / 0.11),
       transparent 70%
     );
   }
@@ -125,29 +125,29 @@
   [data-theme="dark"] .tk-brand-glow {
     background-image: radial-gradient(
       680px 260px at 14% 0%,
-      rgb(var(--tk-brand) / 0.18),
+      rgb(var(--tkui-brand) / 0.18),
       transparent 70%
     );
   }
 
   /* 扁平化品牌主按钮 */
   .tk-btn-primary {
-    background-color: rgb(var(--tk-brand));
+    background-color: rgb(var(--tkui-brand));
   }
   .tk-btn-primary:hover:not(:disabled) {
-    background-color: rgb(var(--tk-brand-hover));
+    background-color: rgb(var(--tkui-brand-hover));
   }
   .tk-btn-primary:active:not(:disabled) {
-    background-color: rgb(var(--tk-brand-deep));
+    background-color: rgb(var(--tkui-brand-deep));
   }
 
   /* 骨架屏流光 */
   .tk-skeleton-shimmer {
     background-image: linear-gradient(
       90deg,
-      rgb(var(--tk-muted)) 25%,
-      rgb(var(--tk-border) / 0.75) 50%,
-      rgb(var(--tk-muted)) 75%
+      rgb(var(--tkui-muted)) 25%,
+      rgb(var(--tkui-border) / 0.75) 50%,
+      rgb(var(--tkui-muted)) 75%
     );
     background-size: 200% 100%;
   }
@@ -171,7 +171,7 @@
 @layer utilities {
   .tk-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgb(var(--tk-border-strong)) transparent;
+    scrollbar-color: rgb(var(--tkui-border-strong)) transparent;
   }
   .tk-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -181,11 +181,11 @@
     background: transparent;
   }
   .tk-scrollbar::-webkit-scrollbar-thumb {
-    background-color: rgb(var(--tk-border-strong));
+    background-color: rgb(var(--tkui-border-strong));
     border-radius: 999px;
   }
   .tk-scrollbar::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(var(--tk-fg-dim));
+    background-color: rgb(var(--tkui-fg-dim));
   }
 
   /* 菜单列表超轻级联渐入（前 8 项，每项 14ms，克制利落不拖沓） */

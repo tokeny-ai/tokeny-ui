@@ -20,6 +20,7 @@ export interface SelectOption {
   label: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
+  badges?: readonly string[];
   disabled?: boolean;
 }
 
@@ -53,19 +54,37 @@ export interface SelectProps {
   creatable?: boolean;
   onCreateOption?: (label: string) => void;
   loading?: boolean;
-  footer?: ReactNode;
+  /** 菜单顶部说明标题 */
+  menuTitle?: ReactNode;
+  /** 菜单底部操作区，支持直接传入节点或接收 close 回调 */
+  footer?: ReactNode | ((close: () => void) => ReactNode);
   disabled?: boolean;
-  size?: Size;
+  /** 支持 xs(26px 紧凑工具栏) 与标准 sm/md/lg */
+  size?: 'xs' | Size;
+  variant?: 'default' | 'ghost' | 'pill';
+  leadingIcon?: ReactNode;
+  align?: 'start' | 'end';
+  minMenuWidth?: number;
   emptyText?: string;
   name?: string;
+  title?: string;
+  'aria-label'?: string;
+  'data-testid'?: string;
   className?: string;
   wrapperClassName?: string;
 }
 
-const TRIGGER_SIZES: Record<Size, string> = {
+const TRIGGER_SIZES: Record<'xs' | Size, string> = {
+  xs: 'min-h-[26px] px-2 text-[11px] rounded-md',
   sm: 'min-h-8 px-2.5 text-xs rounded-lg',
   md: 'min-h-9 px-3 text-[13px] rounded-[9px]',
   lg: 'min-h-[42px] px-3.5 text-sm rounded-[11px]',
+};
+
+const TRIGGER_VARIANTS: Record<'default' | 'ghost' | 'pill', string> = {
+  default: 'border bg-surface shadow-tk-inset',
+  ghost: 'border border-transparent bg-transparent shadow-none hover:bg-subtle',
+  pill: 'border bg-surface rounded-full shadow-tk-inset',
 };
 
 /**
@@ -97,18 +116,26 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     creatable = false,
     onCreateOption,
     loading = false,
+    menuTitle,
     footer,
     disabled = false,
     size,
+    variant = 'default',
+    leadingIcon,
+    align = 'start',
+    minMenuWidth = 180,
     emptyText = '暂无匹配项',
     name,
+    title,
+    'aria-label': ariaLabel,
+    'data-testid': dataTestId,
     className,
     wrapperClassName,
   },
   ref,
 ) {
   const ctx = useTokenyTheme();
-  const resolvedSize = size ?? ctx.size;
+  const resolvedSize: 'xs' | Size = size ?? ctx.size;
   const uid = useId();
   const selectId = id ?? `tk-select-${uid}`;
   const messageId = `${selectId}-msg`;
@@ -184,9 +211,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     triggerRef,
     floatingRef,
     onClose: close,
+    align,
     matchWidth: true,
     estimatedHeight: 280,
-    minWidth: 180,
+    minWidth: minMenuWidth,
   });
 
   useEffect(() => {
@@ -320,7 +348,21 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           )}
           {opt.icon && <span className="inline-flex shrink-0 items-center text-fg-muted">{opt.icon}</span>}
           <span className="min-w-0">
-            <span className="block truncate leading-snug">{opt.label}</span>
+            <span className="flex items-center gap-1.5 leading-snug">
+              <span className="truncate">{opt.label}</span>
+              {opt.badges && opt.badges.length > 0 && (
+                <span className="inline-flex shrink-0 items-center gap-1">
+                  {opt.badges.map((badge) => (
+                    <span
+                      key={badge}
+                      className="rounded border border-brand-border/70 bg-brand-soft px-1 py-px text-[9.5px] font-semibold text-brand dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200"
+                    >
+                      {badge}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </span>
             {opt.description && (
               <span className="mt-0.5 block truncate text-[11px] font-normal text-fg-muted">
                 {opt.description}
@@ -361,18 +403,24 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         aria-controls={open ? listId : undefined}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? messageId : undefined}
+        aria-label={ariaLabel}
+        data-testid={dataTestId}
+        title={title}
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={handleKeyDown}
         className={cn(
-          'flex w-full min-w-0 items-center justify-between gap-2 border bg-surface py-1 text-left shadow-tk-inset transition-all duration-150',
+          'flex w-full min-w-0 items-center justify-between gap-1.5 py-0.5 text-left transition-all duration-150',
           'focus-visible:outline-none',
           TRIGGER_SIZES[resolvedSize],
+          TRIGGER_VARIANTS[variant],
           error
             ? 'border-red-400 focus-visible:border-red-500 focus-visible:ring-[3px] focus-visible:ring-red-500/18'
             : open
               ? 'border-brand ring-[3px] ring-brand/15'
-              : 'border-line-strong hover:border-fg-dim focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15',
+              : variant === 'ghost'
+                ? 'focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15'
+                : 'border-line-strong hover:border-fg-dim focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15',
           disabled && 'cursor-not-allowed bg-muted/65 opacity-60',
           className,
         )}
@@ -414,13 +462,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         ) : (
           <span
             className={cn(
-              'flex min-w-0 flex-1 items-center gap-2 truncate',
+              'flex min-w-0 flex-1 items-center gap-1.5 truncate',
               selectedOption ? 'text-fg' : 'text-fg-dim',
             )}
           >
-            {selectedOption?.icon && (
+            {(leadingIcon ?? selectedOption?.icon) && (
               <span className="inline-flex shrink-0 items-center text-fg-muted">
-                {selectedOption.icon}
+                {leadingIcon ?? selectedOption?.icon}
               </span>
             )}
             <span className="truncate">{selectedOption?.label ?? placeholder}</span>
@@ -485,6 +533,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                 portalTheme.isDark ? 'shadow-tk-dark-md' : 'shadow-tk-md',
               )}
             >
+              {menuTitle && (
+                <div className="px-2.5 pb-1 pt-0.5 text-[10.5px] font-semibold text-fg-muted">
+                  {menuTitle}
+                </div>
+              )}
               {(searchable || creatable) && (
                 <div className="mb-1.5 flex items-center gap-2 rounded-lg border border-line bg-subtle px-2.5 py-1.5">
                   <Search size={13} className="shrink-0 text-fg-muted" />
@@ -555,7 +608,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
 
               {footer && (
                 <div className="mt-1.5 border-t border-line pt-1.5">
-                  {footer}
+                  {typeof footer === 'function' ? footer(close) : footer}
                 </div>
               )}
             </div>

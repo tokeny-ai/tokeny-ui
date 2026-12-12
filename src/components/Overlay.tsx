@@ -16,24 +16,32 @@ import { readPortalTheme, useFloating, type FloatingPlacement } from '../lib/use
 import { Button, IconButton } from './Button';
 
 /* ---------- Dialog (Portal, never clips nested Select/Calendar popovers) ---------- */
+export type DialogSize = Size | 'xl' | '2xl';
+
 export interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  title: ReactNode;
+  title?: ReactNode;
   description?: ReactNode;
-  size?: Size;
+  headerExtra?: ReactNode;
+  hideHeader?: boolean;
+  size?: DialogSize;
   tone?: 'default' | 'warning' | 'danger';
   closeOnBackdrop?: boolean;
   closeOnEsc?: boolean;
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
+  bodyClassName?: string;
+  testId?: string;
 }
 
-const DIALOG_WIDTH: Record<Size, string> = {
+const DIALOG_WIDTH: Record<DialogSize, string> = {
   sm: 'max-w-md',
   md: 'max-w-lg',
   lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+  '2xl': 'max-w-[1060px]',
 };
 
 export function Dialog({
@@ -41,6 +49,8 @@ export function Dialog({
   onOpenChange,
   title,
   description,
+  headerExtra,
+  hideHeader = false,
   size = 'md',
   tone = 'default',
   closeOnBackdrop = true,
@@ -48,6 +58,8 @@ export function Dialog({
   footer,
   children,
   className,
+  bodyClassName,
+  testId,
 }: DialogProps) {
   const titleId = useId();
 
@@ -81,39 +93,47 @@ export function Dialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby={!hideHeader && title ? titleId : undefined}
+        data-testid={testId}
         className={cn(
-          'relative z-10 flex w-full flex-col rounded-2xl border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg animate-tk-dialog-in',
+          'relative z-10 flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg animate-tk-dialog-in',
           DIALOG_WIDTH[size],
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-          <div className="flex items-start gap-3">
-            {tone !== 'default' && (
-              <span
-                className={cn(
-                  'mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
-                  tone === 'danger'
-                    ? 'bg-red-500/15 text-red-600 dark:text-red-400'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-                )}
-              >
-                <AlertTriangle size={16} />
-              </span>
-            )}
-            <div>
-              <h2 id={titleId} className="text-base font-bold text-fg">
-                {title}
-              </h2>
-              {description && <p className="mt-1 text-xs text-fg-muted">{description}</p>}
+        {!hideHeader && (
+          <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+            <div className="flex min-w-0 items-start gap-3">
+              {tone !== 'default' && (
+                <span
+                  className={cn(
+                    'mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
+                    tone === 'danger'
+                      ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                  )}
+                >
+                  <AlertTriangle size={16} />
+                </span>
+              )}
+              <div className="min-w-0">
+                <h2 id={titleId} className="text-base font-bold text-fg">
+                  {title}
+                </h2>
+                {description && <p className="mt-1 text-xs text-fg-muted">{description}</p>}
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {headerExtra}
+              <IconButton label="关闭对话框" size="sm" onClick={() => onOpenChange(false)}>
+                <X size={16} />
+              </IconButton>
             </div>
           </div>
-          <IconButton label="关闭对话框" size="sm" onClick={() => onOpenChange(false)}>
-            <X size={16} />
-          </IconButton>
+        )}
+        <div className={cn('max-h-[78vh] overflow-y-auto px-5 py-5 tk-scrollbar', bodyClassName)}>
+          {children}
         </div>
-        <div className="max-h-[75vh] overflow-y-auto px-5 py-5 tk-scrollbar">{children}</div>
         {footer && (
           <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3.5">
             {footer}
@@ -122,6 +142,170 @@ export function Dialog({
       </div>
     </div>,
     document.body,
+  );
+}
+
+/* ---------- ConfirmDialog & PromptDialog ---------- */
+export interface ConfirmDialogProps {
+  open?: boolean;
+  title: ReactNode;
+  message: ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  onConfirm: () => Promise<void> | void;
+  onClose: () => void;
+  testId?: string;
+}
+
+export function ConfirmDialog({
+  open = true,
+  title,
+  message,
+  confirmLabel = '确认',
+  cancelLabel = '取消',
+  danger = false,
+  onConfirm,
+  onClose,
+  testId,
+}: ConfirmDialogProps) {
+  const [busy, setBusy] = useState(false);
+
+  const handleConfirm = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onConfirm();
+      onClose();
+    } catch {
+      // keep dialog open so caller can report error and user can retry
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !next && !busy && onClose()}
+      title={title}
+      size="sm"
+      tone={danger ? 'danger' : 'default'}
+      testId={testId}
+      footer={
+        <>
+          <Button variant="secondary" size="sm" disabled={busy} onClick={onClose}>
+            {cancelLabel}
+          </Button>
+          <Button
+            variant={danger ? 'danger' : 'primary'}
+            size="sm"
+            loading={busy}
+            onClick={handleConfirm}
+          >
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      <div className="text-[13px] leading-relaxed text-fg-secondary">{message}</div>
+    </Dialog>
+  );
+}
+
+export interface PromptDialogProps {
+  open?: boolean;
+  title: ReactNode;
+  label: string;
+  initialValue?: string;
+  placeholder?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  maxLength?: number;
+  onSubmit: (value: string) => Promise<void> | void;
+  onClose: () => void;
+  testId?: string;
+}
+
+export function PromptDialog({
+  open = true,
+  title,
+  label,
+  initialValue = '',
+  placeholder,
+  confirmLabel = '确认',
+  cancelLabel = '取消',
+  maxLength = 60,
+  onSubmit,
+  onClose,
+  testId,
+}: PromptDialogProps) {
+  const [value, setValue] = useState(initialValue);
+  const [busy, setBusy] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setValue(initialValue);
+      window.setTimeout(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }, 20);
+    }
+  }, [initialValue, open]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = value.trim();
+    if (!trimmed || busy) return;
+    setBusy(true);
+    try {
+      await onSubmit(trimmed);
+      onClose();
+    } catch {
+      // keep dialog open so caller can report error and user can retry
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !next && !busy && onClose()}
+      title={title}
+      size="sm"
+      testId={testId}
+      footer={
+        <>
+          <Button variant="secondary" size="sm" disabled={busy} onClick={onClose}>
+            {cancelLabel}
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            loading={busy}
+            disabled={!value.trim()}
+            onClick={(e) => void handleSubmit(e)}
+          >
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-2">
+        <label className="block text-xs font-semibold text-fg-secondary">{label}</label>
+        <input
+          ref={inputRef}
+          type="text"
+          value={value}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          onChange={(e) => setValue(e.target.value)}
+          className="h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-[13px] text-fg shadow-tk-inset transition-all placeholder:text-fg-dim focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand/15"
+        />
+      </form>
+    </Dialog>
   );
 }
 
@@ -329,6 +513,7 @@ export interface DropdownMenuItem {
   dividerBefore?: boolean;
   danger?: boolean;
   disabled?: boolean;
+  testId?: string;
   onSelect?: () => void;
 }
 
@@ -384,10 +569,11 @@ export function DropdownMenu({
             {items.map((item) => (
               <div key={item.id}>
                 {item.dividerBefore && <div className="my-1 border-t border-line" />}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={item.disabled}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-testid={item.testId}
+                        disabled={item.disabled}
                   onClick={() => {
                     if (item.disabled) return;
                     item.onSelect?.();
@@ -646,6 +832,64 @@ const TOAST_DOT: Record<Tone, string> = {
   info: 'bg-sky-500',
 };
 
+export interface ToastViewportProps {
+  items: ToastItem[];
+  onDismiss: (id: string) => void;
+  className?: string;
+}
+
+/** 受控 Toast 队列渲染器（适用于外部 Zustand/Redux 状态管理的宿主应用） */
+export function ToastViewport({ items, onDismiss, className }: ToastViewportProps) {
+  if (typeof document === 'undefined' || items.length === 0) return null;
+  const portalTheme = readPortalTheme(null);
+
+  return createPortal(
+    <div
+      aria-live="polite"
+      className={cn(
+        'pointer-events-none fixed right-4 top-14 z-[9999] flex w-80 max-w-[calc(100vw-32px)] flex-col gap-2',
+        className,
+      )}
+    >
+      {items.map((item) => (
+        <div
+          key={item.id}
+          data-theme={portalTheme.isDark ? 'dark' : 'light'}
+          style={portalTheme.themeStyle}
+          className={cn(
+            portalTheme.isDark && 'dark',
+            'pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line bg-elevated p-3 text-fg shadow-tk-md dark:shadow-tk-dark-md animate-tk-toast-in',
+          )}
+        >
+          <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', TOAST_DOT[item.tone ?? 'brand'])} />
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-semibold text-fg">{item.title}</div>
+            {item.description && (
+              <div className="mt-0.5 text-xs text-fg-muted">{item.description}</div>
+            )}
+            {item.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  item.action?.onClick();
+                  onDismiss(item.id);
+                }}
+                className="mt-1.5 inline-flex items-center rounded-md bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-foreground transition hover:bg-brand-hover"
+              >
+                {item.action.label}
+              </button>
+            )}
+          </div>
+          <IconButton label="关闭通知" size="sm" onClick={() => onDismiss(item.id)}>
+            <X size={13} />
+          </IconButton>
+        </div>
+      ))}
+    </div>,
+    document.body,
+  );
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
 
@@ -666,53 +910,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ push, dismiss }}>
       {children}
-      {typeof document !== 'undefined' &&
-        items.length > 0 &&
-        createPortal(
-          <div
-            aria-live="polite"
-            className="pointer-events-none fixed right-4 top-4 z-[9999] flex w-80 max-w-[calc(100vw-32px)] flex-col gap-2"
-          >
-            {items.map((item) => {
-              const portalTheme = readPortalTheme(null);
-              return (
-                <div
-                  key={item.id}
-                  data-theme={portalTheme.isDark ? 'dark' : 'light'}
-                  style={portalTheme.themeStyle}
-                  className={cn(
-                    portalTheme.isDark && 'dark',
-                    'pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md animate-tk-toast-in',
-                  )}
-                >
-                  <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', TOAST_DOT[item.tone ?? 'brand'])} />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-semibold text-fg">{item.title}</div>
-                    {item.description && (
-                      <div className="mt-0.5 text-xs text-fg-muted">{item.description}</div>
-                    )}
-                    {item.action && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          item.action?.onClick();
-                          dismiss(item.id);
-                        }}
-                        className="mt-1.5 text-xs font-semibold text-brand hover:underline"
-                      >
-                        {item.action.label}
-                      </button>
-                    )}
-                  </div>
-                  <IconButton label="关闭通知" size="sm" onClick={() => dismiss(item.id)}>
-                    <X size={13} />
-                  </IconButton>
-                </div>
-              );
-            })}
-          </div>,
-          document.body,
-        )}
+      <ToastViewport items={items} onDismiss={dismiss} className="top-4" />
     </ToastContext.Provider>
   );
 }
