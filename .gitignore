@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-playground/
+*.tsbuildinfo
+
+# Logs & caches
+*.log
+.vite/
+.DS_Store
+Thumbs.db
