@@ -8950,7 +8950,7 @@ function pl({
                   ),
                   children: [
                     o.icon,
-                    o.badge !== void 0 && o.badge !== null && o.badge !== 0 && /* @__PURE__ */ e("span", { className: "absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none !text-white", children: o.badge })
+                    o.badge !== void 0 && o.badge !== null && o.badge !== 0 && /* @__PURE__ */ e("span", { style: { color: "#ffffff" }, className: "absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-white", children: o.badge })
                   ]
                 }
               ),
@@ -9025,7 +9025,7 @@ function xl({
                     ),
                     children: [
                       l.icon,
-                      l.badge !== void 0 && l.badge !== null && l.badge !== 0 && /* @__PURE__ */ e("span", { className: "absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none !text-white", children: l.badge })
+                      l.badge !== void 0 && l.badge !== null && l.badge !== 0 && /* @__PURE__ */ e("span", { style: { color: "#ffffff" }, className: "absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-white", children: l.badge })
                     ]
                   }
                 ),
