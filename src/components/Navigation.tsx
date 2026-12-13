@@ -255,6 +255,7 @@ export interface SegmentedOption {
   badge?: ReactNode;
   title?: string;
   ariaLabel?: string;
+  testId?: string;
   disabled?: boolean;
 }
 
@@ -374,6 +375,7 @@ export function Segmented({
             aria-checked={isCurrent}
             aria-label={opt.ariaLabel}
             title={opt.title}
+            data-testid={opt.testId}
             disabled={opt.disabled}
             onClick={() => choose(opt.value)}
             className={cn(
