@@ -51,12 +51,13 @@ export interface DatePickerProps {
     disabledDate?: (iso: string) => boolean;
     dateMeta?: (iso: string) => CalendarDateMeta | undefined;
     weekStartsOn?: 0 | 1;
+    ariaLabel?: string;
     className?: string;
 }
 /**
  * 日期选择器：支持直接输入日期（如 2026-12-12 或 2026/12/12）+ Portal 精致日历浮层。
  */
-export declare function DatePicker({ label, value, defaultValue, onChange, placeholder, size, clearable, disabled, hint, error, minDate, maxDate, disabledDate, dateMeta, weekStartsOn, className, }: DatePickerProps): import("react").JSX.Element;
+export declare function DatePicker({ label, value, defaultValue, onChange, placeholder, size, clearable, disabled, hint, error, minDate, maxDate, disabledDate, dateMeta, weekStartsOn, ariaLabel, className, }: DatePickerProps): import("react").JSX.Element;
 export interface DateRangePickerProps {
     label?: ReactNode;
     value?: [string | null, string | null];

@@ -21,7 +21,7 @@ export interface DialogProps {
     bodyClassName?: string;
     testId?: string;
 }
-export declare function Dialog({ open, onOpenChange, title, description, headerExtra, hideHeader, size, tone, closeOnBackdrop, closeOnEsc, mobileSheet, footer, children, className, bodyClassName, testId, }: DialogProps): import("react").ReactPortal | null;
+export declare function Dialog({ open, onOpenChange, title, description, headerExtra, hideHeader, size, tone, closeOnBackdrop, closeOnEsc, mobileSheet, footer, children, className, bodyClassName, testId, }: DialogProps): import("react").JSX.Element | null;
 export interface ConfirmDialogProps {
     open?: boolean;
     title: ReactNode;
@@ -50,16 +50,19 @@ export interface PromptDialogProps {
 export declare function PromptDialog({ open, title, label, initialValue, placeholder, confirmLabel, cancelLabel, maxLength, onSubmit, onClose, testId, }: PromptDialogProps): import("react").JSX.Element;
 export interface DrawerProps {
     open: boolean;
-    onClose: () => void;
+    onClose?: () => void;
+    onOpenChange?: (open: boolean) => void;
     title: ReactNode;
     description?: ReactNode;
+    extra?: ReactNode;
     side?: 'left' | 'right' | 'top' | 'bottom';
     size?: Size;
     maskClosable?: boolean;
     footer?: ReactNode;
+    testId?: string;
     children: ReactNode;
 }
-export declare function Drawer({ open, onClose, title, description, side, size, maskClosable, footer, children, }: DrawerProps): import("react").ReactPortal | null;
+export declare function Drawer({ open, onClose, onOpenChange, title, description, extra, side, size, maskClosable, footer, testId, children, }: DrawerProps): import("react").JSX.Element | null;
 export declare function Popover({ trigger, title, content, placement, align, showArrow, className, }: {
     trigger: ReactNode;
     title?: ReactNode;

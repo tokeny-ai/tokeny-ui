@@ -29,8 +29,12 @@ export interface TabsProps {
 export declare function Tabs({ items, value, defaultValue, onValueChange, variant, size, extra, addable, onAdd, onClose, className, }: TabsProps): import("react").JSX.Element;
 export interface SegmentedOption {
     value: string;
-    label: ReactNode;
+    label?: ReactNode;
     icon?: ReactNode;
+    badge?: ReactNode;
+    title?: string;
+    ariaLabel?: string;
+    testId?: string;
     disabled?: boolean;
 }
 export interface SegmentedProps {
@@ -40,9 +44,10 @@ export interface SegmentedProps {
     onValueChange?: (value: string) => void;
     size?: Size;
     block?: boolean;
+    ariaLabel?: string;
     className?: string;
 }
-export declare function Segmented({ options, value, defaultValue, onValueChange, size, block, className, }: SegmentedProps): import("react").JSX.Element;
+export declare function Segmented({ options, value, defaultValue, onValueChange, size, block, ariaLabel, className, }: SegmentedProps): import("react").JSX.Element;
 export interface BreadcrumbItem {
     label: ReactNode;
     href?: string;

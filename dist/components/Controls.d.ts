@@ -11,9 +11,11 @@ export interface SwitchProps {
     loading?: boolean;
     size?: Size;
     disabled?: boolean;
+    ariaLabel?: string;
+    testId?: string;
     className?: string;
 }
-export declare function Switch({ checked, defaultChecked, onChange, label, description, checkedChildren, uncheckedChildren, loading, size, disabled, className, }: SwitchProps): import("react").JSX.Element;
+export declare function Switch({ checked, defaultChecked, onChange, label, description, checkedChildren, uncheckedChildren, loading, size, disabled, ariaLabel, testId, className, }: SwitchProps): import("react").JSX.Element;
 export interface CheckboxProps {
     checked?: boolean;
     defaultChecked?: boolean;
@@ -25,8 +27,9 @@ export interface CheckboxProps {
     disabled?: boolean;
     className?: string;
     ariaLabel?: string;
+    testId?: string;
 }
-export declare function Checkbox({ checked, defaultChecked, indeterminate, onChange, label, description, size, disabled, className, ariaLabel, }: CheckboxProps): import("react").JSX.Element;
+export declare function Checkbox({ checked, defaultChecked, indeterminate, onChange, label, description, size, disabled, className, ariaLabel, testId, }: CheckboxProps): import("react").JSX.Element;
 export interface CheckboxGroupOption {
     value: string;
     label: ReactNode;

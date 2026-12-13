@@ -3,7 +3,7 @@ var es = (t, s, n) => s in t ? Jn(t, s, { enumerable: !0, configurable: !0, writ
 var hr = (t, s, n) => es(t, typeof s != "symbol" ? s + "" : s, n);
 import { jsx as e, jsxs as r, Fragment as oe } from "react/jsx-runtime";
 import { createContext as ln, useContext as on, useEffect as se, forwardRef as Kt, useState as C, useRef as W, useId as Me, useLayoutEffect as Ht, useMemo as be, Fragment as ts, useCallback as Kr, Component as rs } from "react";
-import { LoaderCircle as Ye, X as le, Check as ke, Copy as nr, GripVertical as dn, GripHorizontal as ns, EyeOff as cn, Eye as jr, Minus as Sr, Plus as Pe, ChevronDown as Ke, Search as ut, Pipette as ss, Star as yr, ChevronsLeft as un, ChevronLeft as Dr, ChevronRight as qe, ChevronsRight as mn, CalendarDays as fn, ArrowRight as as, Clock as Cr, Columns3 as ls, RotateCcw as Ft, ArrowUp as bn, ArrowDown as is, Download as wr, RefreshCw as sr, Minimize2 as pn, Maximize2 as xn, Filter as Hr, ChevronUp as Er, ArrowUpDown as os, Pencil as hn, MoreHorizontal as gn, UploadCloud as ds, Trash2 as Ot, File as vn, AlertCircle as yn, TriangleAlert as cs, CheckCircle2 as ar, Info as Jt, FolderOpen as wn, Folder as kn, ZoomOut as us, ZoomIn as ms, RotateCw as fs, Sparkles as Be, ShieldAlert as bs, AlertTriangle as Ir, XCircle as Tr, Menu as Wr, Grid2x2 as ps, Zap as Ut, ArrowLeft as xs, LogIn as kr, Settings as hs, Crown as gs, ExternalLink as er, LogOut as vs, ThumbsUp as ys, ThumbsDown as ws, Square as ks, WandSparkles as Gr, Eraser as Nn, ImagePlus as Ns, SlidersHorizontal as zs, Dices as js, AlertOctagon as Ss, Keyboard as Ds, Lock as zn, Unlock as Cs, Link2 as Es, UserPlus as jn, Bell as Is, CheckCheck as Ts, Inbox as Ls, KeyRound as Sn, User as Yr, Users as Zr, ChevronsUpDown as Ms, Sun as As, Moon as _s, Settings2 as $s, PictureInPicture2 as Ps, PanelRight as Bs, MessageSquare as Rs, GitPullRequestArrow as Fs } from "lucide-react";
+import { LoaderCircle as Ye, X as le, Check as ke, Copy as nr, GripVertical as dn, GripHorizontal as ns, EyeOff as cn, Eye as jr, Minus as Sr, Plus as Pe, ChevronDown as Ke, Search as ut, Pipette as ss, Star as yr, ChevronsLeft as un, ChevronLeft as Dr, ChevronRight as qe, ChevronsRight as mn, CalendarDays as fn, ArrowRight as as, Clock as Cr, Columns3 as ls, RotateCcw as Ft, ArrowUp as bn, ArrowDown as is, Download as wr, RefreshCw as sr, Minimize2 as pn, Maximize2 as xn, Filter as Hr, ChevronUp as Er, ArrowUpDown as os, Pencil as hn, MoreHorizontal as gn, UploadCloud as ds, Trash2 as Ot, File as vn, AlertCircle as yn, TriangleAlert as cs, CheckCircle2 as ar, Info as Jt, FolderOpen as wn, Folder as kn, ZoomOut as us, ZoomIn as ms, RotateCw as fs, Sparkles as Re, ShieldAlert as bs, AlertTriangle as Ir, XCircle as Tr, Menu as Wr, Grid2x2 as ps, Zap as Ut, ArrowLeft as xs, LogIn as kr, Settings as hs, Crown as gs, ExternalLink as er, LogOut as vs, ThumbsUp as ys, ThumbsDown as ws, Square as ks, WandSparkles as Gr, Eraser as Nn, ImagePlus as Ns, SlidersHorizontal as zs, Dices as js, AlertOctagon as Ss, Keyboard as Ds, Lock as zn, Unlock as Cs, Link2 as Es, UserPlus as jn, Bell as Is, CheckCheck as Ts, Inbox as Ls, KeyRound as Sn, User as Yr, Users as Zr, ChevronsUpDown as Ms, Sun as As, Moon as _s, Settings2 as $s, PictureInPicture2 as Ps, PanelRight as Rs, MessageSquare as Bs, GitPullRequestArrow as Fs } from "lucide-react";
 import { createPortal as xe } from "react-dom";
 function Dn(t) {
   var s, n, a = "";
@@ -126,22 +126,22 @@ const Lr = "-", Us = (t) => {
     experimentalParseClassName: n
   } = t, a = s.length === 1, i = s[0], o = s.length, d = (l) => {
     const u = [];
-    let f = 0, p = 0, m;
+    let m = 0, p = 0, f;
     for (let g = 0; g < l.length; g++) {
       let x = l[g];
-      if (f === 0) {
+      if (m === 0) {
         if (x === i && (a || l.slice(g, g + o) === s)) {
           u.push(l.slice(p, g)), p = g + o;
           continue;
         }
         if (x === "/") {
-          m = g;
+          f = g;
           continue;
         }
       }
-      x === "[" ? f++ : x === "]" && f--;
+      x === "[" ? m++ : x === "]" && m--;
     }
-    const b = u.length === 0 ? l : l.substring(p), v = b.startsWith(En), w = v ? b.substring(1) : b, h = m && m > p ? m - p : void 0;
+    const b = u.length === 0 ? l : l.substring(p), v = b.startsWith(En), w = v ? b.substring(1) : b, h = f && f > p ? f - p : void 0;
     return {
       modifiers: u,
       hasImportantModifier: v,
@@ -173,34 +173,34 @@ const Lr = "-", Us = (t) => {
   } = s, o = [], d = t.trim().split(Xs);
   let l = "";
   for (let u = d.length - 1; u >= 0; u -= 1) {
-    const f = d[u], {
+    const m = d[u], {
       modifiers: p,
-      hasImportantModifier: m,
+      hasImportantModifier: f,
       baseClassName: b,
       maybePostfixModifierPosition: v
-    } = n(f);
+    } = n(m);
     let w = !!v, h = a(w ? b.substring(0, v) : b);
     if (!h) {
       if (!w) {
-        l = f + (l.length > 0 ? " " + l : l);
+        l = m + (l.length > 0 ? " " + l : l);
         continue;
       }
       if (h = a(b), !h) {
-        l = f + (l.length > 0 ? " " + l : l);
+        l = m + (l.length > 0 ? " " + l : l);
         continue;
       }
       w = !1;
     }
-    const g = qs(p).join(":"), x = m ? g + En : g, y = x + h;
-    if (o.includes(y))
+    const g = qs(p).join(":"), x = f ? g + En : g, k = x + h;
+    if (o.includes(k))
       continue;
-    o.push(y);
+    o.push(k);
     const D = i(h, w);
-    for (let N = 0; N < D.length; ++N) {
-      const z = D[N];
-      o.push(x + z);
+    for (let y = 0; y < D.length; ++y) {
+      const N = D[y];
+      o.push(x + N);
     }
-    l = f + (l.length > 0 ? " " + l : l);
+    l = m + (l.length > 0 ? " " + l : l);
   }
   return l;
 };
@@ -221,13 +221,13 @@ const In = (t) => {
 function ea(t, ...s) {
   let n, a, i, o = d;
   function d(u) {
-    const f = s.reduce((p, m) => m(p), t());
-    return n = Vs(f), a = n.cache.get, i = n.cache.set, o = l, l(u);
+    const m = s.reduce((p, f) => f(p), t());
+    return n = Vs(m), a = n.cache.get, i = n.cache.set, o = l, l(u);
   }
   function l(u) {
-    const f = a(u);
-    if (f)
-      return f;
+    const m = a(u);
+    if (m)
+      return m;
     const p = Qs(u, n);
     return i(u, p), p;
   }
@@ -238,7 +238,7 @@ function ea(t, ...s) {
 const me = (t) => {
   const s = (n) => n[t] || [];
   return s.isThemeGetter = !0, s;
-}, Tn = /^\[(?:([a-z-]+):)?(.+)\]$/i, ta = /^\d+\/\d+$/, ra = /* @__PURE__ */ new Set(["px", "full", "screen"]), na = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, sa = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, aa = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, la = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, ia = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, et = (t) => St(t) || ra.has(t) || ta.test(t), ot = (t) => Ct(t, "length", pa), St = (t) => !!t && !Number.isNaN(Number(t)), gr = (t) => Ct(t, "number", St), Bt = (t) => !!t && Number.isInteger(Number(t)), oa = (t) => t.endsWith("%") && St(t.slice(0, -1)), J = (t) => Tn.test(t), dt = (t) => na.test(t), da = /* @__PURE__ */ new Set(["length", "size", "percentage"]), ca = (t) => Ct(t, da, Ln), ua = (t) => Ct(t, "position", Ln), ma = /* @__PURE__ */ new Set(["image", "url"]), fa = (t) => Ct(t, ma, ha), ba = (t) => Ct(t, "", xa), Rt = () => !0, Ct = (t, s, n) => {
+}, Tn = /^\[(?:([a-z-]+):)?(.+)\]$/i, ta = /^\d+\/\d+$/, ra = /* @__PURE__ */ new Set(["px", "full", "screen"]), na = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, sa = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, aa = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, la = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, ia = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, et = (t) => St(t) || ra.has(t) || ta.test(t), ot = (t) => Ct(t, "length", pa), St = (t) => !!t && !Number.isNaN(Number(t)), gr = (t) => Ct(t, "number", St), Rt = (t) => !!t && Number.isInteger(Number(t)), oa = (t) => t.endsWith("%") && St(t.slice(0, -1)), J = (t) => Tn.test(t), dt = (t) => na.test(t), da = /* @__PURE__ */ new Set(["length", "size", "percentage"]), ca = (t) => Ct(t, da, Ln), ua = (t) => Ct(t, "position", Ln), ma = /* @__PURE__ */ new Set(["image", "url"]), fa = (t) => Ct(t, ma, ha), ba = (t) => Ct(t, "", xa), Bt = () => !0, Ct = (t, s, n) => {
   const a = Tn.exec(t);
   return a ? a[1] ? typeof s == "string" ? a[1] === s : s.has(a[1]) : n(a[2]) : !1;
 }, pa = (t) => (
@@ -247,36 +247,36 @@ const me = (t) => {
   // I could also use lookbehind assertion in `lengthUnitRegex` but that isn't supported widely enough.
   sa.test(t) && !aa.test(t)
 ), Ln = () => !1, xa = (t) => la.test(t), ha = (t) => ia.test(t), ga = () => {
-  const t = me("colors"), s = me("spacing"), n = me("blur"), a = me("brightness"), i = me("borderColor"), o = me("borderRadius"), d = me("borderSpacing"), l = me("borderWidth"), u = me("contrast"), f = me("grayscale"), p = me("hueRotate"), m = me("invert"), b = me("gap"), v = me("gradientColorStops"), w = me("gradientColorStopPositions"), h = me("inset"), g = me("margin"), x = me("opacity"), y = me("padding"), D = me("saturate"), N = me("scale"), z = me("sepia"), E = me("skew"), T = me("space"), L = me("translate"), A = () => ["auto", "contain", "none"], I = () => ["auto", "hidden", "clip", "visible", "scroll"], k = () => ["auto", J, s], M = () => [J, s], U = () => ["", et, ot], B = () => ["auto", St, J], H = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], _ = () => ["solid", "dashed", "dotted", "double", "none"], j = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], P = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], F = () => ["", "0", J], Z = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], K = () => [St, J];
+  const t = me("colors"), s = me("spacing"), n = me("blur"), a = me("brightness"), i = me("borderColor"), o = me("borderRadius"), d = me("borderSpacing"), l = me("borderWidth"), u = me("contrast"), m = me("grayscale"), p = me("hueRotate"), f = me("invert"), b = me("gap"), v = me("gradientColorStops"), w = me("gradientColorStopPositions"), h = me("inset"), g = me("margin"), x = me("opacity"), k = me("padding"), D = me("saturate"), y = me("scale"), N = me("sepia"), E = me("skew"), I = me("space"), M = me("translate"), A = () => ["auto", "contain", "none"], T = () => ["auto", "hidden", "clip", "visible", "scroll"], z = () => ["auto", J, s], L = () => [J, s], U = () => ["", et, ot], O = () => ["auto", St, J], H = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], $ = () => ["solid", "dashed", "dotted", "double", "none"], j = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], _ = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], B = () => ["", "0", J], Z = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], K = () => [St, J];
   return {
     cacheSize: 500,
     separator: ":",
     theme: {
-      colors: [Rt],
+      colors: [Bt],
       spacing: [et, ot],
       blur: ["none", "", dt, J],
       brightness: K(),
       borderColor: [t],
       borderRadius: ["none", "", "full", dt, J],
-      borderSpacing: M(),
+      borderSpacing: L(),
       borderWidth: U(),
       contrast: K(),
-      grayscale: F(),
+      grayscale: B(),
       hueRotate: K(),
-      invert: F(),
-      gap: M(),
+      invert: B(),
+      gap: L(),
       gradientColorStops: [t],
       gradientColorStopPositions: [oa, ot],
-      inset: k(),
-      margin: k(),
+      inset: z(),
+      margin: z(),
       opacity: K(),
-      padding: M(),
+      padding: L(),
       saturate: K(),
       scale: K(),
-      sepia: F(),
+      sepia: B(),
       skew: K(),
-      space: M(),
-      translate: M()
+      space: L(),
+      translate: L()
     },
     classGroups: {
       // Layout
@@ -377,21 +377,21 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/overflow
        */
       overflow: [{
-        overflow: I()
+        overflow: T()
       }],
       /**
        * Overflow X
        * @see https://tailwindcss.com/docs/overflow
        */
       "overflow-x": [{
-        "overflow-x": I()
+        "overflow-x": T()
       }],
       /**
        * Overflow Y
        * @see https://tailwindcss.com/docs/overflow
        */
       "overflow-y": [{
-        "overflow-y": I()
+        "overflow-y": T()
       }],
       /**
        * Overscroll Behavior
@@ -492,7 +492,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/z-index
        */
       z: [{
-        z: ["auto", Bt, J]
+        z: ["auto", Rt, J]
       }],
       // Flexbox and Grid
       /**
@@ -500,7 +500,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/flex-basis
        */
       basis: [{
-        basis: k()
+        basis: z()
       }],
       /**
        * Flex Direction
@@ -528,28 +528,28 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/flex-grow
        */
       grow: [{
-        grow: F()
+        grow: B()
       }],
       /**
        * Flex Shrink
        * @see https://tailwindcss.com/docs/flex-shrink
        */
       shrink: [{
-        shrink: F()
+        shrink: B()
       }],
       /**
        * Order
        * @see https://tailwindcss.com/docs/order
        */
       order: [{
-        order: ["first", "last", "none", Bt, J]
+        order: ["first", "last", "none", Rt, J]
       }],
       /**
        * Grid Template Columns
        * @see https://tailwindcss.com/docs/grid-template-columns
        */
       "grid-cols": [{
-        "grid-cols": [Rt]
+        "grid-cols": [Bt]
       }],
       /**
        * Grid Column Start / End
@@ -557,7 +557,7 @@ const me = (t) => {
        */
       "col-start-end": [{
         col: ["auto", {
-          span: ["full", Bt, J]
+          span: ["full", Rt, J]
         }, J]
       }],
       /**
@@ -565,21 +565,21 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/grid-column
        */
       "col-start": [{
-        "col-start": B()
+        "col-start": O()
       }],
       /**
        * Grid Column End
        * @see https://tailwindcss.com/docs/grid-column
        */
       "col-end": [{
-        "col-end": B()
+        "col-end": O()
       }],
       /**
        * Grid Template Rows
        * @see https://tailwindcss.com/docs/grid-template-rows
        */
       "grid-rows": [{
-        "grid-rows": [Rt]
+        "grid-rows": [Bt]
       }],
       /**
        * Grid Row Start / End
@@ -587,7 +587,7 @@ const me = (t) => {
        */
       "row-start-end": [{
         row: ["auto", {
-          span: [Bt, J]
+          span: [Rt, J]
         }, J]
       }],
       /**
@@ -595,14 +595,14 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/grid-row
        */
       "row-start": [{
-        "row-start": B()
+        "row-start": O()
       }],
       /**
        * Grid Row End
        * @see https://tailwindcss.com/docs/grid-row
        */
       "row-end": [{
-        "row-end": B()
+        "row-end": O()
       }],
       /**
        * Grid Auto Flow
@@ -651,7 +651,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/justify-content
        */
       "justify-content": [{
-        justify: ["normal", ...P()]
+        justify: ["normal", ..._()]
       }],
       /**
        * Justify Items
@@ -672,7 +672,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/align-content
        */
       "align-content": [{
-        content: ["normal", ...P(), "baseline"]
+        content: ["normal", ..._(), "baseline"]
       }],
       /**
        * Align Items
@@ -693,7 +693,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/place-content
        */
       "place-content": [{
-        "place-content": [...P(), "baseline"]
+        "place-content": [..._(), "baseline"]
       }],
       /**
        * Place Items
@@ -715,63 +715,63 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/padding
        */
       p: [{
-        p: [y]
+        p: [k]
       }],
       /**
        * Padding X
        * @see https://tailwindcss.com/docs/padding
        */
       px: [{
-        px: [y]
+        px: [k]
       }],
       /**
        * Padding Y
        * @see https://tailwindcss.com/docs/padding
        */
       py: [{
-        py: [y]
+        py: [k]
       }],
       /**
        * Padding Start
        * @see https://tailwindcss.com/docs/padding
        */
       ps: [{
-        ps: [y]
+        ps: [k]
       }],
       /**
        * Padding End
        * @see https://tailwindcss.com/docs/padding
        */
       pe: [{
-        pe: [y]
+        pe: [k]
       }],
       /**
        * Padding Top
        * @see https://tailwindcss.com/docs/padding
        */
       pt: [{
-        pt: [y]
+        pt: [k]
       }],
       /**
        * Padding Right
        * @see https://tailwindcss.com/docs/padding
        */
       pr: [{
-        pr: [y]
+        pr: [k]
       }],
       /**
        * Padding Bottom
        * @see https://tailwindcss.com/docs/padding
        */
       pb: [{
-        pb: [y]
+        pb: [k]
       }],
       /**
        * Padding Left
        * @see https://tailwindcss.com/docs/padding
        */
       pl: [{
-        pl: [y]
+        pl: [k]
       }],
       /**
        * Margin
@@ -841,7 +841,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/space
        */
       "space-x": [{
-        "space-x": [T]
+        "space-x": [I]
       }],
       /**
        * Space Between X Reverse
@@ -853,7 +853,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/space
        */
       "space-y": [{
-        "space-y": [T]
+        "space-y": [I]
       }],
       /**
        * Space Between Y Reverse
@@ -942,7 +942,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/font-family
        */
       "font-family": [{
-        font: [Rt]
+        font: [Bt]
       }],
       /**
        * Font Variant Numeric
@@ -1062,7 +1062,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/text-decoration-style
        */
       "text-decoration-style": [{
-        decoration: [..._(), "wavy"]
+        decoration: [...$(), "wavy"]
       }],
       /**
        * Text Decoration Thickness
@@ -1107,7 +1107,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/text-indent
        */
       indent: [{
-        indent: M()
+        indent: L()
       }],
       /**
        * Vertical Alignment
@@ -1436,7 +1436,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/border-style
        */
       "border-style": [{
-        border: [..._(), "hidden"]
+        border: [...$(), "hidden"]
       }],
       /**
        * Divide Width X
@@ -1474,7 +1474,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/divide-style
        */
       "divide-style": [{
-        divide: _()
+        divide: $()
       }],
       /**
        * Border Color
@@ -1551,7 +1551,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/outline-style
        */
       "outline-style": [{
-        outline: ["", ..._()]
+        outline: ["", ...$()]
       }],
       /**
        * Outline Offset
@@ -1627,7 +1627,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/box-shadow-color
        */
       "shadow-color": [{
-        shadow: [Rt]
+        shadow: [Bt]
       }],
       /**
        * Opacity
@@ -1692,7 +1692,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/grayscale
        */
       grayscale: [{
-        grayscale: [f]
+        grayscale: [m]
       }],
       /**
        * Hue Rotate
@@ -1706,7 +1706,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/invert
        */
       invert: [{
-        invert: [m]
+        invert: [f]
       }],
       /**
        * Saturate
@@ -1720,7 +1720,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/sepia
        */
       sepia: [{
-        sepia: [z]
+        sepia: [N]
       }],
       /**
        * Backdrop Filter
@@ -1756,7 +1756,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/backdrop-grayscale
        */
       "backdrop-grayscale": [{
-        "backdrop-grayscale": [f]
+        "backdrop-grayscale": [m]
       }],
       /**
        * Backdrop Hue Rotate
@@ -1770,7 +1770,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/backdrop-invert
        */
       "backdrop-invert": [{
-        "backdrop-invert": [m]
+        "backdrop-invert": [f]
       }],
       /**
        * Backdrop Opacity
@@ -1791,7 +1791,7 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/backdrop-sepia
        */
       "backdrop-sepia": [{
-        "backdrop-sepia": [z]
+        "backdrop-sepia": [N]
       }],
       // Tables
       /**
@@ -1885,42 +1885,42 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/scale
        */
       scale: [{
-        scale: [N]
+        scale: [y]
       }],
       /**
        * Scale X
        * @see https://tailwindcss.com/docs/scale
        */
       "scale-x": [{
-        "scale-x": [N]
+        "scale-x": [y]
       }],
       /**
        * Scale Y
        * @see https://tailwindcss.com/docs/scale
        */
       "scale-y": [{
-        "scale-y": [N]
+        "scale-y": [y]
       }],
       /**
        * Rotate
        * @see https://tailwindcss.com/docs/rotate
        */
       rotate: [{
-        rotate: [Bt, J]
+        rotate: [Rt, J]
       }],
       /**
        * Translate X
        * @see https://tailwindcss.com/docs/translate
        */
       "translate-x": [{
-        "translate-x": [L]
+        "translate-x": [M]
       }],
       /**
        * Translate Y
        * @see https://tailwindcss.com/docs/translate
        */
       "translate-y": [{
-        "translate-y": [L]
+        "translate-y": [M]
       }],
       /**
        * Skew X
@@ -1998,126 +1998,126 @@ const me = (t) => {
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-m": [{
-        "scroll-m": M()
+        "scroll-m": L()
       }],
       /**
        * Scroll Margin X
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-mx": [{
-        "scroll-mx": M()
+        "scroll-mx": L()
       }],
       /**
        * Scroll Margin Y
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-my": [{
-        "scroll-my": M()
+        "scroll-my": L()
       }],
       /**
        * Scroll Margin Start
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-ms": [{
-        "scroll-ms": M()
+        "scroll-ms": L()
       }],
       /**
        * Scroll Margin End
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-me": [{
-        "scroll-me": M()
+        "scroll-me": L()
       }],
       /**
        * Scroll Margin Top
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-mt": [{
-        "scroll-mt": M()
+        "scroll-mt": L()
       }],
       /**
        * Scroll Margin Right
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-mr": [{
-        "scroll-mr": M()
+        "scroll-mr": L()
       }],
       /**
        * Scroll Margin Bottom
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-mb": [{
-        "scroll-mb": M()
+        "scroll-mb": L()
       }],
       /**
        * Scroll Margin Left
        * @see https://tailwindcss.com/docs/scroll-margin
        */
       "scroll-ml": [{
-        "scroll-ml": M()
+        "scroll-ml": L()
       }],
       /**
        * Scroll Padding
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-p": [{
-        "scroll-p": M()
+        "scroll-p": L()
       }],
       /**
        * Scroll Padding X
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-px": [{
-        "scroll-px": M()
+        "scroll-px": L()
       }],
       /**
        * Scroll Padding Y
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-py": [{
-        "scroll-py": M()
+        "scroll-py": L()
       }],
       /**
        * Scroll Padding Start
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-ps": [{
-        "scroll-ps": M()
+        "scroll-ps": L()
       }],
       /**
        * Scroll Padding End
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-pe": [{
-        "scroll-pe": M()
+        "scroll-pe": L()
       }],
       /**
        * Scroll Padding Top
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-pt": [{
-        "scroll-pt": M()
+        "scroll-pt": L()
       }],
       /**
        * Scroll Padding Right
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-pr": [{
-        "scroll-pr": M()
+        "scroll-pr": L()
       }],
       /**
        * Scroll Padding Bottom
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-pb": [{
-        "scroll-pb": M()
+        "scroll-pb": L()
       }],
       /**
        * Scroll Padding Left
        * @see https://tailwindcss.com/docs/scroll-padding
        */
       "scroll-pl": [{
-        "scroll-pl": M()
+        "scroll-pl": L()
       }],
       /**
        * Scroll Snap Align
@@ -2338,9 +2338,9 @@ function Ul({
   className: d,
   style: l,
   children: u,
-  ...f
+  ...m
 }) {
-  const p = n ? ya[n] : void 0, m = {
+  const p = n ? ya[n] : void 0, f = {
     brand: (a == null ? void 0 : a.brand) ?? (p == null ? void 0 : p.brand),
     brandHover: (a == null ? void 0 : a.brandHover) ?? (p == null ? void 0 : p.brandHover),
     brandDeep: (a == null ? void 0 : a.brandDeep) ?? (p == null ? void 0 : p.brandDeep),
@@ -2352,22 +2352,22 @@ function Ul({
     const v = document.documentElement;
     v.classList.toggle("dark", t === "dark"), v.dataset.theme = t;
     const w = [
-      ["--tkui-brand", m.brand],
-      ["--tkui-brand-hover", m.brandHover],
-      ["--tkui-brand-deep", m.brandDeep],
-      ["--tkui-brand-soft", m.brandSoft],
-      ["--tkui-brand-border", m.brandBorder]
+      ["--tkui-brand", f.brand],
+      ["--tkui-brand-hover", f.brandHover],
+      ["--tkui-brand-deep", f.brandDeep],
+      ["--tkui-brand-soft", f.brandSoft],
+      ["--tkui-brand-border", f.brandBorder]
     ];
     for (const [h, g] of w)
       g ? v.style.setProperty(h, g) : v.style.removeProperty(h);
-  }, [m.brand, m.brandBorder, m.brandDeep, m.brandHover, m.brandSoft, o, t]);
+  }, [f.brand, f.brandBorder, f.brandDeep, f.brandHover, f.brandSoft, o, t]);
   const b = {
     ...l,
-    ...m.brand ? { "--tkui-brand": m.brand } : {},
-    ...m.brandHover ? { "--tkui-brand-hover": m.brandHover } : {},
-    ...m.brandDeep ? { "--tkui-brand-deep": m.brandDeep } : {},
-    ...m.brandSoft ? { "--tkui-brand-soft": m.brandSoft } : {},
-    ...m.brandBorder ? { "--tkui-brand-border": m.brandBorder } : {}
+    ...f.brand ? { "--tkui-brand": f.brand } : {},
+    ...f.brandHover ? { "--tkui-brand-hover": f.brandHover } : {},
+    ...f.brandDeep ? { "--tkui-brand-deep": f.brandDeep } : {},
+    ...f.brandSoft ? { "--tkui-brand-soft": f.brandSoft } : {},
+    ...f.brandBorder ? { "--tkui-brand-border": f.brandBorder } : {}
   };
   return /* @__PURE__ */ e(Mn.Provider, { value: { theme: t, size: s, brandPreset: n, viewportOverride: i }, children: /* @__PURE__ */ e(
     "div",
@@ -2379,7 +2379,7 @@ function Ul({
         d
       ),
       style: b,
-      ...f,
+      ...m,
       children: u
     }
   ) });
@@ -2409,9 +2409,9 @@ const An = {
   block: d = !1,
   leadingIcon: l,
   trailingIcon: u,
-  disabled: f,
+  disabled: m,
   type: p = "button",
-  className: m,
+  className: f,
   children: b,
   ...v
 }, w) {
@@ -2421,7 +2421,7 @@ const An = {
     {
       ref: w,
       type: p,
-      disabled: f || i,
+      disabled: m || i,
       className: c(
         "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-semibold tracking-[-0.01em] transition-all duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas",
@@ -2430,7 +2430,7 @@ const An = {
         _n[a][g],
         An[s],
         d && "w-full",
-        m
+        f
       ),
       ...v,
       children: [
@@ -2453,14 +2453,14 @@ const An = {
   disabled: d,
   type: l = "button",
   className: u,
-  children: f,
+  children: m,
   ...p
-}, m) {
+}, f) {
   const b = ae(), v = a ?? b.size;
   return /* @__PURE__ */ e(
     "button",
     {
-      ref: m,
+      ref: f,
       type: l,
       disabled: d || o,
       "aria-label": s,
@@ -2475,7 +2475,7 @@ const An = {
         u
       ),
       ...p,
-      children: o ? /* @__PURE__ */ e(Ye, { className: "animate-spin", size: v === "sm" ? 13 : 15 }) : f
+      children: o ? /* @__PURE__ */ e(Ye, { className: "animate-spin", size: v === "sm" ? 13 : 15 }) : m
     }
   );
 }), Na = {
@@ -2558,10 +2558,10 @@ function Wt({
   closable: d = !1,
   onClose: l,
   className: u,
-  children: f,
+  children: m,
   ...p
 }) {
-  const m = ae(), b = n ?? m.size, v = s === "solid" ? zr[t] : s === "outline" ? Sa[t] : s === "glass" ? Da[t] : ja[t];
+  const f = ae(), b = n ?? f.size, v = s === "solid" ? zr[t] : s === "outline" ? Sa[t] : s === "glass" ? Da[t] : ja[t];
   return /* @__PURE__ */ r(
     "span",
     {
@@ -2578,7 +2578,7 @@ function Wt({
           /* @__PURE__ */ e("span", { className: "relative inline-flex h-1.5 w-1.5 rounded-full bg-current" })
         ] }),
         o && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center", children: o }),
-        /* @__PURE__ */ e("span", { className: "inline-flex min-w-0 items-center gap-1", children: f }),
+        /* @__PURE__ */ e("span", { className: "inline-flex min-w-0 items-center gap-1", children: m }),
         d && /* @__PURE__ */ e(
           "button",
           {
@@ -2740,20 +2740,20 @@ function Zl({
   onRatioChange: d,
   className: l
 }) {
-  const u = W(null), [f, p] = C(s), [m, b] = C(!1);
+  const u = W(null), [m, p] = C(s), [f, b] = C(!1);
   se(() => {
-    if (!m) return;
+    if (!f) return;
     const w = (g) => {
-      var N;
-      const x = (N = u.current) == null ? void 0 : N.getBoundingClientRect();
+      var y;
+      const x = (y = u.current) == null ? void 0 : y.getBoundingClientRect();
       if (!x) return;
-      const y = t === "horizontal" ? (g.clientX - x.left) / x.width * 100 : (g.clientY - x.top) / x.height * 100, D = Math.min(a, Math.max(n, Math.round(y * 10) / 10));
+      const k = t === "horizontal" ? (g.clientX - x.left) / x.width * 100 : (g.clientY - x.top) / x.height * 100, D = Math.min(a, Math.max(n, Math.round(k * 10) / 10));
       p(D), d == null || d(D);
     }, h = () => b(!1);
     return document.addEventListener("mousemove", w), document.addEventListener("mouseup", h), document.body.style.userSelect = "none", document.body.style.cursor = t === "horizontal" ? "col-resize" : "row-resize", () => {
       document.removeEventListener("mousemove", w), document.removeEventListener("mouseup", h), document.body.style.userSelect = "", document.body.style.cursor = "";
     };
-  }, [t, m, a, n, d]);
+  }, [t, f, a, n, d]);
   const v = t === "horizontal";
   return /* @__PURE__ */ r(
     "div",
@@ -2768,7 +2768,7 @@ function Zl({
         /* @__PURE__ */ e(
           "div",
           {
-            style: v ? { width: `${f}%` } : { height: `${f}%` },
+            style: v ? { width: `${m}%` } : { height: `${m}%` },
             className: "min-h-0 min-w-0 shrink-0 overflow-auto tk-scrollbar",
             children: i
           }
@@ -2779,7 +2779,7 @@ function Zl({
             role: "separator",
             tabIndex: 0,
             "aria-orientation": v ? "vertical" : "horizontal",
-            "aria-valuenow": Math.round(f),
+            "aria-valuenow": Math.round(m),
             "aria-valuemin": n,
             "aria-valuemax": a,
             title: "拖拽调节面板比例，双击重置",
@@ -2791,11 +2791,11 @@ function Zl({
               const h = w.shiftKey ? 10 : 2;
               if (v && w.key === "ArrowLeft" || !v && w.key === "ArrowUp") {
                 w.preventDefault();
-                const g = Math.max(n, f - h);
+                const g = Math.max(n, m - h);
                 p(g), d == null || d(g);
               } else if (v && w.key === "ArrowRight" || !v && w.key === "ArrowDown") {
                 w.preventDefault();
-                const g = Math.min(a, f + h);
+                const g = Math.min(a, m + h);
                 p(g), d == null || d(g);
               }
             },
@@ -2803,7 +2803,7 @@ function Zl({
               "group relative z-10 flex shrink-0 select-none items-center justify-center bg-subtle transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
               v ? "w-2 cursor-col-resize border-x border-line hover:bg-brand/10" : "h-2 cursor-row-resize border-y border-line hover:bg-brand/10",
-              m && "bg-brand/15"
+              f && "bg-brand/15"
             ),
             children: [
               /* @__PURE__ */ e(
@@ -2811,13 +2811,13 @@ function Zl({
                 {
                   className: c(
                     "inline-flex items-center justify-center text-fg-dim transition group-hover:text-brand",
-                    m && "text-brand"
+                    f && "text-brand"
                   ),
                   children: v ? /* @__PURE__ */ e(dn, { size: 12 }) : /* @__PURE__ */ e(ns, { size: 12 })
                 }
               ),
-              m && /* @__PURE__ */ r("span", { className: "pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md bg-brand px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-foreground shadow-tk-brand", children: [
-                Math.round(f),
+              f && /* @__PURE__ */ r("span", { className: "pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md bg-brand px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-foreground shadow-tk-brand", children: [
+                Math.round(m),
                 "%"
               ] })
             ]
@@ -2910,8 +2910,8 @@ function Vl({
             {
               type: "button",
               onClick: () => {
-                var f;
-                (f = navigator.clipboard) == null || f.writeText(t), l(!0), window.setTimeout(() => l(!1), 1600);
+                var m;
+                (m = navigator.clipboard) == null || m.writeText(t), l(!0), window.setTimeout(() => l(!1), 1600);
               },
               className: "inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white",
               children: [
@@ -2921,8 +2921,8 @@ function Vl({
             }
           )
         ] }),
-        /* @__PURE__ */ e("pre", { className: "tk-scrollbar m-0 overflow-x-auto py-3 font-mono text-[12px] leading-6", children: /* @__PURE__ */ e("code", { children: u.map((f, p) => {
-          const m = p + 1, b = i.includes(m);
+        /* @__PURE__ */ e("pre", { className: "tk-scrollbar m-0 overflow-x-auto py-3 font-mono text-[12px] leading-6", children: /* @__PURE__ */ e("code", { children: u.map((m, p) => {
+          const f = p + 1, b = i.includes(f);
           return /* @__PURE__ */ r(
             "div",
             {
@@ -2931,11 +2931,11 @@ function Vl({
                 b && "bg-indigo-500/15 border-l-2 border-indigo-400 pl-[14px]"
               ),
               children: [
-                a && /* @__PURE__ */ e("span", { className: "mr-4 inline-block w-7 shrink-0 select-none text-right text-slate-600 tabular-nums", children: m }),
-                /* @__PURE__ */ e("span", { className: "whitespace-pre text-slate-200", children: f || " " })
+                a && /* @__PURE__ */ e("span", { className: "mr-4 inline-block w-7 shrink-0 select-none text-right text-slate-600 tabular-nums", children: f }),
+                /* @__PURE__ */ e("span", { className: "whitespace-pre text-slate-200", children: m || " " })
               ]
             },
-            m
+            f
           );
         }) }) })
       ]
@@ -2997,32 +2997,32 @@ const Ea = {
   error: d,
   status: l,
   leadingIcon: u,
-  trailingIcon: f,
+  trailingIcon: m,
   addonBefore: p,
-  addonAfter: m,
+  addonAfter: f,
   clearable: b = !1,
   passwordToggle: v = !1,
   showCount: w = !1,
   onClear: h,
   disabled: g,
   type: x = "text",
-  value: y,
+  value: k,
   defaultValue: D,
-  maxLength: N,
-  onChange: z,
+  maxLength: y,
+  onChange: N,
   className: E,
-  wrapperClassName: T,
-  ...L
+  wrapperClassName: I,
+  ...M
 }, A) {
-  const I = ae(), k = i ?? I.size, M = Me(), U = s ?? M, B = `${U}-msg`, [H, _] = C(String(D ?? "")), [j, P] = C(!1), F = y !== void 0, Z = F ? String(y ?? "") : H, K = d ? "error" : l ?? "default", q = b && !g && Z.length > 0, te = x === "password" || v, de = te ? j ? "text" : "password" : x, ie = /* @__PURE__ */ r(
+  const T = ae(), z = i ?? T.size, L = Me(), U = s ?? L, O = `${U}-msg`, [H, $] = C(String(D ?? "")), [j, _] = C(!1), B = k !== void 0, Z = B ? String(k ?? "") : H, K = d ? "error" : l ?? "default", q = b && !g && Z.length > 0, te = x === "password" || v, de = te ? j ? "text" : "password" : x, ie = /* @__PURE__ */ r(
     "div",
     {
       className: c(
         "flex w-full min-w-0 items-center border bg-surface shadow-tk-inset transition-all duration-150",
-        Ea[k],
+        Ea[z],
         Ia[K],
         p && "rounded-l-none border-l-0",
-        m && "rounded-r-none border-r-0",
+        f && "rounded-r-none border-r-0",
         g && "cursor-not-allowed bg-muted/65 opacity-60",
         E
       ),
@@ -3035,15 +3035,15 @@ const Ea = {
             id: U,
             type: de,
             disabled: g,
-            maxLength: N,
-            value: F ? y : H,
+            maxLength: y,
+            value: B ? k : H,
             "aria-invalid": !!d,
-            "aria-describedby": d || o ? B : void 0,
-            onChange: (Re) => {
-              F || _(Re.target.value), z == null || z(Re);
+            "aria-describedby": d || o ? O : void 0,
+            onChange: (Be) => {
+              B || $(Be.target.value), N == null || N(Be);
             },
             className: "h-full min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-dim disabled:cursor-not-allowed",
-            ...L
+            ...M
           }
         ),
         w && /* @__PURE__ */ r(
@@ -3051,11 +3051,11 @@ const Ea = {
           {
             className: c(
               "shrink-0 font-mono text-[11px] tabular-nums",
-              N && Z.length >= N ? "text-red-500" : "text-fg-dim"
+              y && Z.length >= y ? "text-red-500" : "text-fg-dim"
             ),
             children: [
               Z.length,
-              N ? `/${N}` : ""
+              y ? `/${y}` : ""
             ]
           }
         ),
@@ -3066,7 +3066,7 @@ const Ea = {
             tabIndex: -1,
             "aria-label": "清空输入",
             onClick: () => {
-              F || _(""), h == null || h();
+              B || $(""), h == null || h();
             },
             className: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg",
             children: /* @__PURE__ */ e(le, { size: 12 })
@@ -3079,15 +3079,15 @@ const Ea = {
             tabIndex: -1,
             disabled: g,
             "aria-label": j ? "隐藏密码" : "显示密码",
-            onClick: () => P((Re) => !Re),
+            onClick: () => _((Be) => !Be),
             className: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg",
             children: j ? /* @__PURE__ */ e(cn, { size: 13 }) : /* @__PURE__ */ e(jr, { size: 13 })
           }
         ),
-        f && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center justify-center text-fg-muted", children: f })
+        m && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center justify-center text-fg-muted", children: m })
       ]
     }
-  ), ce = !!(p || m), Se = k === "sm" ? "h-8 text-xs px-2.5" : k === "lg" ? "h-[42px] text-sm px-3.5" : "h-9 text-[13px] px-3", Y = k === "sm" ? "rounded-l-lg" : k === "lg" ? "rounded-l-[11px]" : "rounded-l-[9px]", ye = k === "sm" ? "rounded-r-lg" : k === "lg" ? "rounded-r-[11px]" : "rounded-r-[9px]";
+  ), ce = !!(p || f), Se = z === "sm" ? "h-8 text-xs px-2.5" : z === "lg" ? "h-[42px] text-sm px-3.5" : "h-9 text-[13px] px-3", Y = z === "sm" ? "rounded-l-lg" : z === "lg" ? "rounded-l-[11px]" : "rounded-l-[9px]", ye = z === "sm" ? "rounded-r-lg" : z === "lg" ? "rounded-r-[11px]" : "rounded-r-[9px]";
   return /* @__PURE__ */ e(
     rt,
     {
@@ -3096,8 +3096,8 @@ const Ea = {
       required: a,
       hint: o,
       error: d,
-      messageId: B,
-      className: T,
+      messageId: O,
+      className: I,
       children: ce ? /* @__PURE__ */ r("div", { className: "flex w-full min-w-0 items-stretch", children: [
         p && /* @__PURE__ */ e(
           "span",
@@ -3111,7 +3111,7 @@ const Ea = {
           }
         ),
         ie,
-        m && /* @__PURE__ */ e(
+        f && /* @__PURE__ */ e(
           "span",
           {
             className: c(
@@ -3119,7 +3119,7 @@ const Ea = {
               ye,
               Se
             ),
-            children: m
+            children: f
           }
         )
       ] }) : ie
@@ -3138,84 +3138,84 @@ const Ea = {
   error: d,
   disabled: l,
   autoSize: u = !1,
-  showCount: f = !1,
+  showCount: m = !1,
   clearable: p = !1,
-  onClear: m,
+  onClear: f,
   value: b,
   defaultValue: v,
   maxLength: w,
   onChange: h,
   rows: g = 3,
   className: x,
-  wrapperClassName: y,
+  wrapperClassName: k,
   ...D
-}, N) {
-  const z = ae(), E = i ?? z.size, T = Me(), L = s ?? T, A = `${L}-msg`, I = W(null), [k, M] = C(String(v ?? "")), U = b !== void 0, B = U ? String(b ?? "") : k;
+}, y) {
+  const N = ae(), E = i ?? N.size, I = Me(), M = s ?? I, A = `${M}-msg`, T = W(null), [z, L] = C(String(v ?? "")), U = b !== void 0, O = U ? String(b ?? "") : z;
   return se(() => {
-    if (!u || !I.current) return;
-    const _ = I.current;
-    _.style.height = "auto";
-    const j = typeof u == "object" ? u.maxRows : void 0, F = j ? j * 20 + 22 : 1 / 0;
-    _.style.height = `${Math.min(_.scrollHeight, F)}px`;
-  }, [u, B]), /* @__PURE__ */ e(
+    if (!u || !T.current) return;
+    const $ = T.current;
+    $.style.height = "auto";
+    const j = typeof u == "object" ? u.maxRows : void 0, B = j ? j * 20 + 22 : 1 / 0;
+    $.style.height = `${Math.min($.scrollHeight, B)}px`;
+  }, [u, O]), /* @__PURE__ */ e(
     rt,
     {
       label: n,
-      htmlFor: L,
+      htmlFor: M,
       required: a,
       hint: o,
       error: d,
       messageId: A,
-      className: y,
+      className: k,
       children: /* @__PURE__ */ r("div", { className: "relative w-full", children: [
         /* @__PURE__ */ e(
           "textarea",
           {
-            ref: (_) => {
-              I.current = _, typeof N == "function" ? N(_) : N && (N.current = _);
+            ref: ($) => {
+              T.current = $, typeof y == "function" ? y($) : y && (y.current = $);
             },
-            id: L,
+            id: M,
             rows: typeof u == "object" && u.minRows ? u.minRows : g,
             disabled: l,
             maxLength: w,
-            value: U ? b : k,
+            value: U ? b : z,
             "aria-invalid": !!d,
             "aria-describedby": d || o ? A : void 0,
-            onChange: (_) => {
-              U || M(_.target.value), h == null || h(_);
+            onChange: ($) => {
+              U || L($.target.value), h == null || h($);
             },
             className: c(
               "tk-scrollbar w-full min-h-[82px] resize-y border bg-surface text-fg shadow-tk-inset outline-none transition-all duration-150 placeholder:text-fg-dim",
               Ta[E],
               d ? "border-red-400 focus:border-red-500 focus:ring-[3px] focus:ring-red-500/18" : "border-line-strong focus:border-brand focus:ring-[3px] focus:ring-brand/15",
-              f && "pb-7",
+              m && "pb-7",
               l && "cursor-not-allowed bg-muted/65 opacity-60",
               x
             ),
             ...D
           }
         ),
-        p && !l && B.length > 0 && /* @__PURE__ */ e(
+        p && !l && O.length > 0 && /* @__PURE__ */ e(
           "button",
           {
             type: "button",
             "aria-label": "清空内容",
             onClick: () => {
-              U || M(""), m == null || m();
+              U || L(""), f == null || f();
             },
             className: "absolute right-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-md bg-subtle text-fg-muted hover:bg-muted hover:text-fg",
             children: /* @__PURE__ */ e(le, { size: 12 })
           }
         ),
-        f && /* @__PURE__ */ r(
+        m && /* @__PURE__ */ r(
           "span",
           {
             className: c(
               "pointer-events-none absolute bottom-2 right-2.5 font-mono text-[11px] tabular-nums",
-              w && B.length >= w ? "text-red-500" : "text-fg-dim"
+              w && O.length >= w ? "text-red-500" : "text-fg-dim"
             ),
             children: [
-              B.length,
+              O.length,
               w ? `/${w}` : ""
             ]
           }
@@ -3238,18 +3238,18 @@ function Jl({
   precision: d,
   size: l,
   disabled: u = !1,
-  hint: f,
+  hint: m,
   error: p,
-  prefix: m,
+  prefix: f,
   suffix: b,
   onChange: v,
   className: w
 }) {
-  const h = ae(), g = l ?? h.size, x = Me(), [y, D] = C(n), N = s ?? y, z = (T) => {
-    const L = Math.min(i, Math.max(a, T)), A = d !== void 0 ? Number(L.toFixed(d)) : L;
+  const h = ae(), g = l ?? h.size, x = Me(), [k, D] = C(n), y = s ?? k, N = (I) => {
+    const M = Math.min(i, Math.max(a, I)), A = d !== void 0 ? Number(M.toFixed(d)) : M;
     s === void 0 && D(A), v == null || v(A);
   }, E = La[g];
-  return /* @__PURE__ */ e(rt, { label: t, htmlFor: x, hint: f, error: p, className: w, children: /* @__PURE__ */ r(
+  return /* @__PURE__ */ e(rt, { label: t, htmlFor: x, hint: m, error: p, className: w, children: /* @__PURE__ */ r(
     "div",
     {
       className: c(
@@ -3263,8 +3263,8 @@ function Jl({
           "button",
           {
             type: "button",
-            disabled: u || N <= a,
-            onClick: () => z(N - o),
+            disabled: u || y <= a,
+            onClick: () => N(y - o),
             "aria-label": "减少",
             className: c(
               "inline-flex h-full shrink-0 items-center justify-center border-r border-line text-fg-muted transition hover:bg-subtle hover:text-fg disabled:opacity-40",
@@ -3274,23 +3274,23 @@ function Jl({
           }
         ),
         /* @__PURE__ */ r("div", { className: "flex min-w-0 flex-1 items-center justify-center gap-1 px-2", children: [
-          m && /* @__PURE__ */ e("span", { className: "shrink-0 text-xs font-medium text-fg-muted", children: m }),
+          f && /* @__PURE__ */ e("span", { className: "shrink-0 text-xs font-medium text-fg-muted", children: f }),
           /* @__PURE__ */ e(
             "input",
             {
               id: x,
               type: "number",
               disabled: u,
-              value: d !== void 0 ? N.toFixed(d) : N,
+              value: d !== void 0 ? y.toFixed(d) : y,
               min: Number.isFinite(a) ? a : void 0,
               max: Number.isFinite(i) ? i : void 0,
               step: o,
-              onKeyDown: (T) => {
-                T.key === "ArrowUp" ? (T.preventDefault(), z(N + o)) : T.key === "ArrowDown" && (T.preventDefault(), z(N - o));
+              onKeyDown: (I) => {
+                I.key === "ArrowUp" ? (I.preventDefault(), N(y + o)) : I.key === "ArrowDown" && (I.preventDefault(), N(y - o));
               },
-              onChange: (T) => {
-                const L = Number(T.target.value);
-                Number.isNaN(L) || z(L);
+              onChange: (I) => {
+                const M = Number(I.target.value);
+                Number.isNaN(M) || N(M);
               },
               className: c(
                 "w-full min-w-0 border-0 bg-transparent text-center font-mono font-semibold tabular-nums text-fg outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
@@ -3304,8 +3304,8 @@ function Jl({
           "button",
           {
             type: "button",
-            disabled: u || N >= i,
-            onClick: () => z(N + o),
+            disabled: u || y >= i,
+            onClick: () => N(y + o),
             "aria-label": "增加",
             className: c(
               "inline-flex h-full shrink-0 items-center justify-center border-l border-line text-fg-muted transition hover:bg-subtle hover:text-fg disabled:opacity-40",
@@ -3328,9 +3328,9 @@ function Ie({
   matchWidth: d = !1,
   offset: l = 6,
   estimatedHeight: u = 280,
-  minWidth: f
+  minWidth: m
 }) {
-  const [p, m] = C({
+  const [p, f] = C({
     top: 0,
     left: 0,
     maxHeight: 320,
@@ -3339,41 +3339,41 @@ function Ie({
   });
   return Ht(() => {
     if (!t) {
-      m((w) => w.ready ? { ...w, ready: !1 } : w);
+      f((w) => w.ready ? { ...w, ready: !1 } : w);
       return;
     }
     const b = () => {
       const w = s.current;
       if (!w) return;
-      const h = w.getBoundingClientRect(), g = n.current, x = window.innerWidth, y = window.innerHeight, D = 10, N = (g == null ? void 0 : g.offsetHeight) || u, z = d ? Math.max(h.width, f ?? 0) : void 0, E = (g == null ? void 0 : g.offsetWidth) || z || f || 240;
+      const h = w.getBoundingClientRect(), g = n.current, x = window.innerWidth, k = window.innerHeight, D = 10, y = (g == null ? void 0 : g.offsetHeight) || u, N = d ? Math.max(h.width, m ?? 0) : void 0, E = (g == null ? void 0 : g.offsetWidth) || N || m || 240;
       if (i === "left" || i === "right") {
-        const B = x - h.right - l - D, H = h.left - l - D;
-        let _ = i;
-        i === "right" && B < E && H > B ? _ = "left" : i === "left" && H < E && B > H && (_ = "right");
-        const j = _ === "right" ? h.right + l : h.left - l - E, P = Math.max(D, Math.min(j, x - E - D));
-        let F = h.top + (h.height - N) / 2;
-        o === "start" ? F = h.top : o === "end" && (F = h.bottom - N), F = Math.max(D, Math.min(F, y - N - D)), m({
-          top: F,
-          left: P,
-          width: z,
-          maxHeight: Math.min(y - D * 2, 420),
-          placement: _,
+        const O = x - h.right - l - D, H = h.left - l - D;
+        let $ = i;
+        i === "right" && O < E && H > O ? $ = "left" : i === "left" && H < E && O > H && ($ = "right");
+        const j = $ === "right" ? h.right + l : h.left - l - E, _ = Math.max(D, Math.min(j, x - E - D));
+        let B = h.top + (h.height - y) / 2;
+        o === "start" ? B = h.top : o === "end" && (B = h.bottom - y), B = Math.max(D, Math.min(B, k - y - D)), f({
+          top: B,
+          left: _,
+          width: N,
+          maxHeight: Math.min(k - D * 2, 420),
+          placement: $,
           ready: !0
         });
         return;
       }
-      const T = y - h.bottom - l - D, L = h.top - l - D;
+      const I = k - h.bottom - l - D, M = h.top - l - D;
       let A = i;
-      i === "bottom" && T < Math.min(N, 220) && L > T ? A = "top" : i === "top" && L < Math.min(N, 220) && T > L && (A = "bottom");
-      const I = Math.max(140, A === "bottom" ? T : L);
-      let k = h.left;
-      o === "end" ? k = h.right - E : o === "center" && (k = h.left + (h.width - E) / 2), k = Math.max(D, Math.min(k, x - E - D));
-      const M = Math.min(N, I), U = A === "bottom" ? Math.min(h.bottom + l, y - D - 40) : Math.max(D, h.top - l - M);
-      m({
+      i === "bottom" && I < Math.min(y, 220) && M > I ? A = "top" : i === "top" && M < Math.min(y, 220) && I > M && (A = "bottom");
+      const T = Math.max(140, A === "bottom" ? I : M);
+      let z = h.left;
+      o === "end" ? z = h.right - E : o === "center" && (z = h.left + (h.width - E) / 2), z = Math.max(D, Math.min(z, x - E - D));
+      const L = Math.min(y, T), U = A === "bottom" ? Math.min(h.bottom + l, k - D - 40) : Math.max(D, h.top - l - L);
+      f({
         top: U,
-        left: k,
-        width: z,
-        maxHeight: Math.min(I, 420),
+        left: z,
+        width: N,
+        maxHeight: Math.min(T, 420),
         placement: A,
         ready: !0
       });
@@ -3383,7 +3383,7 @@ function Ie({
     return window.addEventListener("resize", b), window.addEventListener("scroll", b, !0), () => {
       cancelAnimationFrame(v), window.removeEventListener("resize", b), window.removeEventListener("scroll", b, !0);
     };
-  }, [o, u, n, d, f, l, t, i, s]), se(() => {
+  }, [o, u, n, d, m, l, t, i, s]), se(() => {
     if (!t || !a) return;
     const b = (w) => {
       var g, x;
@@ -3425,133 +3425,133 @@ const Ma = {
   options: d = [],
   groups: l = [],
   value: u,
-  defaultValue: f = null,
+  defaultValue: m = null,
   onValueChange: p,
-  multiple: m = !1,
+  multiple: f = !1,
   values: b,
   defaultValues: v = [],
   onValuesChange: w,
   maxTagCount: h = 3,
   placeholder: g = "请选择",
   searchable: x = !1,
-  clearable: y = !1,
+  clearable: k = !1,
   creatable: D = !1,
-  onCreateOption: N,
-  loading: z = !1,
+  onCreateOption: y,
+  loading: N = !1,
   menuTitle: E,
-  footer: T,
-  disabled: L = !1,
+  footer: I,
+  disabled: M = !1,
   size: A,
-  variant: I = "default",
-  leadingIcon: k,
-  align: M = "start",
+  variant: T = "default",
+  leadingIcon: z,
+  align: L = "start",
   minMenuWidth: U = 180,
-  emptyText: B = "暂无匹配项",
+  emptyText: O = "暂无匹配项",
   name: H,
-  title: _,
+  title: $,
   "aria-label": j,
-  "data-testid": P,
-  className: F,
+  "data-testid": _,
+  className: B,
   wrapperClassName: Z
 }, K) {
-  const q = ae(), te = A ?? q.size, de = Me(), ie = s ?? `tk-select-${de}`, ce = `${ie}-msg`, Se = `${ie}-list`, Y = W(null), ye = W(null), Re = W(null), [De, He] = C(!1), [Te, mt] = C(f), [Ve, Ae] = C(v), [Xe, Qe] = C([]), [Fe, nt] = C(""), [ft, ze] = C(-1), Oe = u === void 0 ? Te : u, pe = b === void 0 ? Ve : b, R = be(
+  const q = ae(), te = A ?? q.size, de = Me(), ie = s ?? `tk-select-${de}`, ce = `${ie}-msg`, Se = `${ie}-list`, Y = W(null), ye = W(null), Be = W(null), [De, He] = C(!1), [Te, mt] = C(m), [Ve, Ae] = C(v), [Xe, Qe] = C([]), [Fe, nt] = C(""), [ft, ze] = C(-1), Oe = u === void 0 ? Te : u, pe = b === void 0 ? Ve : b, R = be(
     () => [...d, ...Xe],
     [Xe, d]
   ), he = be(
-    () => [...R, ...l.flatMap(($) => $.options)],
+    () => [...R, ...l.flatMap((P) => P.options)],
     [R, l]
   ), we = be(
-    () => he.find(($) => $.value === Oe),
+    () => he.find((P) => P.value === Oe),
     [he, Oe]
   ), _e = be(
-    () => pe.map(($) => he.find((ee) => ee.value === $)).filter(($) => !!$),
+    () => pe.map((P) => he.find((ee) => ee.value === P)).filter((P) => !!P),
     [he, pe]
-  ), We = Fe.trim().toLowerCase(), It = ($) => !We || `${String($.label ?? "")} ${String($.description ?? "")}`.toLowerCase().includes(We), ht = be(() => R.filter(It), [R, We]), Je = be(
-    () => l.map(($) => ({ ...$, options: $.options.filter(It) })).filter(($) => $.options.length > 0),
+  ), We = Fe.trim().toLowerCase(), It = (P) => !We || `${String(P.label ?? "")} ${String(P.description ?? "")}`.toLowerCase().includes(We), ht = be(() => R.filter(It), [R, We]), Je = be(
+    () => l.map((P) => ({ ...P, options: P.options.filter(It) })).filter((P) => P.options.length > 0),
     [l, We]
   ), gt = be(
-    () => [...ht, ...Je.flatMap(($) => $.options)],
+    () => [...ht, ...Je.flatMap((P) => P.options)],
     [Je, ht]
-  ), Tt = D && Fe.trim().length > 0 && !he.some(($) => String($.label).toLowerCase() === We), st = () => {
+  ), Tt = D && Fe.trim().length > 0 && !he.some((P) => String(P.label).toLowerCase() === We), st = () => {
     He(!1), nt(""), ze(-1);
   }, at = Ie({
     open: De,
     triggerRef: Y,
     floatingRef: ye,
     onClose: st,
-    align: M,
+    align: L,
     matchWidth: !0,
     estimatedHeight: 280,
     minWidth: U
   });
   se(() => {
     if (De && (x || D)) {
-      const $ = window.setTimeout(() => {
+      const P = window.setTimeout(() => {
         var ee;
-        return (ee = Re.current) == null ? void 0 : ee.focus();
+        return (ee = Be.current) == null ? void 0 : ee.focus();
       }, 16);
-      return () => window.clearTimeout($);
+      return () => window.clearTimeout(P);
     }
   }, [D, De, x]);
-  const je = ($, ee) => {
-    u === void 0 && mt($), p == null || p($, ee), st();
-  }, Lt = ($) => {
-    const fe = pe.includes($.value) ? pe.filter((Ne) => Ne !== $.value) : [...pe, $.value];
+  const je = (P, ee) => {
+    u === void 0 && mt(P), p == null || p(P, ee), st();
+  }, Lt = (P) => {
+    const fe = pe.includes(P.value) ? pe.filter((Ne) => Ne !== P.value) : [...pe, P.value];
     b === void 0 && Ae(fe);
-    const kt = fe.map((Ne) => he.find((it) => it.value === Ne) ?? /* @__PURE__ */ ((it) => it)($)).filter(Boolean);
+    const kt = fe.map((Ne) => he.find((it) => it.value === Ne) ?? /* @__PURE__ */ ((it) => it)(P)).filter(Boolean);
     w == null || w(fe, kt);
-  }, Ee = ($) => {
-    $.disabled || (m ? Lt($) : je($.value, $));
+  }, Ee = (P) => {
+    P.disabled || (f ? Lt(P) : je(P.value, P));
   }, lt = () => {
-    const $ = Fe.trim();
-    if (!$) return;
-    const ee = { value: $, label: $ };
-    if (Qe((fe) => [...fe, ee]), N == null || N($), m) {
+    const P = Fe.trim();
+    if (!P) return;
+    const ee = { value: P, label: P };
+    if (Qe((fe) => [...fe, ee]), y == null || y(P), f) {
       const fe = [...pe, ee.value];
       b === void 0 && Ae(fe), w == null || w(fe, [..._e, ee]), nt("");
     } else
       je(ee.value, ee);
-  }, vt = ($) => {
-    if (!L) {
-      if (!De && ($.key === "ArrowDown" || $.key === "Enter" || $.key === " ")) {
-        $.preventDefault(), He(!0), ze(0);
+  }, vt = (P) => {
+    if (!M) {
+      if (!De && (P.key === "ArrowDown" || P.key === "Enter" || P.key === " ")) {
+        P.preventDefault(), He(!0), ze(0);
         return;
       }
       if (De)
-        if ($.key === "ArrowDown")
-          $.preventDefault(), ze((ee) => Math.min(gt.length - 1, ee + 1));
-        else if ($.key === "ArrowUp")
-          $.preventDefault(), ze((ee) => Math.max(0, ee - 1));
-        else if ($.key === "Enter") {
-          if ($.preventDefault(), Tt && gt.length === 0) {
+        if (P.key === "ArrowDown")
+          P.preventDefault(), ze((ee) => Math.min(gt.length - 1, ee + 1));
+        else if (P.key === "ArrowUp")
+          P.preventDefault(), ze((ee) => Math.max(0, ee - 1));
+        else if (P.key === "Enter") {
+          if (P.preventDefault(), Tt && gt.length === 0) {
             lt();
             return;
           }
           const ee = gt[ft];
           ee && !ee.disabled && Ee(ee);
-        } else $.key === "Escape" && ($.preventDefault(), st());
+        } else P.key === "Escape" && (P.preventDefault(), st());
     }
-  }, Mt = m ? _e.length > 0 : !!we, Yt = y && !L && Mt, yt = ($) => {
-    Y.current = $, typeof K == "function" ? K($) : K && (K.current = $);
-  }, Ge = De ? ge(Y.current) : null, wt = ($, ee) => {
-    const fe = m ? pe.includes($.value) : $.value === Oe, kt = ee === ft;
+  }, Mt = f ? _e.length > 0 : !!we, Yt = k && !M && Mt, yt = (P) => {
+    Y.current = P, typeof K == "function" ? K(P) : K && (K.current = P);
+  }, Ge = De ? ge(Y.current) : null, wt = (P, ee) => {
+    const fe = f ? pe.includes(P.value) : P.value === Oe, kt = ee === ft;
     return /* @__PURE__ */ r(
       "button",
       {
         type: "button",
         role: "option",
         "aria-selected": fe,
-        disabled: $.disabled,
+        disabled: P.disabled,
         onMouseEnter: () => ze(ee),
-        onClick: () => Ee($),
+        onClick: () => Ee(P),
         className: c(
           "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-all duration-150 active:scale-[0.985]",
-          $.disabled && "cursor-not-allowed opacity-45",
+          P.disabled && "cursor-not-allowed opacity-45",
           fe ? "bg-brand-soft font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200" : kt ? "bg-subtle text-fg" : "text-fg-secondary hover:bg-subtle hover:text-fg"
         ),
         children: [
           /* @__PURE__ */ r("span", { className: "flex min-w-0 items-center gap-2", children: [
-            m && /* @__PURE__ */ e(
+            f && /* @__PURE__ */ e(
               "span",
               {
                 className: c(
@@ -3561,11 +3561,11 @@ const Ma = {
                 children: fe && /* @__PURE__ */ e(ke, { size: 11, strokeWidth: 2.8, className: "animate-tk-check-pop" })
               }
             ),
-            $.icon && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center text-fg-muted", children: $.icon }),
+            P.icon && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center text-fg-muted", children: P.icon }),
             /* @__PURE__ */ r("span", { className: "min-w-0", children: [
               /* @__PURE__ */ r("span", { className: "flex items-center gap-1.5 leading-snug", children: [
-                /* @__PURE__ */ e("span", { className: "truncate", children: $.label }),
-                $.badges && $.badges.length > 0 && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center gap-1", children: $.badges.map((Ne) => /* @__PURE__ */ e(
+                /* @__PURE__ */ e("span", { className: "truncate", children: P.label }),
+                P.badges && P.badges.length > 0 && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center gap-1", children: P.badges.map((Ne) => /* @__PURE__ */ e(
                   "span",
                   {
                     className: "rounded border border-brand-border/70 bg-brand-soft px-1 py-px text-[9.5px] font-semibold text-brand dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200",
@@ -3574,13 +3574,13 @@ const Ma = {
                   Ne
                 )) })
               ] }),
-              $.description && /* @__PURE__ */ e("span", { className: "mt-0.5 block truncate text-[11px] font-normal text-fg-muted", children: $.description })
+              P.description && /* @__PURE__ */ e("span", { className: "mt-0.5 block truncate text-[11px] font-normal text-fg-muted", children: P.description })
             ] })
           ] }),
-          !m && fe && /* @__PURE__ */ e(ke, { size: 14, className: "shrink-0 text-brand animate-tk-check-pop" })
+          !f && fe && /* @__PURE__ */ e(ke, { size: 14, className: "shrink-0 text-brand animate-tk-check-pop" })
         ]
       },
-      $.value
+      P.value
     );
   };
   let Zt = 0;
@@ -3600,7 +3600,7 @@ const Ma = {
           {
             type: "hidden",
             name: H,
-            value: m ? pe.join(",") : Oe ?? ""
+            value: f ? pe.join(",") : Oe ?? ""
           }
         ),
         /* @__PURE__ */ r(
@@ -3615,36 +3615,36 @@ const Ma = {
             "aria-invalid": !!o,
             "aria-describedby": o || i ? ce : void 0,
             "aria-label": j,
-            "data-testid": P,
-            title: _,
-            disabled: L,
-            onClick: () => He(($) => !$),
+            "data-testid": _,
+            title: $,
+            disabled: M,
+            onClick: () => He((P) => !P),
             onKeyDown: vt,
             className: c(
               "flex w-full min-w-0 items-center justify-between gap-1.5 py-0.5 text-left transition-all duration-150",
               "focus-visible:outline-none",
               Ma[te],
-              Aa[I],
-              o ? "border-red-400 focus-visible:border-red-500 focus-visible:ring-[3px] focus-visible:ring-red-500/18" : De ? "border-brand ring-[3px] ring-brand/15" : I === "ghost" ? "focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15" : "border-line-strong hover:border-fg-dim focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15",
-              L && "cursor-not-allowed bg-muted/65 opacity-60",
-              F
+              Aa[T],
+              o ? "border-red-400 focus-visible:border-red-500 focus-visible:ring-[3px] focus-visible:ring-red-500/18" : De ? "border-brand ring-[3px] ring-brand/15" : T === "ghost" ? "focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15" : "border-line-strong hover:border-fg-dim focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15",
+              M && "cursor-not-allowed bg-muted/65 opacity-60",
+              B
             ),
             children: [
-              m ? /* @__PURE__ */ e("span", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-1", children: _e.length === 0 ? /* @__PURE__ */ e("span", { className: "truncate text-fg-dim", children: g }) : /* @__PURE__ */ r(oe, { children: [
-                _e.slice(0, h).map(($) => /* @__PURE__ */ r(
+              f ? /* @__PURE__ */ e("span", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-1", children: _e.length === 0 ? /* @__PURE__ */ e("span", { className: "truncate text-fg-dim", children: g }) : /* @__PURE__ */ r(oe, { children: [
+                _e.slice(0, h).map((P) => /* @__PURE__ */ r(
                   "span",
                   {
                     className: "inline-flex max-w-[140px] items-center gap-1 rounded-md border border-brand-border/80 bg-brand-soft/80 px-1.5 py-0.5 text-[11px] font-semibold text-brand-hover dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200",
                     children: [
-                      /* @__PURE__ */ e("span", { className: "truncate", children: $.label }),
+                      /* @__PURE__ */ e("span", { className: "truncate", children: P.label }),
                       /* @__PURE__ */ e(
                         "span",
                         {
                           role: "button",
                           tabIndex: -1,
-                          "aria-label": `移除 ${String($.label)}`,
+                          "aria-label": `移除 ${String(P.label)}`,
                           onClick: (ee) => {
-                            ee.stopPropagation(), Lt($);
+                            ee.stopPropagation(), Lt(P);
                           },
                           className: "inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded hover:bg-brand/20",
                           children: /* @__PURE__ */ e(le, { size: 10 })
@@ -3652,7 +3652,7 @@ const Ma = {
                       )
                     ]
                   },
-                  $.value
+                  P.value
                 )),
                 _e.length > h && /* @__PURE__ */ r("span", { className: "inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-fg-muted", children: [
                   "+",
@@ -3666,21 +3666,21 @@ const Ma = {
                     we ? "text-fg" : "text-fg-dim"
                   ),
                   children: [
-                    (k ?? (we == null ? void 0 : we.icon)) && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center text-fg-muted", children: k ?? (we == null ? void 0 : we.icon) }),
+                    (z ?? (we == null ? void 0 : we.icon)) && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center text-fg-muted", children: z ?? (we == null ? void 0 : we.icon) }),
                     /* @__PURE__ */ e("span", { className: "truncate", children: (we == null ? void 0 : we.label) ?? g })
                   ]
                 }
               ),
               /* @__PURE__ */ r("span", { className: "inline-flex shrink-0 items-center gap-1", children: [
-                z && /* @__PURE__ */ e(Ye, { size: 13, className: "animate-spin text-fg-muted" }),
+                N && /* @__PURE__ */ e(Ye, { size: 13, className: "animate-spin text-fg-muted" }),
                 Yt && /* @__PURE__ */ e(
                   "span",
                   {
                     role: "button",
                     tabIndex: -1,
                     "aria-label": "清空选择",
-                    onClick: ($) => {
-                      $.stopPropagation(), m ? (b === void 0 && Ae([]), w == null || w([], [])) : je(null, void 0);
+                    onClick: (P) => {
+                      P.stopPropagation(), f ? (b === void 0 && Ae([]), w == null || w([], [])) : je(null, void 0);
                     },
                     className: "inline-flex h-5 w-5 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg",
                     children: /* @__PURE__ */ e(le, { size: 12 })
@@ -3720,7 +3720,7 @@ const Ma = {
                   ref: ye,
                   id: Se,
                   role: "listbox",
-                  "aria-multiselectable": m || void 0,
+                  "aria-multiselectable": f || void 0,
                   onKeyDown: vt,
                   className: c(
                     "overflow-hidden rounded-xl border border-line bg-elevated p-1.5 text-fg",
@@ -3734,10 +3734,10 @@ const Ma = {
                       /* @__PURE__ */ e(
                         "input",
                         {
-                          ref: Re,
+                          ref: Be,
                           value: Fe,
-                          onChange: ($) => {
-                            nt($.target.value), ze(0);
+                          onChange: (P) => {
+                            nt(P.target.value), ze(0);
                           },
                           placeholder: D ? "搜索或输入新选项后回车..." : "搜索选项...",
                           className: "w-full min-w-0 border-0 bg-transparent text-xs text-fg outline-none placeholder:text-fg-dim"
@@ -3759,17 +3759,17 @@ const Ma = {
                       {
                         className: "tk-scrollbar tk-menu-stagger overflow-y-auto overscroll-contain",
                         style: { maxHeight: Math.min(at.maxHeight - 16, 260) },
-                        children: z ? /* @__PURE__ */ r("div", { className: "flex items-center justify-center gap-2 py-6 text-xs text-fg-muted", children: [
+                        children: N ? /* @__PURE__ */ r("div", { className: "flex items-center justify-center gap-2 py-6 text-xs text-fg-muted", children: [
                           /* @__PURE__ */ e(Ye, { size: 14, className: "animate-spin text-brand" }),
                           "加载选项中..."
-                        ] }) : gt.length === 0 && !Tt ? /* @__PURE__ */ e("div", { className: "py-6 text-center text-xs text-fg-muted", children: B }) : /* @__PURE__ */ r(oe, { children: [
-                          ht.map(($) => {
+                        ] }) : gt.length === 0 && !Tt ? /* @__PURE__ */ e("div", { className: "py-6 text-center text-xs text-fg-muted", children: O }) : /* @__PURE__ */ r(oe, { children: [
+                          ht.map((P) => {
                             const ee = Zt++;
-                            return wt($, ee);
+                            return wt(P, ee);
                           }),
-                          Je.map(($, ee) => /* @__PURE__ */ r("div", { className: c(ee > 0 || ht.length > 0 ? "mt-1.5 pt-1.5 border-t border-line" : ""), children: [
-                            /* @__PURE__ */ e("div", { className: "px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-dim", children: $.label }),
-                            $.options.map((fe) => {
+                          Je.map((P, ee) => /* @__PURE__ */ r("div", { className: c(ee > 0 || ht.length > 0 ? "mt-1.5 pt-1.5 border-t border-line" : ""), children: [
+                            /* @__PURE__ */ e("div", { className: "px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-dim", children: P.label }),
+                            P.options.map((fe) => {
                               const kt = Zt++;
                               return wt(fe, kt);
                             })
@@ -3793,7 +3793,7 @@ const Ma = {
                         ] })
                       }
                     ),
-                    T && /* @__PURE__ */ e("div", { className: "mt-1.5 border-t border-line pt-1.5", children: typeof T == "function" ? T(st) : T })
+                    I && /* @__PURE__ */ e("div", { className: "mt-1.5 border-t border-line pt-1.5", children: typeof I == "function" ? I(st) : I })
                   ]
                 }
               )
@@ -3819,41 +3819,45 @@ function ei({
   uncheckedChildren: d,
   loading: l = !1,
   size: u,
-  disabled: f = !1,
-  className: p
+  disabled: m = !1,
+  ariaLabel: p,
+  testId: f,
+  className: b
 }) {
-  const m = ae(), b = u ?? m.size, v = Me(), [w, h] = C(s), g = t ?? w, x = _a[b], y = f || l, D = () => {
+  const v = ae(), w = u ?? v.size, h = Me(), [g, x] = C(s), k = t ?? g, D = _a[w], y = m || l, N = () => {
     if (y) return;
-    const z = !g;
-    t === void 0 && h(z), n == null || n(z);
-  }, N = !!(o || d);
-  return /* @__PURE__ */ r("div", { className: c("inline-flex items-start gap-2.5", y && "opacity-55", p), children: [
+    const I = !k;
+    t === void 0 && x(I), n == null || n(I);
+  }, E = !!(o || d);
+  return /* @__PURE__ */ r("div", { className: c("inline-flex items-start gap-2.5", y && "opacity-55", b), children: [
     /* @__PURE__ */ r(
       "button",
       {
-        id: v,
+        id: h,
         type: "button",
         role: "switch",
-        "aria-checked": g,
+        "aria-checked": k,
+        "aria-label": p,
+        "data-testid": f,
         disabled: y,
-        onClick: D,
+        onClick: N,
         className: c(
           "relative inline-flex shrink-0 items-center rounded-full p-[3px] transition-all duration-200 ease-out",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
           y ? "cursor-not-allowed" : "cursor-pointer",
-          g ? "bg-brand shadow-[inset_0_1px_2px_rgba(0,0,0,0.16)]" : "bg-line-strong dark:bg-slate-700 shadow-tk-inset",
-          x.track,
-          N && (b === "sm" ? "min-w-[48px]" : b === "lg" ? "min-w-[66px]" : "min-w-[56px]")
+          k ? "bg-brand shadow-[inset_0_1px_2px_rgba(0,0,0,0.16)]" : "bg-line-strong dark:bg-slate-700 shadow-tk-inset",
+          D.track,
+          E && (w === "sm" ? "min-w-[48px]" : w === "lg" ? "min-w-[66px]" : "min-w-[56px]")
         ),
         children: [
-          N && /* @__PURE__ */ e(
+          E && /* @__PURE__ */ e(
             "span",
             {
               className: c(
                 "pointer-events-none select-none px-1.5 text-[10px] font-bold tracking-tight transition-all",
-                g ? "mr-auto pl-1.5 pr-5 text-white" : "ml-auto pl-5 pr-1.5 text-fg-secondary"
+                k ? "mr-auto pl-1.5 pr-5 text-white" : "ml-auto pl-5 pr-1.5 text-fg-secondary"
               ),
-              children: g ? o : d
+              children: k ? o : d
             }
           ),
           /* @__PURE__ */ e(
@@ -3861,14 +3865,14 @@ function ei({
             {
               className: c(
                 "pointer-events-none inline-flex items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-                N && "absolute left-[3px]",
-                x.thumb,
-                g ? N ? b === "sm" ? "translate-x-[28px]" : b === "lg" ? "translate-x-[38px]" : "translate-x-[32px]" : x.translate : "translate-x-0"
+                E && "absolute left-[3px]",
+                D.thumb,
+                k ? E ? w === "sm" ? "translate-x-[28px]" : w === "lg" ? "translate-x-[38px]" : "translate-x-[32px]" : D.translate : "translate-x-0"
               ),
               children: l && /* @__PURE__ */ e(
                 Ye,
                 {
-                  size: b === "sm" ? 9 : b === "lg" ? 13 : 11,
+                  size: w === "sm" ? 9 : w === "lg" ? 13 : 11,
                   className: "animate-spin text-brand"
                 }
               )
@@ -3880,7 +3884,7 @@ function ei({
     (a || i) && /* @__PURE__ */ r(
       "label",
       {
-        htmlFor: v,
+        htmlFor: h,
         className: c("select-none", y ? "cursor-not-allowed" : "cursor-pointer"),
         children: [
           a && /* @__PURE__ */ e("span", { className: "block text-[13px] font-medium leading-tight text-fg", children: a }),
@@ -3905,46 +3909,62 @@ function xt({
   size: d,
   disabled: l = !1,
   className: u,
-  ariaLabel: f
+  ariaLabel: m,
+  testId: p
 }) {
-  const p = ae(), m = d ?? p.size, b = Me(), [v, w] = C(s), h = t ?? v, g = h || n, x = $a[m], y = () => {
+  const f = ae(), b = d ?? f.size, v = Me(), [w, h] = C(s), g = t ?? w, x = g || n, k = $a[b], D = () => {
     if (l) return;
-    const D = !h;
-    t === void 0 && w(D), a == null || a(D);
+    const y = !g;
+    t === void 0 && h(y), a == null || a(y);
   };
-  return /* @__PURE__ */ r("div", { className: c("inline-flex items-start gap-2.5", l && "opacity-50", u), children: [
-    /* @__PURE__ */ e(
-      "button",
-      {
-        id: b,
-        type: "button",
-        role: "checkbox",
-        "aria-label": f,
-        "aria-checked": n ? "mixed" : h,
-        disabled: l,
-        onClick: y,
-        className: c(
-          "mt-[1px] inline-flex shrink-0 items-center justify-center border transition-all duration-150",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
-          l ? "cursor-not-allowed" : "cursor-pointer",
-          g ? "border-brand bg-brand text-brand-foreground shadow-[0_2px_6px_-1px_rgb(var(--tkui-brand)/0.4)]" : "border-line-strong bg-surface shadow-tk-inset hover:border-brand/70",
-          x.box
-        ),
-        children: n ? /* @__PURE__ */ e(Sr, { size: x.icon, strokeWidth: 3, className: "animate-tk-check-pop" }) : h ? /* @__PURE__ */ e(ke, { size: x.icon, strokeWidth: 3, className: "animate-tk-check-pop" }) : null
-      }
-    ),
-    (i || o) && /* @__PURE__ */ r(
-      "label",
-      {
-        htmlFor: b,
-        className: c("select-none", l ? "cursor-not-allowed" : "cursor-pointer"),
-        children: [
+  return /* @__PURE__ */ r(
+    "label",
+    {
+      htmlFor: v,
+      className: c(
+        "inline-flex select-none items-start gap-2",
+        l ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+        u
+      ),
+      children: [
+        /* @__PURE__ */ r("span", { className: "relative mt-[1px] inline-flex shrink-0 items-center justify-center", children: [
+          /* @__PURE__ */ e(
+            "input",
+            {
+              id: v,
+              type: "checkbox",
+              "aria-label": m,
+              "data-testid": p,
+              checked: g,
+              disabled: l,
+              onChange: D,
+              ref: (y) => {
+                y && (y.indeterminate = n);
+              },
+              className: "peer sr-only"
+            }
+          ),
+          /* @__PURE__ */ e(
+            "span",
+            {
+              "aria-hidden": "true",
+              className: c(
+                "inline-flex shrink-0 items-center justify-center border transition-all duration-150",
+                "peer-focus-visible:ring-2 peer-focus-visible:ring-brand/35",
+                x ? "border-brand bg-brand text-brand-foreground shadow-[0_2px_6px_-1px_rgb(var(--tkui-brand)/0.4)]" : "border-line-strong bg-surface shadow-tk-inset hover:border-brand/70",
+                k.box
+              ),
+              children: n ? /* @__PURE__ */ e(Sr, { size: k.icon, strokeWidth: 3, className: "animate-tk-check-pop" }) : g ? /* @__PURE__ */ e(ke, { size: k.icon, strokeWidth: 3, className: "animate-tk-check-pop" }) : null
+            }
+          )
+        ] }),
+        (i || o) && /* @__PURE__ */ r("span", { children: [
           i && /* @__PURE__ */ e("span", { className: "block text-[13px] font-medium leading-tight text-fg", children: i }),
           o && /* @__PURE__ */ e("span", { className: "mt-0.5 block text-xs text-fg-muted", children: o })
-        ]
-      }
-    )
-  ] });
+        ] })
+      ]
+    }
+  );
 }
 function ti({
   options: t,
@@ -3957,8 +3977,8 @@ function ti({
   size: l,
   className: u
 }) {
-  const f = ae(), p = l ?? f.size, [m, b] = C(n), v = s ?? m, w = t.filter((y) => !y.disabled).map((y) => y.value), h = w.length > 0 && w.every((y) => v.includes(y)), g = w.some((y) => v.includes(y)) && !h, x = (y) => {
-    s === void 0 && b(y), a == null || a(y);
+  const m = ae(), p = l ?? m.size, [f, b] = C(n), v = s ?? f, w = t.filter((k) => !k.disabled).map((k) => k.value), h = w.length > 0 && w.every((k) => v.includes(k)), g = w.some((k) => v.includes(k)) && !h, x = (k) => {
+    s === void 0 && b(k), a == null || a(k);
   };
   return /* @__PURE__ */ r("div", { className: c("space-y-2.5", u), children: [
     o && /* @__PURE__ */ e("div", { className: "border-b border-line pb-2", children: /* @__PURE__ */ e(
@@ -3968,7 +3988,7 @@ function ti({
         checked: h,
         indeterminate: g,
         label: /* @__PURE__ */ e("span", { className: "font-semibold", children: d }),
-        onChange: (y) => x(y ? w : [])
+        onChange: (k) => x(k ? w : [])
       }
     ) }),
     /* @__PURE__ */ e(
@@ -3979,20 +3999,20 @@ function ti({
           "flex gap-3",
           i === "horizontal" ? "flex-row flex-wrap items-center" : "flex-col"
         ),
-        children: t.map((y) => /* @__PURE__ */ e(
+        children: t.map((k) => /* @__PURE__ */ e(
           xt,
           {
             size: l,
-            checked: v.includes(y.value),
-            disabled: y.disabled,
-            label: y.label,
-            description: y.description,
+            checked: v.includes(k.value),
+            disabled: k.disabled,
+            label: k.label,
+            description: k.description,
             onChange: (D) => {
-              const N = D ? [...v, y.value] : v.filter((z) => z !== y.value);
-              x(N);
+              const y = D ? [...v, k.value] : v.filter((N) => N !== k.value);
+              x(y);
             }
           },
-          y.value
+          k.value
         ))
       }
     )
@@ -4009,8 +4029,8 @@ function ri({
   className: l
 }) {
   var w;
-  const u = ae(), f = d ?? u.size, [p, m] = C(n ?? ((w = t[0]) == null ? void 0 : w.value) ?? ""), b = s ?? p, v = (h) => {
-    s === void 0 && m(h), a == null || a(h);
+  const u = ae(), m = d ?? u.size, [p, f] = C(n ?? ((w = t[0]) == null ? void 0 : w.value) ?? ""), b = s ?? p, v = (h) => {
+    s === void 0 && f(h), a == null || a(h);
   };
   return /* @__PURE__ */ e(
     "div",
@@ -4036,7 +4056,7 @@ function ri({
               h.disabled && "cursor-not-allowed opacity-50",
               o === "cards" && c(
                 "rounded-xl border",
-                f === "sm" ? "px-3 py-2" : f === "lg" ? "px-4 py-3" : "px-3.5 py-2.5",
+                m === "sm" ? "px-3 py-2" : m === "lg" ? "px-4 py-3" : "px-3.5 py-2.5",
                 g ? "border-brand bg-brand-soft/65 shadow-[0_0_0_1px_rgb(var(--tkui-brand)/0.25)] dark:bg-brand/15" : "border-line bg-surface hover:border-line-strong hover:bg-subtle"
               )
             ),
@@ -4046,7 +4066,7 @@ function ri({
                 {
                   className: c(
                     "mt-0.5 inline-flex shrink-0 items-center justify-center rounded-full border transition-all",
-                    f === "sm" ? "h-4 w-4" : f === "lg" ? "h-5 w-5" : "h-[18px] w-[18px]",
+                    m === "sm" ? "h-4 w-4" : m === "lg" ? "h-5 w-5" : "h-[18px] w-[18px]",
                     g ? "border-brand bg-brand/10" : "border-line-strong bg-surface"
                   ),
                   children: /* @__PURE__ */ e(
@@ -4054,7 +4074,7 @@ function ri({
                     {
                       className: c(
                         "rounded-full bg-brand transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-                        f === "sm" ? "h-1.5 w-1.5" : f === "lg" ? "h-2.5 w-2.5" : "h-2 w-2",
+                        m === "sm" ? "h-1.5 w-1.5" : m === "lg" ? "h-2.5 w-2.5" : "h-2 w-2",
                         g ? "scale-100" : "scale-0"
                       )
                     }
@@ -4067,7 +4087,7 @@ function ri({
                   {
                     className: c(
                       "block font-medium leading-tight text-fg",
-                      f === "sm" ? "text-xs" : f === "lg" ? "text-sm" : "text-[13px]"
+                      m === "sm" ? "text-xs" : m === "lg" ? "text-sm" : "text-[13px]"
                     ),
                     children: h.label
                   }
@@ -4092,28 +4112,28 @@ function Xr({
   onRangeChange: d,
   min: l = 0,
   max: u = 100,
-  step: f = 1,
+  step: m = 1,
   unit: p = "",
-  marks: m,
+  marks: f,
   disabled: b = !1,
   onChange: v,
   className: w
 }) {
-  const [h, g] = C(n), [x, y] = C(o), D = s ?? h, [N, z] = i ?? x, E = (k) => Math.min(100, Math.max(0, (k - l) / (u - l || 1) * 100)), T = E(D), L = E(N), A = E(z), I = (k) => {
-    const M = k[0] <= k[1] ? k : [k[1], k[0]];
-    i === void 0 && y(M), d == null || d(M);
+  const [h, g] = C(n), [x, k] = C(o), D = s ?? h, [y, N] = i ?? x, E = (z) => Math.min(100, Math.max(0, (z - l) / (u - l || 1) * 100)), I = E(D), M = E(y), A = E(N), T = (z) => {
+    const L = z[0] <= z[1] ? z : [z[1], z[0]];
+    i === void 0 && k(L), d == null || d(L);
   };
   return /* @__PURE__ */ r("div", { className: c("w-full", b && "opacity-55", w), children: [
     t !== void 0 && /* @__PURE__ */ r("div", { className: "mb-2 flex items-center justify-between gap-2 text-xs", children: [
       /* @__PURE__ */ e("span", { className: "font-semibold text-fg-secondary", children: t }),
-      /* @__PURE__ */ e("span", { className: "rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-fg", children: a ? `${N}${p} – ${z}${p}` : `${D}${p}` })
+      /* @__PURE__ */ e("span", { className: "rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-fg", children: a ? `${y}${p} – ${N}${p}` : `${D}${p}` })
     ] }),
     /* @__PURE__ */ r("div", { className: "relative flex h-6 items-center", children: [
       /* @__PURE__ */ e("div", { className: "h-1.5 w-full overflow-hidden rounded-full bg-muted", children: /* @__PURE__ */ e(
         "div",
         {
           className: "h-full rounded-full bg-gradient-to-r from-brand to-brand-hover",
-          style: a ? { marginLeft: `${L}%`, width: `${Math.max(0, A - L)}%` } : { width: `${T}%` }
+          style: a ? { marginLeft: `${M}%`, width: `${Math.max(0, A - M)}%` } : { width: `${I}%` }
         }
       ) }),
       a ? /* @__PURE__ */ r(oe, { children: [
@@ -4123,11 +4143,11 @@ function Xr({
             type: "range",
             min: l,
             max: u,
-            step: f,
+            step: m,
             disabled: b,
-            value: N,
+            value: y,
             "aria-label": "区间起点",
-            onChange: (k) => I([Math.min(Number(k.target.value), z), z]),
+            onChange: (z) => T([Math.min(Number(z.target.value), N), N]),
             className: "pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0 [&::-webkit-slider-thumb]:pointer-events-auto"
           }
         ),
@@ -4137,21 +4157,21 @@ function Xr({
             type: "range",
             min: l,
             max: u,
-            step: f,
+            step: m,
             disabled: b,
-            value: z,
+            value: N,
             "aria-label": "区间终点",
-            onChange: (k) => I([N, Math.max(Number(k.target.value), N)]),
+            onChange: (z) => T([y, Math.max(Number(z.target.value), y)]),
             className: "pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0 [&::-webkit-slider-thumb]:pointer-events-auto"
           }
         ),
-        [L, A].map((k, M) => /* @__PURE__ */ e(
+        [M, A].map((z, L) => /* @__PURE__ */ e(
           "span",
           {
             className: "pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-brand bg-surface shadow-tk-sm",
-            style: { left: `${k}%` }
+            style: { left: `${z}%` }
           },
-          M
+          L
         ))
       ] }) : /* @__PURE__ */ r(oe, { children: [
         /* @__PURE__ */ e(
@@ -4160,12 +4180,12 @@ function Xr({
             type: "range",
             min: l,
             max: u,
-            step: f,
+            step: m,
             disabled: b,
             value: D,
-            onChange: (k) => {
-              const M = Number(k.target.value);
-              s === void 0 && g(M), v == null || v(M);
+            onChange: (z) => {
+              const L = Number(z.target.value);
+              s === void 0 && g(L), v == null || v(L);
             },
             className: "absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           }
@@ -4174,24 +4194,24 @@ function Xr({
           "span",
           {
             className: "pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-brand bg-surface shadow-tk-sm transition-transform",
-            style: { left: `${T}%` }
+            style: { left: `${I}%` }
           }
         )
       ] })
     ] }),
-    m && m.length > 0 && /* @__PURE__ */ e("div", { className: "relative mt-1 h-4", children: m.map((k) => /* @__PURE__ */ e(
+    f && f.length > 0 && /* @__PURE__ */ e("div", { className: "relative mt-1 h-4", children: f.map((z) => /* @__PURE__ */ e(
       "button",
       {
         type: "button",
         disabled: b,
         onClick: () => {
-          a || (s === void 0 && g(k.value), v == null || v(k.value));
+          a || (s === void 0 && g(z.value), v == null || v(z.value));
         },
-        style: { left: `${E(k.value)}%` },
+        style: { left: `${E(z.value)}%` },
         className: "absolute -translate-x-1/2 text-[10.5px] font-medium tabular-nums text-fg-muted hover:text-brand",
-        children: k.label
+        children: z.label
       },
-      k.value
+      z.value
     )) })
   ] });
 }
@@ -4214,7 +4234,7 @@ const Pa = [
   "#94A3B8",
   "#CBD5E1",
   "#FFFFFF"
-], Ba = {
+], Ra = {
   sm: "h-8 px-2.5 text-xs rounded-lg",
   md: "h-9 px-3 text-[13px] rounded-[9px]",
   lg: "h-[42px] px-3.5 text-sm rounded-[11px]"
@@ -4229,41 +4249,41 @@ function ni({
   size: d,
   disabled: l = !1,
   hint: u,
-  error: f,
+  error: m,
   className: p
 }) {
-  const m = ae(), b = d ?? m.size, v = Me(), [w, h] = C(n), g = (s ?? w).toUpperCase(), [x, y] = C(g), [D, N] = C(!1), z = W(null), E = W(null);
+  const f = ae(), b = d ?? f.size, v = Me(), [w, h] = C(n), g = (s ?? w).toUpperCase(), [x, k] = C(g), [D, y] = C(!1), N = W(null), E = W(null);
   se(() => {
-    y(g);
+    k(g);
   }, [g]);
-  const T = Ie({
+  const I = Ie({
     open: D,
-    triggerRef: z,
+    triggerRef: N,
     floatingRef: E,
-    onClose: () => N(!1),
+    onClose: () => y(!1),
     minWidth: 248,
     estimatedHeight: 240
-  }), L = (I) => {
-    const k = I.startsWith("#") ? I.toUpperCase() : `#${I.toUpperCase()}`;
-    if (!/^#[0-9A-F]{6}$/.test(k)) {
-      y(g);
+  }), M = (T) => {
+    const z = T.startsWith("#") ? T.toUpperCase() : `#${T.toUpperCase()}`;
+    if (!/^#[0-9A-F]{6}$/.test(z)) {
+      k(g);
       return;
     }
-    s === void 0 && h(k), y(k), a == null || a(k);
-  }, A = D ? ge(z.current) : { isDark: !1, themeStyle: {} };
-  return /* @__PURE__ */ r(rt, { label: t, htmlFor: v, hint: u, error: f, className: p, children: [
+    s === void 0 && h(z), k(z), a == null || a(z);
+  }, A = D ? ge(N.current) : { isDark: !1, themeStyle: {} };
+  return /* @__PURE__ */ r(rt, { label: t, htmlFor: v, hint: u, error: m, className: p, children: [
     /* @__PURE__ */ r(
       "button",
       {
-        ref: z,
+        ref: N,
         id: v,
         type: "button",
         disabled: l,
-        onClick: () => N((I) => !I),
+        onClick: () => y((T) => !T),
         className: c(
           "inline-flex w-full min-w-[144px] items-center justify-between gap-2.5 border bg-surface shadow-tk-inset transition-all",
-          Ba[b],
-          D ? "border-brand ring-[3px] ring-brand/15" : f ? "border-red-400" : "border-line-strong hover:border-fg-dim",
+          Ra[b],
+          D ? "border-brand ring-[3px] ring-brand/15" : m ? "border-red-400" : "border-line-strong hover:border-fg-dim",
           l && "cursor-not-allowed opacity-55"
         ),
         children: [
@@ -4290,14 +4310,14 @@ function ni({
           style: {
             ...A.themeStyle,
             position: "fixed",
-            top: T.top,
-            left: T.left,
-            visibility: T.ready ? "visible" : "hidden"
+            top: I.top,
+            left: I.left,
+            visibility: I.ready ? "visible" : "hidden"
           },
           className: c(
             A.isDark && "dark",
             "z-[9999] w-[264px] rounded-2xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md",
-            T.placement === "top" ? "origin-bottom animate-tk-menu-in-up" : "origin-top animate-tk-menu-in"
+            I.placement === "top" ? "origin-bottom animate-tk-menu-in-up" : "origin-top animate-tk-menu-in"
           ),
           children: [
             /* @__PURE__ */ r("div", { className: "mb-2.5 flex items-center justify-between", children: [
@@ -4309,35 +4329,35 @@ function ni({
                   {
                     type: "color",
                     value: g,
-                    onChange: (I) => L(I.target.value),
+                    onChange: (T) => M(T.target.value),
                     className: "h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                   }
                 )
               ] })
             ] }),
-            /* @__PURE__ */ e("div", { className: "grid grid-cols-6 gap-2", children: i.map((I) => {
-              const k = I.toUpperCase(), M = k === g;
+            /* @__PURE__ */ e("div", { className: "grid grid-cols-6 gap-2", children: i.map((T) => {
+              const z = T.toUpperCase(), L = z === g;
               return /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  "aria-label": `选择颜色 ${k}`,
-                  onClick: () => L(k),
-                  style: { backgroundColor: k },
+                  "aria-label": `选择颜色 ${z}`,
+                  onClick: () => M(z),
+                  style: { backgroundColor: z },
                   className: c(
                     "relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-black/15 transition hover:scale-105 dark:border-white/15",
-                    M && "ring-2 ring-brand ring-offset-2 ring-offset-elevated"
+                    L && "ring-2 ring-brand ring-offset-2 ring-offset-elevated"
                   ),
-                  children: M && /* @__PURE__ */ e(
+                  children: L && /* @__PURE__ */ e(
                     ke,
                     {
                       size: 13,
                       strokeWidth: 3,
-                      className: k === "#FFFFFF" ? "text-slate-900" : "text-white"
+                      className: z === "#FFFFFF" ? "text-slate-900" : "text-white"
                     }
                   )
                 },
-                k
+                z
               );
             }) }),
             o && /* @__PURE__ */ r("div", { className: "mt-3 flex items-center gap-2 border-t border-line pt-3", children: [
@@ -4352,9 +4372,9 @@ function ni({
                 "input",
                 {
                   value: x,
-                  onChange: (I) => y(I.target.value),
-                  onBlur: () => L(x),
-                  onKeyDown: (I) => I.key === "Enter" && L(x),
+                  onChange: (T) => k(T.target.value),
+                  onBlur: () => M(x),
+                  onKeyDown: (T) => T.key === "Enter" && M(x),
                   placeholder: "#4F46E5",
                   className: "h-7 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2 font-mono text-xs font-semibold uppercase text-fg outline-none focus:border-brand"
                 }
@@ -4377,25 +4397,25 @@ function si({
   allowDuplicates: d = !1,
   disabled: l = !1,
   size: u,
-  hint: f,
+  hint: m,
   error: p,
-  className: m
+  className: f
 }) {
-  const b = ae(), v = u ?? b.size, w = Me(), [h, g] = C(n), [x, y] = C(""), D = s ?? h, N = (T) => {
-    s === void 0 && g(T), a == null || a(T);
-  }, z = (T) => {
-    const L = T.trim();
-    if (L) {
-      if (!d && D.includes(L)) {
-        y("");
+  const b = ae(), v = u ?? b.size, w = Me(), [h, g] = C(n), [x, k] = C(""), D = s ?? h, y = (I) => {
+    s === void 0 && g(I), a == null || a(I);
+  }, N = (I) => {
+    const M = I.trim();
+    if (M) {
+      if (!d && D.includes(M)) {
+        k("");
         return;
       }
-      o && D.length >= o || (N([...D, L]), y(""));
+      o && D.length >= o || (y([...D, M]), k(""));
     }
-  }, E = (T) => {
-    N(D.filter((L, A) => A !== T));
+  }, E = (I) => {
+    y(D.filter((M, A) => A !== I));
   };
-  return /* @__PURE__ */ e(rt, { label: t, htmlFor: w, hint: f, error: p, className: m, children: /* @__PURE__ */ r(
+  return /* @__PURE__ */ e(rt, { label: t, htmlFor: w, hint: m, error: p, className: f, children: /* @__PURE__ */ r(
     "div",
     {
       className: c(
@@ -4405,25 +4425,25 @@ function si({
         l && "cursor-not-allowed bg-muted/65 opacity-60"
       ),
       children: [
-        D.map((T, L) => /* @__PURE__ */ r(
+        D.map((I, M) => /* @__PURE__ */ r(
           "span",
           {
             className: "inline-flex items-center gap-1 rounded-md border border-brand-border/80 bg-brand-soft/80 px-2 py-0.5 text-xs font-semibold text-brand-hover dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200",
             children: [
-              /* @__PURE__ */ e("span", { children: T }),
+              /* @__PURE__ */ e("span", { children: I }),
               !l && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  "aria-label": `移除 ${T}`,
-                  onClick: () => E(L),
+                  "aria-label": `移除 ${I}`,
+                  onClick: () => E(M),
                   className: "inline-flex h-3.5 w-3.5 items-center justify-center rounded hover:bg-brand/20",
                   children: /* @__PURE__ */ e(le, { size: 10 })
                 }
               )
             ]
           },
-          `${T}-${L}`
+          `${I}-${M}`
         )),
         /* @__PURE__ */ e(
           "input",
@@ -4431,11 +4451,11 @@ function si({
             id: w,
             disabled: l || o !== void 0 && D.length >= o,
             value: x,
-            onChange: (T) => y(T.target.value),
-            onKeyDown: (T) => {
-              T.key === "Enter" || T.key === "," ? (T.preventDefault(), z(x)) : T.key === "Backspace" && !x && D.length > 0 && E(D.length - 1);
+            onChange: (I) => k(I.target.value),
+            onKeyDown: (I) => {
+              I.key === "Enter" || I.key === "," ? (I.preventDefault(), N(x)) : I.key === "Backspace" && !x && D.length > 0 && E(D.length - 1);
             },
-            onBlur: () => x.trim() && z(x),
+            onBlur: () => x.trim() && N(x),
             placeholder: D.length === 0 ? i : "",
             className: c(
               "min-w-[110px] flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-dim",
@@ -4458,8 +4478,8 @@ function ai({
   onChange: l,
   className: u
 }) {
-  const f = ae(), p = o ?? f.size, [m, b] = C(s), [v, w] = C(null), g = v ?? (t ?? m), x = p === "sm" ? 16 : p === "lg" ? 24 : 20, y = (N) => {
-    i || (t === void 0 && b(N), l == null || l(N));
+  const m = ae(), p = o ?? m.size, [f, b] = C(s), [v, w] = C(null), g = v ?? (t ?? f), x = p === "sm" ? 16 : p === "lg" ? 24 : 20, k = (y) => {
+    i || (t === void 0 && b(y), l == null || l(y));
   }, D = d && g > 0 ? d[Math.min(d.length - 1, Math.ceil(g) - 1)] : void 0;
   return /* @__PURE__ */ r("div", { className: c("inline-flex items-center gap-2", u), children: [
     /* @__PURE__ */ e(
@@ -4469,16 +4489,16 @@ function ai({
         "aria-label": "评分",
         onMouseLeave: () => w(null),
         className: "inline-flex items-center gap-1",
-        children: Array.from({ length: n }, (N, z) => {
-          const E = z + 1, T = z + 0.5, L = g >= E, A = !L && a && g >= T;
+        children: Array.from({ length: n }, (y, N) => {
+          const E = N + 1, I = N + 0.5, M = g >= E, A = !M && a && g >= I;
           return /* @__PURE__ */ r("span", { className: "relative inline-flex", children: [
             a && !i && /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
-                "aria-label": `${T} 星`,
-                onMouseEnter: () => w(T),
-                onClick: () => y(T),
+                "aria-label": `${I} 星`,
+                onMouseEnter: () => w(I),
+                onClick: () => k(I),
                 className: "absolute inset-y-0 left-0 z-10 w-1/2 cursor-pointer"
               }
             ),
@@ -4489,7 +4509,7 @@ function ai({
                 disabled: i,
                 "aria-label": `${E} 星`,
                 onMouseEnter: () => !i && w(E),
-                onClick: () => y(E),
+                onClick: () => k(E),
                 className: c(
                   "relative inline-flex items-center justify-center transition-transform",
                   !i && "cursor-pointer hover:scale-110"
@@ -4501,7 +4521,7 @@ function ai({
                       size: x,
                       className: c(
                         "transition-colors",
-                        L ? "fill-amber-400 text-amber-400" : "fill-transparent text-line-strong dark:text-slate-600"
+                        M ? "fill-amber-400 text-amber-400" : "fill-transparent text-line-strong dark:text-slate-600"
                       )
                     }
                   ),
@@ -4509,7 +4529,7 @@ function ai({
                 ]
               }
             )
-          ] }, z);
+          ] }, N);
         })
       }
     ),
@@ -4526,49 +4546,49 @@ function li({
   error: d = !1,
   disabled: l = !1,
   size: u,
-  className: f
+  className: m
 }) {
-  const p = ae(), m = u ?? p.size, [b, v] = C(n.slice(0, t)), w = W([]), h = (s ?? b).slice(0, t), g = (N) => {
-    const z = N.replace(/[^a-zA-Z0-9]/g, "").slice(0, t);
-    s === void 0 && v(z), a == null || a(z), z.length === t && (i == null || i(z));
-  }, x = (N, z) => {
-    var L;
-    const E = Array.from({ length: t }, (A, I) => h[I] ?? "");
-    E[N] = z.slice(-1);
-    const T = E.join("");
-    g(T), z && N < t - 1 && ((L = w.current[N + 1]) == null || L.focus());
-  }, y = (N, z) => {
-    var E, T, L;
-    z.key === "Backspace" && !h[N] && N > 0 ? (E = w.current[N - 1]) == null || E.focus() : z.key === "ArrowLeft" && N > 0 ? (T = w.current[N - 1]) == null || T.focus() : z.key === "ArrowRight" && N < t - 1 && ((L = w.current[N + 1]) == null || L.focus());
-  }, D = (N) => {
+  const p = ae(), f = u ?? p.size, [b, v] = C(n.slice(0, t)), w = W([]), h = (s ?? b).slice(0, t), g = (y) => {
+    const N = y.replace(/[^a-zA-Z0-9]/g, "").slice(0, t);
+    s === void 0 && v(N), a == null || a(N), N.length === t && (i == null || i(N));
+  }, x = (y, N) => {
+    var M;
+    const E = Array.from({ length: t }, (A, T) => h[T] ?? "");
+    E[y] = N.slice(-1);
+    const I = E.join("");
+    g(I), N && y < t - 1 && ((M = w.current[y + 1]) == null || M.focus());
+  }, k = (y, N) => {
+    var E, I, M;
+    N.key === "Backspace" && !h[y] && y > 0 ? (E = w.current[y - 1]) == null || E.focus() : N.key === "ArrowLeft" && y > 0 ? (I = w.current[y - 1]) == null || I.focus() : N.key === "ArrowRight" && y < t - 1 && ((M = w.current[y + 1]) == null || M.focus());
+  }, D = (y) => {
     var E;
-    N.preventDefault();
-    const z = N.clipboardData.getData("text").replace(/[^a-zA-Z0-9]/g, "").slice(0, t);
-    z && (g(z), (E = w.current[Math.min(t - 1, z.length)]) == null || E.focus());
+    y.preventDefault();
+    const N = y.clipboardData.getData("text").replace(/[^a-zA-Z0-9]/g, "").slice(0, t);
+    N && (g(N), (E = w.current[Math.min(t - 1, N.length)]) == null || E.focus());
   };
-  return /* @__PURE__ */ e("div", { className: c("inline-flex items-center gap-2", d && "animate-tk-shake", f), children: Array.from({ length: t }, (N, z) => /* @__PURE__ */ e(
+  return /* @__PURE__ */ e("div", { className: c("inline-flex items-center gap-2", d && "animate-tk-shake", m), children: Array.from({ length: t }, (y, N) => /* @__PURE__ */ e(
     "input",
     {
       ref: (E) => {
-        w.current[z] = E;
+        w.current[N] = E;
       },
       type: o ? "password" : "text",
       inputMode: "numeric",
       maxLength: 1,
       disabled: l,
-      value: h[z] ?? "",
-      "aria-label": `第 ${z + 1} 位验证码`,
-      onChange: (E) => x(z, E.target.value),
-      onKeyDown: (E) => y(z, E),
+      value: h[N] ?? "",
+      "aria-label": `第 ${N + 1} 位验证码`,
+      onChange: (E) => x(N, E.target.value),
+      onKeyDown: (E) => k(N, E),
       onPaste: D,
       className: c(
         "border bg-surface text-center font-mono font-bold tabular-nums text-fg shadow-tk-inset outline-none transition-all",
-        m === "sm" ? "h-9 w-8 rounded-lg text-sm" : m === "lg" ? "h-12 w-11 rounded-xl text-lg" : "h-11 w-10 rounded-[10px] text-base",
+        f === "sm" ? "h-9 w-8 rounded-lg text-sm" : f === "lg" ? "h-12 w-11 rounded-xl text-lg" : "h-11 w-10 rounded-[10px] text-base",
         d ? "border-red-400 focus:border-red-500 focus:ring-[3px] focus:ring-red-500/20" : "border-line-strong focus:border-brand focus:ring-[3px] focus:ring-brand/15",
         l && "cursor-not-allowed opacity-55"
       )
     },
-    z
+    N
   )) });
 }
 const Ue = (t) => String(t).padStart(2, "0");
@@ -4596,7 +4616,7 @@ function Qr(t) {
   }
   return /* @__PURE__ */ new Date();
 }
-const Ra = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"], Fa = {
+const Ba = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"], Fa = {
   neutral: "text-fg-muted",
   brand: "text-brand",
   success: "text-emerald-600 dark:text-emerald-400",
@@ -4614,35 +4634,35 @@ function Pn({
   monthCursor: d,
   onMonthCursorChange: l,
   minDate: u,
-  maxDate: f,
+  maxDate: m,
   disabledDate: p,
-  dateMeta: m,
+  dateMeta: f,
   weekStartsOn: b = 1,
   className: v
 }) {
-  const [w, h] = C(() => Qr(t ?? s)), [g, x] = C("days"), [y, D] = C(null), N = d ?? w, z = (_) => {
-    d || h(_), l == null || l(_);
+  const [w, h] = C(() => Qr(t ?? s)), [g, x] = C("days"), [k, D] = C(null), y = d ?? w, N = ($) => {
+    d || h($), l == null || l($);
   };
   se(() => {
-    const _ = t ?? s;
-    _ && !d && h(Qr(_));
+    const $ = t ?? s;
+    $ && !d && h(Qr($));
   }, [d, s, t]);
-  const E = N.getFullYear(), T = N.getMonth(), L = Math.floor(E / 10) * 10 - 1, A = be(() => ct(/* @__PURE__ */ new Date()), []), I = a !== void 0 ? a : y, [k, M] = be(() => s && n ? s <= n ? [s, n] : [n, s] : s && I ? s <= I ? [s, I] : [I, s] : [s ?? null, n ?? null], [I, n, s]), U = b === 1 ? ["一", "二", "三", "四", "五", "六", "日"] : ["日", "一", "二", "三", "四", "五", "六"], B = be(() => {
-    const _ = new Date(E, T, 1).getDay(), j = b === 1 ? (_ + 6) % 7 : _, P = new Date(E, T + 1, 0).getDate(), F = new Date(E, T, 0).getDate(), Z = Math.ceil((j + P) / 7) * 7;
+  const E = y.getFullYear(), I = y.getMonth(), M = Math.floor(E / 10) * 10 - 1, A = be(() => ct(/* @__PURE__ */ new Date()), []), T = a !== void 0 ? a : k, [z, L] = be(() => s && n ? s <= n ? [s, n] : [n, s] : s && T ? s <= T ? [s, T] : [T, s] : [s ?? null, n ?? null], [T, n, s]), U = b === 1 ? ["一", "二", "三", "四", "五", "六", "日"] : ["日", "一", "二", "三", "四", "五", "六"], O = be(() => {
+    const $ = new Date(E, I, 1).getDay(), j = b === 1 ? ($ + 6) % 7 : $, _ = new Date(E, I + 1, 0).getDate(), B = new Date(E, I, 0).getDate(), Z = Math.ceil((j + _) / 7) * 7;
     return Array.from({ length: Z }, (K, q) => {
       const te = q - j + 1;
       if (te <= 0) {
-        const ie = new Date(E, T - 1, F + te);
+        const ie = new Date(E, I - 1, B + te);
         return { iso: ct(ie), day: ie.getDate(), outside: !0 };
       }
-      if (te > P) {
-        const ie = new Date(E, T + 1, te - P);
+      if (te > _) {
+        const ie = new Date(E, I + 1, te - _);
         return { iso: ct(ie), day: ie.getDate(), outside: !0 };
       }
-      const de = new Date(E, T, te);
+      const de = new Date(E, I, te);
       return { iso: ct(de), day: te, outside: !1 };
     });
-  }, [T, b, E]), H = (_) => !!(u && _ < u || f && _ > f || p != null && p(_));
+  }, [I, b, E]), H = ($) => !!(u && $ < u || m && $ > m || p != null && p($));
   return /* @__PURE__ */ r("div", { className: c("w-[280px] select-none", v), children: [
     /* @__PURE__ */ r("div", { className: "mb-2.5 flex items-center justify-between gap-1", children: [
       /* @__PURE__ */ r("div", { className: "flex items-center gap-0.5", children: [
@@ -4651,7 +4671,7 @@ function Pn({
           {
             type: "button",
             "aria-label": g === "years" ? "前十年" : "上一年",
-            onClick: () => z(new Date(E - (g === "years" ? 10 : 1), T, 1)),
+            onClick: () => N(new Date(E - (g === "years" ? 10 : 1), I, 1)),
             className: "inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg",
             children: /* @__PURE__ */ e(un, { size: 14 })
           }
@@ -4661,7 +4681,7 @@ function Pn({
           {
             type: "button",
             "aria-label": "上个月",
-            onClick: () => z(new Date(E, T - 1, 1)),
+            onClick: () => N(new Date(E, I - 1, 1)),
             className: "inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg",
             children: /* @__PURE__ */ e(Dr, { size: 14 })
           }
@@ -4672,25 +4692,25 @@ function Pn({
           "button",
           {
             type: "button",
-            onClick: () => x((_) => _ === "years" ? "days" : "years"),
+            onClick: () => x(($) => $ === "years" ? "days" : "years"),
             className: c(
               "rounded-md px-2 py-1 text-[13px] font-semibold transition hover:bg-muted",
               g === "years" ? "bg-brand-soft text-brand" : "text-fg"
             ),
-            children: g === "years" ? `${L + 1} – ${L + 10}` : `${E}年`
+            children: g === "years" ? `${M + 1} – ${M + 10}` : `${E}年`
           }
         ),
         g !== "years" && /* @__PURE__ */ r(
           "button",
           {
             type: "button",
-            onClick: () => x((_) => _ === "months" ? "days" : "months"),
+            onClick: () => x(($) => $ === "months" ? "days" : "months"),
             className: c(
               "rounded-md px-2 py-1 text-[13px] font-semibold transition hover:bg-muted",
               g === "months" ? "bg-brand-soft text-brand" : "text-fg"
             ),
             children: [
-              T + 1,
+              I + 1,
               "月"
             ]
           }
@@ -4702,7 +4722,7 @@ function Pn({
           {
             type: "button",
             "aria-label": "下个月",
-            onClick: () => z(new Date(E, T + 1, 1)),
+            onClick: () => N(new Date(E, I + 1, 1)),
             className: "inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg",
             children: /* @__PURE__ */ e(qe, { size: 14 })
           }
@@ -4712,51 +4732,51 @@ function Pn({
           {
             type: "button",
             "aria-label": g === "years" ? "后十年" : "下一年",
-            onClick: () => z(new Date(E + (g === "years" ? 10 : 1), T, 1)),
+            onClick: () => N(new Date(E + (g === "years" ? 10 : 1), I, 1)),
             className: "inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg",
             children: /* @__PURE__ */ e(mn, { size: 14 })
           }
         )
       ] })
     ] }),
-    g === "years" && /* @__PURE__ */ e("div", { className: "grid grid-cols-3 gap-1.5 py-1 animate-tk-panel-zoom", children: Array.from({ length: 12 }, (_, j) => {
-      const P = L + j;
+    g === "years" && /* @__PURE__ */ e("div", { className: "grid grid-cols-3 gap-1.5 py-1 animate-tk-panel-zoom", children: Array.from({ length: 12 }, ($, j) => {
+      const _ = M + j;
       return /* @__PURE__ */ r(
         "button",
         {
           type: "button",
           onClick: () => {
-            z(new Date(P, T, 1)), x("months");
+            N(new Date(_, I, 1)), x("months");
           },
           className: c(
             "h-9 rounded-lg text-xs font-semibold tabular-nums transition",
-            P === E ? "bg-brand text-brand-foreground shadow-tk-xs" : j === 0 || j === 11 ? "text-fg-dim hover:bg-muted hover:text-fg" : "text-fg-secondary hover:bg-muted hover:text-fg"
+            _ === E ? "bg-brand text-brand-foreground shadow-tk-xs" : j === 0 || j === 11 ? "text-fg-dim hover:bg-muted hover:text-fg" : "text-fg-secondary hover:bg-muted hover:text-fg"
           ),
           children: [
-            P,
+            _,
             "年"
           ]
         },
-        P
+        _
       );
-    }) }, `years-${L}`),
-    g === "months" && /* @__PURE__ */ e("div", { className: "grid grid-cols-3 gap-1.5 py-1 animate-tk-panel-zoom", children: Ra.map((_, j) => /* @__PURE__ */ e(
+    }) }, `years-${M}`),
+    g === "months" && /* @__PURE__ */ e("div", { className: "grid grid-cols-3 gap-1.5 py-1 animate-tk-panel-zoom", children: Ba.map(($, j) => /* @__PURE__ */ e(
       "button",
       {
         type: "button",
         onClick: () => {
-          z(new Date(E, j, 1)), x("days");
+          N(new Date(E, j, 1)), x("days");
         },
         className: c(
           "h-9 rounded-lg text-xs font-semibold transition",
-          j === T ? "bg-brand text-brand-foreground shadow-tk-xs" : "text-fg-secondary hover:bg-muted hover:text-fg"
+          j === I ? "bg-brand text-brand-foreground shadow-tk-xs" : "text-fg-secondary hover:bg-muted hover:text-fg"
         ),
-        children: _
+        children: $
       },
-      _
+      $
     )) }, `months-${E}`),
     g === "days" && /* @__PURE__ */ r(oe, { children: [
-      /* @__PURE__ */ e("div", { className: "mb-1 grid grid-cols-7 text-center", children: U.map((_) => /* @__PURE__ */ e("span", { className: "py-1 text-[11px] font-semibold text-fg-dim", children: _ }, _)) }),
+      /* @__PURE__ */ e("div", { className: "mb-1 grid grid-cols-7 text-center", children: U.map(($) => /* @__PURE__ */ e("span", { className: "py-1 text-[11px] font-semibold text-fg-dim", children: $ }, $)) }),
       /* @__PURE__ */ e(
         "div",
         {
@@ -4765,30 +4785,30 @@ function Pn({
           onMouseLeave: () => {
             D(null), i == null || i(null);
           },
-          children: B.map(({ iso: _, day: j, outside: P }) => {
-            const F = H(_), Z = t === _, K = k === _, q = M === _, te = Z || K || q, de = !!(k && M && _ > k && _ < M), ie = _ === A, ce = m == null ? void 0 : m(_);
+          children: O.map(({ iso: $, day: j, outside: _ }) => {
+            const B = H($), Z = t === $, K = z === $, q = L === $, te = Z || K || q, de = !!(z && L && $ > z && $ < L), ie = $ === A, ce = f == null ? void 0 : f($);
             return /* @__PURE__ */ r(
               "button",
               {
                 type: "button",
                 role: "gridcell",
-                "aria-label": _,
+                "aria-label": $,
                 "aria-selected": te,
-                disabled: F,
+                disabled: B,
                 title: ce == null ? void 0 : ce.tooltip,
                 onMouseEnter: () => {
-                  F || (D(_), i == null || i(_));
+                  B || (D($), i == null || i($));
                 },
-                onClick: () => !F && o(_),
+                onClick: () => !B && o($),
                 className: c(
                   "relative flex h-9 w-full flex-col items-center justify-center text-xs font-medium tabular-nums transition-all duration-150 active:scale-90",
                   de && "bg-brand-soft/75 text-brand-hover dark:bg-brand/20 dark:text-indigo-200",
-                  K && M && k !== M && "rounded-l-lg",
-                  q && k && k !== M && "rounded-r-lg",
+                  K && L && z !== L && "rounded-l-lg",
+                  q && z && z !== L && "rounded-r-lg",
                   !de && !K && !q && "rounded-lg",
-                  te ? "bg-brand text-brand-foreground font-semibold shadow-tk-xs hover:bg-brand-hover rounded-lg z-10" : P ? "text-fg-dim/60 hover:bg-muted/70" : "text-fg-secondary hover:bg-muted hover:text-fg",
+                  te ? "bg-brand text-brand-foreground font-semibold shadow-tk-xs hover:bg-brand-hover rounded-lg z-10" : _ ? "text-fg-dim/60 hover:bg-muted/70" : "text-fg-secondary hover:bg-muted hover:text-fg",
                   ie && !te && "ring-1 ring-inset ring-brand/60 font-semibold text-brand",
-                  F && "pointer-events-none opacity-30 line-through"
+                  B && "pointer-events-none opacity-30 line-through"
                 ),
                 children: [
                   /* @__PURE__ */ e("span", { className: "leading-none", children: j }),
@@ -4804,11 +4824,11 @@ function Pn({
                   )
                 ]
               },
-              _
+              $
             );
           })
         },
-        `days-${E}-${T}`
+        `days-${E}-${I}`
       )
     ] })
   ] });
@@ -4828,74 +4848,76 @@ function ii({
   clearable: d = !0,
   disabled: l = !1,
   hint: u,
-  error: f,
+  error: m,
   minDate: p,
-  maxDate: m,
+  maxDate: f,
   disabledDate: b,
   dateMeta: v,
   weekStartsOn: w = 1,
-  className: h
+  ariaLabel: h,
+  className: g
 }) {
-  const g = ae(), x = o ?? g.size, D = `tk-date-${Me()}`, [N, z] = C(n), E = s === void 0 ? N : s, [T, L] = C(() => Le(E)), [A, I] = C(!1), k = W(null), M = W(null);
+  const x = ae(), k = o ?? x.size, y = `tk-date-${Me()}`, [N, E] = C(n), I = s === void 0 ? N : s, [M, A] = C(() => Le(I)), [T, z] = C(!1), L = W(null), U = W(null);
   se(() => {
-    L(Le(E));
-  }, [E]);
-  const U = Ie({
-    open: A,
-    triggerRef: k,
-    floatingRef: M,
-    onClose: () => I(!1),
+    A(Le(I));
+  }, [I]);
+  const O = Ie({
+    open: T,
+    triggerRef: L,
+    floatingRef: U,
+    onClose: () => z(!1),
     estimatedHeight: 350,
     minWidth: 304
-  }), B = (j) => {
-    s === void 0 && z(j), a == null || a(j), L(Le(j));
-  }, H = () => {
-    if (!T.trim()) {
-      B(null);
+  }), H = (_) => {
+    s === void 0 && E(_), a == null || a(_), A(Le(_));
+  }, $ = () => {
+    if (!M.trim()) {
+      H(null);
       return;
     }
-    const j = tr(T);
-    j && !(p && j < p) && !(m && j > m) && !(b != null && b(j)) ? B(j) : L(Le(E));
-  }, _ = A ? ge(k.current) : { isDark: !1, themeStyle: {} };
-  return /* @__PURE__ */ r(rt, { label: t, htmlFor: D, hint: u, error: f, className: h, children: [
+    const _ = tr(M);
+    _ && !(p && _ < p) && !(f && _ > f) && !(b != null && b(_)) ? H(_) : A(Le(I));
+  }, j = T ? ge(L.current) : { isDark: !1, themeStyle: {} };
+  return /* @__PURE__ */ r(rt, { label: t, htmlFor: y, hint: u, error: m, className: g, children: [
     /* @__PURE__ */ r(
       "div",
       {
-        ref: k,
+        ref: L,
         className: c(
-          "flex w-full min-w-[170px] items-center border bg-surface text-fg transition-all duration-150",
-          A ? "border-brand ring-2 ring-brand/20" : f ? "border-red-400 dark:border-red-500/70" : "border-line-strong hover:border-fg-dim",
+          "flex w-full min-w-[132px] items-center border bg-surface text-fg transition-all duration-150",
+          T ? "border-brand ring-2 ring-brand/20" : m ? "border-red-400 dark:border-red-500/70" : "border-line-strong hover:border-fg-dim",
           l && "cursor-not-allowed bg-subtle opacity-55",
-          Mr[x]
+          Mr[k]
         ),
         children: [
           /* @__PURE__ */ e(fn, { size: 15, className: "shrink-0 text-fg-dim", "aria-hidden": "true" }),
           /* @__PURE__ */ e(
             "input",
             {
-              id: D,
+              id: y,
               type: "text",
+              "aria-label": h,
               disabled: l,
-              value: T,
+              value: M,
               placeholder: i,
-              onFocus: () => !l && I(!0),
-              onClick: () => !l && I(!0),
-              onChange: (j) => L(j.target.value),
-              onBlur: H,
-              onKeyDown: (j) => {
-                j.key === "Enter" && (j.preventDefault(), H(), I(!1));
+              onFocus: () => !l && z(!0),
+              onClick: () => !l && z(!0),
+              onChange: (_) => A(_.target.value),
+              onBlur: $,
+              onKeyDown: (_) => {
+                _.key === "Enter" && (_.preventDefault(), $(), z(!1));
               },
               className: "h-full w-full min-w-0 flex-1 bg-transparent font-medium tabular-nums text-inherit outline-none placeholder:font-normal placeholder:text-fg-dim"
             }
           ),
-          d && E && !l && /* @__PURE__ */ e(
+          d && I && !l && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               tabIndex: -1,
               "aria-label": "清除日期",
-              onClick: (j) => {
-                j.stopPropagation(), B(null);
+              onClick: (_) => {
+                _.stopPropagation(), H(null);
               },
               className: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg",
               children: /* @__PURE__ */ e(le, { size: 13 })
@@ -4908,42 +4930,42 @@ function ii({
               tabIndex: -1,
               "aria-label": "展开日历",
               disabled: l,
-              onClick: () => !l && I((j) => !j),
+              onClick: () => !l && z((_) => !_),
               className: "inline-flex shrink-0 items-center justify-center text-fg-muted",
-              children: /* @__PURE__ */ e(Ke, { size: 14, className: c("transition-transform duration-200", A && "rotate-180 text-brand") })
+              children: /* @__PURE__ */ e(Ke, { size: 14, className: c("transition-transform duration-200", T && "rotate-180 text-brand") })
             }
           )
         ]
       }
     ),
-    A && typeof document < "u" && xe(
+    T && typeof document < "u" && xe(
       /* @__PURE__ */ r(
         "div",
         {
-          ref: M,
-          "data-theme": _.isDark ? "dark" : "light",
+          ref: U,
+          "data-theme": j.isDark ? "dark" : "light",
           style: {
-            ..._.themeStyle,
+            ...j.themeStyle,
             position: "fixed",
-            top: U.top,
-            left: U.left,
-            visibility: U.ready ? "visible" : "hidden"
+            top: O.top,
+            left: O.left,
+            visibility: O.ready ? "visible" : "hidden"
           },
           className: c(
-            _.isDark && "dark",
+            j.isDark && "dark",
             "z-[9999] rounded-xl border border-line bg-elevated p-3 text-fg shadow-tk-md dark:shadow-tk-dark-md",
-            U.placement === "top" ? "origin-bottom animate-tk-menu-in-up" : "origin-top animate-tk-menu-in"
+            O.placement === "top" ? "origin-bottom animate-tk-menu-in-up" : "origin-top animate-tk-menu-in"
           ),
           children: [
             /* @__PURE__ */ e(
               Pn,
               {
-                value: E,
-                onSelect: (j) => {
-                  B(j), I(!1);
+                value: I,
+                onSelect: (_) => {
+                  H(_), z(!1);
                 },
                 minDate: p,
-                maxDate: m,
+                maxDate: f,
                 disabledDate: b,
                 dateMeta: v,
                 weekStartsOn: w
@@ -4955,18 +4977,18 @@ function ii({
                 {
                   type: "button",
                   onClick: () => {
-                    B(ct(/* @__PURE__ */ new Date())), I(!1);
+                    H(ct(/* @__PURE__ */ new Date())), z(!1);
                   },
                   className: "rounded-md px-2 py-1 text-xs font-semibold text-brand transition hover:bg-brand-soft dark:hover:bg-brand/15",
                   children: "今天"
                 }
               ),
-              E && /* @__PURE__ */ e(
+              I && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
                   onClick: () => {
-                    B(null), I(!1);
+                    H(null), z(!1);
                   },
                   className: "rounded-md px-2 py-1 text-xs font-medium text-fg-muted transition hover:bg-muted hover:text-fg",
                   children: "清除"
@@ -5002,9 +5024,9 @@ function oi({
   size: d,
   clearable: l = !0,
   disabled: u = !1,
-  hint: f,
+  hint: m,
   error: p,
-  minDate: m,
+  minDate: f,
   maxDate: b,
   disabledDate: v,
   dateMeta: w,
@@ -5012,45 +5034,45 @@ function oi({
   weekStartsOn: g = 1,
   className: x
 }) {
-  const y = ae(), D = d ?? y.size, z = `tk-range-start-${Me()}`, [E, T] = C(n), L = s ?? E, [A, I] = C(() => Le(L[0])), [k, M] = C(() => Le(L[1])), [U, B] = C(null), [H, _] = C(null), [j, P] = C(!1), F = W(null), Z = W(null), K = be(() => h ?? Oa(), [h]);
+  const k = ae(), D = d ?? k.size, N = `tk-range-start-${Me()}`, [E, I] = C(n), M = s ?? E, [A, T] = C(() => Le(M[0])), [z, L] = C(() => Le(M[1])), [U, O] = C(null), [H, $] = C(null), [j, _] = C(!1), B = W(null), Z = W(null), K = be(() => h ?? Oa(), [h]);
   se(() => {
-    I(Le(L[0])), M(Le(L[1]));
-  }, [L]);
+    T(Le(M[0])), L(Le(M[1]));
+  }, [M]);
   const q = Ie({
     open: j,
-    triggerRef: F,
+    triggerRef: B,
     floatingRef: Z,
     onClose: () => {
-      B(null), _(null), P(!1);
+      O(null), $(null), _(!1);
     },
     estimatedHeight: 360,
     minWidth: 410
   }), te = (Y) => {
-    s === void 0 && T(Y), a == null || a(Y), I(Le(Y[0])), M(Le(Y[1]));
+    s === void 0 && I(Y), a == null || a(Y), T(Le(Y[0])), L(Le(Y[1]));
   }, de = () => {
-    const Y = A.trim() ? tr(A) : null, ye = k.trim() ? tr(k) : null;
+    const Y = A.trim() ? tr(A) : null, ye = z.trim() ? tr(z) : null;
     if (A.trim() && !Y) {
-      I(Le(L[0]));
+      T(Le(M[0]));
       return;
     }
-    if (k.trim() && !ye) {
-      M(Le(L[1]));
+    if (z.trim() && !ye) {
+      L(Le(M[1]));
       return;
     }
     te(Y && ye ? Y <= ye ? [Y, ye] : [ye, Y] : [Y, ye]);
   }, ie = (Y) => {
     if (!U) {
-      B(Y);
+      O(Y);
       return;
     }
     const ye = U <= Y ? [U, Y] : [Y, U];
-    B(null), _(null), te(ye), P(!1);
-  }, ce = !!(L[0] || L[1]), Se = j ? ge(F.current) : { isDark: !1, themeStyle: {} };
-  return /* @__PURE__ */ r(rt, { label: t, htmlFor: z, hint: f, error: p, className: x, children: [
+    O(null), $(null), te(ye), _(!1);
+  }, ce = !!(M[0] || M[1]), Se = j ? ge(B.current) : { isDark: !1, themeStyle: {} };
+  return /* @__PURE__ */ r(rt, { label: t, htmlFor: N, hint: m, error: p, className: x, children: [
     /* @__PURE__ */ r(
       "div",
       {
-        ref: F,
+        ref: B,
         className: c(
           "flex w-full min-w-[260px] items-center border bg-surface text-fg transition-all duration-150",
           j ? "border-brand ring-2 ring-brand/20" : p ? "border-red-400 dark:border-red-500/70" : "border-line-strong hover:border-fg-dim",
@@ -5062,14 +5084,14 @@ function oi({
           /* @__PURE__ */ e(
             "input",
             {
-              id: z,
+              id: N,
               type: "text",
               disabled: u,
               value: A,
               placeholder: i,
-              onFocus: () => !u && P(!0),
-              onClick: () => !u && P(!0),
-              onChange: (Y) => I(Y.target.value),
+              onFocus: () => !u && _(!0),
+              onClick: () => !u && _(!0),
+              onChange: (Y) => T(Y.target.value),
               onBlur: de,
               onKeyDown: (Y) => Y.key === "Enter" && de(),
               className: "h-full w-full min-w-0 flex-1 bg-transparent text-center font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-fg-dim"
@@ -5082,11 +5104,11 @@ function oi({
               type: "text",
               "aria-label": "结束日期",
               disabled: u,
-              value: k,
+              value: z,
               placeholder: o,
-              onFocus: () => !u && P(!0),
-              onClick: () => !u && P(!0),
-              onChange: (Y) => M(Y.target.value),
+              onFocus: () => !u && _(!0),
+              onClick: () => !u && _(!0),
+              onChange: (Y) => L(Y.target.value),
               onBlur: de,
               onKeyDown: (Y) => Y.key === "Enter" && de(),
               className: "h-full w-full min-w-0 flex-1 bg-transparent text-center font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-fg-dim"
@@ -5099,7 +5121,7 @@ function oi({
               tabIndex: -1,
               "aria-label": "清除日期范围",
               onClick: (Y) => {
-                Y.stopPropagation(), B(null), te([null, null]);
+                Y.stopPropagation(), O(null), te([null, null]);
               },
               className: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg",
               children: /* @__PURE__ */ e(le, { size: 13 })
@@ -5112,7 +5134,7 @@ function oi({
               tabIndex: -1,
               "aria-label": "展开日期范围日历",
               disabled: u,
-              onClick: () => !u && P((Y) => !Y),
+              onClick: () => !u && _((Y) => !Y),
               className: "inline-flex shrink-0 items-center justify-center text-fg-muted",
               children: /* @__PURE__ */ e(Ke, { size: 14, className: c("transition-transform duration-200", j && "rotate-180 text-brand") })
             }
@@ -5146,7 +5168,7 @@ function oi({
                 {
                   type: "button",
                   onClick: () => {
-                    B(null), te(Y.value), P(!1);
+                    O(null), te(Y.value), _(!1);
                   },
                   className: "rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-fg-secondary transition hover:bg-muted hover:text-fg",
                   children: Y.label
@@ -5158,12 +5180,12 @@ function oi({
               /* @__PURE__ */ e(
                 Pn,
                 {
-                  rangeStart: U ?? L[0],
-                  rangeEnd: U ? null : L[1],
+                  rangeStart: U ?? M[0],
+                  rangeEnd: U ? null : M[1],
                   hoverDate: U ? H : null,
-                  onHoverDate: _,
+                  onHoverDate: $,
                   onSelect: ie,
-                  minDate: m,
+                  minDate: f,
                   maxDate: b,
                   disabledDate: v,
                   dateMeta: w,
@@ -5177,7 +5199,7 @@ function oi({
                   {
                     type: "button",
                     onClick: () => {
-                      B(null), te([null, null]);
+                      O(null), te([null, null]);
                     },
                     className: "font-semibold text-brand hover:underline",
                     children: "重置"
@@ -5202,60 +5224,60 @@ function di({
   clearable: d = !0,
   disabled: l = !1,
   hint: u,
-  error: f,
+  error: m,
   placeholder: p = "HH:mm",
-  className: m
+  className: f
 }) {
-  const b = ae(), v = o ?? b.size, h = `tk-time-${Me()}`, [g, x] = C(n), y = s === void 0 ? g : s, [D, N] = C(y ?? ""), [z, E] = C(!1), T = W(null), L = W(null), A = W(null), I = W(null);
+  const b = ae(), v = o ?? b.size, h = `tk-time-${Me()}`, [g, x] = C(n), k = s === void 0 ? g : s, [D, y] = C(k ?? ""), [N, E] = C(!1), I = W(null), M = W(null), A = W(null), T = W(null);
   se(() => {
-    N(y ?? "");
-  }, [y]);
-  const k = Ie({
-    open: z,
-    triggerRef: T,
-    floatingRef: L,
+    y(k ?? "");
+  }, [k]);
+  const z = Ie({
+    open: N,
+    triggerRef: I,
+    floatingRef: M,
     onClose: () => E(!1),
     matchWidth: !0,
     estimatedHeight: 280,
     minWidth: 224
   });
   se(() => {
-    if (!z) return;
-    const F = window.requestAnimationFrame(() => {
+    if (!N) return;
+    const B = window.requestAnimationFrame(() => {
       var Z, K, q, te;
-      (K = (Z = A.current) == null ? void 0 : Z.querySelector('[data-selected="true"]')) == null || K.scrollIntoView({ block: "center" }), (te = (q = I.current) == null ? void 0 : q.querySelector('[data-selected="true"]')) == null || te.scrollIntoView({ block: "center" });
+      (K = (Z = A.current) == null ? void 0 : Z.querySelector('[data-selected="true"]')) == null || K.scrollIntoView({ block: "center" }), (te = (q = T.current) == null ? void 0 : q.querySelector('[data-selected="true"]')) == null || te.scrollIntoView({ block: "center" });
     });
-    return () => window.cancelAnimationFrame(F);
-  }, [z]);
-  const [M, U] = (y ?? "09:00").split(":"), B = be(() => Array.from({ length: 24 }, (F, Z) => Ue(Z)), []), H = be(
-    () => Array.from({ length: Math.ceil(60 / i) }, (F, Z) => Ue(Z * i)).filter((F) => Number(F) < 60),
+    return () => window.cancelAnimationFrame(B);
+  }, [N]);
+  const [L, U] = (k ?? "09:00").split(":"), O = be(() => Array.from({ length: 24 }, (B, Z) => Ue(Z)), []), H = be(
+    () => Array.from({ length: Math.ceil(60 / i) }, (B, Z) => Ue(Z * i)).filter((B) => Number(B) < 60),
     [i]
-  ), _ = (F) => {
-    s === void 0 && x(F), a == null || a(F), N(F ?? "");
+  ), $ = (B) => {
+    s === void 0 && x(B), a == null || a(B), y(B ?? "");
   }, j = () => {
-    const F = D.trim();
-    if (!F) {
-      _(null);
+    const B = D.trim();
+    if (!B) {
+      $(null);
       return;
     }
-    const Z = /^(\d{1,2}):(\d{1,2})$/.exec(F);
+    const Z = /^(\d{1,2}):(\d{1,2})$/.exec(B);
     if (Z) {
       const K = Number(Z[1]), q = Number(Z[2]);
       if (K >= 0 && K <= 23 && q >= 0 && q <= 59) {
-        _(`${Ue(K)}:${Ue(q)}`);
+        $(`${Ue(K)}:${Ue(q)}`);
         return;
       }
     }
-    N(y ?? "");
-  }, P = z ? ge(T.current) : { isDark: !1, themeStyle: {} };
-  return /* @__PURE__ */ r(rt, { label: t, htmlFor: h, hint: u, error: f, className: m, children: [
+    y(k ?? "");
+  }, _ = N ? ge(I.current) : { isDark: !1, themeStyle: {} };
+  return /* @__PURE__ */ r(rt, { label: t, htmlFor: h, hint: u, error: m, className: f, children: [
     /* @__PURE__ */ r(
       "div",
       {
-        ref: T,
+        ref: I,
         className: c(
           "flex w-full min-w-[140px] items-center border bg-surface text-fg transition-all duration-150",
-          z ? "border-brand ring-2 ring-brand/20" : f ? "border-red-400" : "border-line-strong hover:border-fg-dim",
+          N ? "border-brand ring-2 ring-brand/20" : m ? "border-red-400" : "border-line-strong hover:border-fg-dim",
           l && "cursor-not-allowed bg-subtle opacity-55",
           Mr[v]
         ),
@@ -5271,20 +5293,20 @@ function di({
               placeholder: p,
               onFocus: () => !l && E(!0),
               onClick: () => !l && E(!0),
-              onChange: (F) => N(F.target.value),
+              onChange: (B) => y(B.target.value),
               onBlur: j,
-              onKeyDown: (F) => F.key === "Enter" && (j(), E(!1)),
+              onKeyDown: (B) => B.key === "Enter" && (j(), E(!1)),
               className: "h-full w-full min-w-0 flex-1 bg-transparent font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-fg-dim"
             }
           ),
-          d && y && !l && /* @__PURE__ */ e(
+          d && k && !l && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               tabIndex: -1,
               "aria-label": "清除时间",
-              onClick: (F) => {
-                F.stopPropagation(), _(null);
+              onClick: (B) => {
+                B.stopPropagation(), $(null);
               },
               className: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg",
               children: /* @__PURE__ */ e(le, { size: 13 })
@@ -5293,24 +5315,24 @@ function di({
         ]
       }
     ),
-    z && typeof document < "u" && xe(
+    N && typeof document < "u" && xe(
       /* @__PURE__ */ r(
         "div",
         {
-          ref: L,
-          "data-theme": P.isDark ? "dark" : "light",
+          ref: M,
+          "data-theme": _.isDark ? "dark" : "light",
           style: {
-            ...P.themeStyle,
+            ..._.themeStyle,
             position: "fixed",
-            top: k.top,
-            left: k.left,
-            width: k.width ? Math.max(224, Math.min(k.width, 340)) : 240,
-            visibility: k.ready ? "visible" : "hidden"
+            top: z.top,
+            left: z.left,
+            width: z.width ? Math.max(224, Math.min(z.width, 340)) : 240,
+            visibility: z.ready ? "visible" : "hidden"
           },
           className: c(
-            P.isDark && "dark",
+            _.isDark && "dark",
             "z-[9999] overflow-hidden rounded-xl border border-line bg-elevated text-fg shadow-tk-md dark:shadow-tk-dark-md",
-            k.placement === "top" ? "origin-bottom animate-tk-menu-in-up" : "origin-top animate-tk-menu-in"
+            z.placement === "top" ? "origin-bottom animate-tk-menu-in-up" : "origin-top animate-tk-menu-in"
           ),
           children: [
             /* @__PURE__ */ r("div", { className: "grid grid-cols-2 divide-x divide-line border-b border-line bg-subtle/75 text-center text-[11px] font-bold tracking-wider text-fg-dim", children: [
@@ -5318,40 +5340,40 @@ function di({
               /* @__PURE__ */ e("div", { className: "py-1.5", children: "分 (M)" })
             ] }),
             /* @__PURE__ */ r("div", { className: "grid grid-cols-2 divide-x divide-line", children: [
-              /* @__PURE__ */ e("div", { ref: A, className: "h-[204px] overflow-y-auto p-1.5 tk-scrollbar", children: B.map((F) => {
-                const Z = F === M && !!y;
+              /* @__PURE__ */ e("div", { ref: A, className: "h-[204px] overflow-y-auto p-1.5 tk-scrollbar", children: O.map((B) => {
+                const Z = B === L && !!k;
                 return /* @__PURE__ */ e(
                   "button",
                   {
                     type: "button",
                     "data-selected": Z || void 0,
-                    onClick: () => _(`${F}:${U ?? "00"}`),
+                    onClick: () => $(`${B}:${U ?? "00"}`),
                     className: c(
                       "mb-0.5 flex h-8 w-full items-center justify-center rounded-lg font-mono text-xs font-medium tabular-nums transition-all duration-150 active:scale-95",
                       Z ? "bg-brand font-semibold text-brand-foreground shadow-tk-brand" : "text-fg-secondary hover:bg-muted hover:text-fg"
                     ),
-                    children: F
+                    children: B
                   },
-                  F
+                  B
                 );
               }) }),
-              /* @__PURE__ */ e("div", { ref: I, className: "h-[204px] overflow-y-auto p-1.5 tk-scrollbar", children: H.map((F) => {
-                const Z = F === U && !!y;
+              /* @__PURE__ */ e("div", { ref: T, className: "h-[204px] overflow-y-auto p-1.5 tk-scrollbar", children: H.map((B) => {
+                const Z = B === U && !!k;
                 return /* @__PURE__ */ e(
                   "button",
                   {
                     type: "button",
                     "data-selected": Z || void 0,
                     onClick: () => {
-                      _(`${M ?? "09"}:${F}`), E(!1);
+                      $(`${L ?? "09"}:${B}`), E(!1);
                     },
                     className: c(
                       "mb-0.5 flex h-8 w-full items-center justify-center rounded-lg font-mono text-xs font-medium tabular-nums transition-all duration-150 active:scale-95",
                       Z ? "bg-brand font-semibold text-brand-foreground shadow-tk-brand" : "text-fg-secondary hover:bg-muted hover:text-fg"
                     ),
-                    children: F
+                    children: B
                   },
-                  F
+                  B
                 );
               }) })
             ] }),
@@ -5361,8 +5383,8 @@ function di({
                 {
                   type: "button",
                   onClick: () => {
-                    const F = /* @__PURE__ */ new Date();
-                    _(`${Ue(F.getHours())}:${Ue(F.getMinutes())}`), E(!1);
+                    const B = /* @__PURE__ */ new Date();
+                    $(`${Ue(B.getHours())}:${Ue(B.getMinutes())}`), E(!1);
                   },
                   className: "text-xs font-semibold text-brand hover:underline",
                   children: "此刻"
@@ -5392,7 +5414,7 @@ const Jr = {
 function Ua(t) {
   return t < Jr.medium ? "compact" : t < Jr.expanded ? "medium" : "expanded";
 }
-function Bn(t, s) {
+function Rn(t, s) {
   const n = s ?? Ua(t);
   return {
     width: t,
@@ -5415,7 +5437,7 @@ function lr() {
     return n(window.innerWidth), window.addEventListener("resize", i, { passive: !0 }), () => {
       cancelAnimationFrame(a), window.removeEventListener("resize", i);
     };
-  }, []), Bn(s, t);
+  }, []), Rn(s, t);
 }
 function Ka(t, s = !0) {
   const { viewportOverride: n } = ae(), [a, i] = C(
@@ -5429,13 +5451,13 @@ function Ka(t, s = !0) {
       u > 0 && i(u);
     })();
     const l = new ResizeObserver((u) => {
-      for (const f of u) {
-        const p = Math.round(f.contentRect.width);
+      for (const m of u) {
+        const p = Math.round(m.contentRect.width);
         p > 0 && i(p);
       }
     });
     return l.observe(o), () => l.disconnect();
-  }, [t]), Bn(a, n);
+  }, [t]), Rn(a, n);
 }
 const Ha = {
   sm: {
@@ -5472,47 +5494,47 @@ function Ga({
   total: d,
   totalRender: l,
   pageSize: u,
-  pageSizeOptions: f,
+  pageSizeOptions: m,
   onPageSizeChange: p,
-  showQuickJumper: m = !1,
+  showQuickJumper: f = !1,
   showFirstLast: b = !1,
   disabled: v = !1,
   align: w = "between",
   className: h
 }) {
-  const g = Math.max(1, s), x = Math.min(Math.max(1, t), g), [y, D] = C(String(x)), N = W(x), [z, E] = C("up"), T = W({}), [L, A] = C({
+  const g = Math.max(1, s), x = Math.min(Math.max(1, t), g), [k, D] = C(String(x)), y = W(x), [N, E] = C("up"), I = W({}), [M, A] = C({
     left: 0,
     width: 0,
     ready: !1
   });
   se(() => {
-    D(String(x)), x !== N.current && (E(x > N.current ? "up" : "down"), N.current = x);
+    D(String(x)), x !== y.current && (E(x > y.current ? "up" : "down"), y.current = x);
   }, [x]);
-  const I = [x - 1, x, x + 1].filter((K) => K > 1 && K < g), k = g <= 7 ? Array.from({ length: g }, (K, q) => q + 1) : [
+  const T = [x - 1, x, x + 1].filter((K) => K > 1 && K < g), z = g <= 7 ? Array.from({ length: g }, (K, q) => q + 1) : [
     1,
     ...x > 3 ? ["left"] : [],
-    ...I,
+    ...T,
     ...x < g - 2 ? ["right"] : [],
     g
-  ], M = () => {
+  ], L = () => {
     if (v) return;
-    const K = Number.parseInt(y, 10);
+    const K = Number.parseInt(k, 10);
     if (Number.isNaN(K)) {
       D(String(x));
       return;
     }
     const q = Math.min(g, Math.max(1, K));
     D(String(q)), q !== x && n(q);
-  }, U = ae(), { isCompact: B } = lr(), H = B && (a === "pages" || a === "pills") ? "simple" : a, _ = i ?? U.size, j = Ha[_], P = H === "pills", F = d && u ? Math.min(d, (x - 1) * u + 1) : 0, Z = d && u ? Math.min(d, x * u) : 0;
+  }, U = ae(), { isCompact: O } = lr(), H = O && (a === "pages" || a === "pills") ? "simple" : a, $ = i ?? U.size, j = Ha[$], _ = H === "pills", B = d && u ? Math.min(d, (x - 1) * u + 1) : 0, Z = d && u ? Math.min(d, x * u) : 0;
   return Ht(() => {
     if (H === "simple" || H === "compact") return;
-    const K = T.current[x];
+    const K = I.current[x];
     if (!K) {
       A((q) => q.ready ? { ...q, ready: !1 } : q);
       return;
     }
     A({ left: K.offsetLeft, width: K.offsetWidth, ready: !0 });
-  }, [x, g, _, H]), /* @__PURE__ */ r(
+  }, [x, g, $, H]), /* @__PURE__ */ r(
     "nav",
     {
       "aria-label": "分页导航",
@@ -5524,7 +5546,7 @@ function Ga({
       ),
       children: [
         /* @__PURE__ */ r("div", { className: "flex flex-wrap items-center gap-1.5", children: [
-          o && d !== void 0 && /* @__PURE__ */ e("span", { className: c("mr-1.5 font-medium tabular-nums text-fg-muted", j.text), children: l ? l(d, [F, Z]) : /* @__PURE__ */ r(oe, { children: [
+          o && d !== void 0 && /* @__PURE__ */ e("span", { className: c("mr-1.5 font-medium tabular-nums text-fg-muted", j.text), children: l ? l(d, [B, Z]) : /* @__PURE__ */ r(oe, { children: [
             "共 ",
             /* @__PURE__ */ e("strong", { className: "font-mono font-semibold text-fg", children: d }),
             " 条"
@@ -5539,7 +5561,7 @@ function Ga({
               className: c(
                 "group inline-flex items-center justify-center border border-line bg-surface text-fg-secondary shadow-tk-xs transition-all duration-150 hover:border-line-strong hover:bg-subtle hover:text-fg active:scale-95 disabled:opacity-40 disabled:active:scale-100",
                 j.item,
-                P && "rounded-full"
+                _ && "rounded-full"
               ),
               children: /* @__PURE__ */ e(un, { size: 14, className: "transition-transform duration-150 group-hover:-translate-x-0.5" })
             }
@@ -5554,7 +5576,7 @@ function Ga({
               className: c(
                 "group inline-flex items-center justify-center gap-1 border border-line bg-surface font-medium text-fg-secondary shadow-tk-xs transition-all duration-150 hover:border-line-strong hover:bg-subtle hover:text-fg active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
                 H === "compact" ? j.item : j.btn,
-                P && "rounded-full"
+                _ && "rounded-full"
               ),
               children: [
                 /* @__PURE__ */ e(Dr, { size: 14, className: "transition-transform duration-150 group-hover:-translate-x-0.5" }),
@@ -5575,7 +5597,7 @@ function Ga({
                   {
                     className: c(
                       "inline-block text-fg",
-                      z === "up" ? "animate-tk-num-up" : "animate-tk-num-down"
+                      N === "up" ? "animate-tk-num-up" : "animate-tk-num-down"
                     ),
                     children: x
                   },
@@ -5586,23 +5608,23 @@ function Ga({
               ]
             }
           ) : /* @__PURE__ */ r("div", { className: "relative flex items-center gap-1", children: [
-            L.ready && /* @__PURE__ */ e(
+            M.ready && /* @__PURE__ */ e(
               "span",
               {
                 "aria-hidden": "true",
-                style: { transform: `translateX(${L.left}px)`, width: L.width },
+                style: { transform: `translateX(${M.left}px)`, width: M.width },
                 className: c(
                   "pointer-events-none absolute inset-y-0 left-0 bg-brand shadow-tk-brand transition-all duration-[260ms] ease-[cubic-bezier(0.34,1.35,0.64,1)]",
-                  P ? "rounded-full" : _ === "sm" ? "rounded-lg" : _ === "lg" ? "rounded-[11px]" : "rounded-[9px]"
+                  _ ? "rounded-full" : $ === "sm" ? "rounded-lg" : $ === "lg" ? "rounded-[11px]" : "rounded-[9px]"
                 )
               }
             ),
-            k.map(
+            z.map(
               (K) => typeof K == "number" ? /* @__PURE__ */ e(
                 "button",
                 {
                   ref: (q) => {
-                    T.current[K] = q;
+                    I.current[K] = q;
                   },
                   type: "button",
                   disabled: v,
@@ -5611,8 +5633,8 @@ function Ga({
                   className: c(
                     "relative z-10 inline-flex items-center justify-center border font-mono font-semibold tabular-nums transition-colors duration-150 active:scale-95",
                     j.item,
-                    P && "rounded-full",
-                    K === x ? L.ready ? "border-transparent bg-transparent text-brand-foreground" : "border-brand bg-brand text-brand-foreground shadow-tk-brand" : "border-transparent bg-transparent text-fg-secondary hover:border-line hover:bg-subtle/80 hover:text-fg"
+                    _ && "rounded-full",
+                    K === x ? M.ready ? "border-transparent bg-transparent text-brand-foreground" : "border-brand bg-brand text-brand-foreground shadow-tk-brand" : "border-transparent bg-transparent text-fg-secondary hover:border-line hover:bg-subtle/80 hover:text-fg"
                   ),
                   children: K
                 },
@@ -5646,7 +5668,7 @@ function Ga({
               className: c(
                 "group inline-flex items-center justify-center gap-1 border border-line bg-surface font-medium text-fg-secondary shadow-tk-xs transition-all duration-150 hover:border-line-strong hover:bg-subtle hover:text-fg active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
                 H === "compact" ? j.item : j.btn,
-                P && "rounded-full"
+                _ && "rounded-full"
               ),
               children: [
                 H !== "compact" && /* @__PURE__ */ e("span", { children: "下一页" }),
@@ -5664,33 +5686,33 @@ function Ga({
               className: c(
                 "group inline-flex items-center justify-center border border-line bg-surface text-fg-secondary shadow-tk-xs transition-all duration-150 hover:border-line-strong hover:bg-subtle hover:text-fg active:scale-95 disabled:opacity-40 disabled:active:scale-100",
                 j.item,
-                P && "rounded-full"
+                _ && "rounded-full"
               ),
               children: /* @__PURE__ */ e(mn, { size: 14, className: "transition-transform duration-150 group-hover:translate-x-0.5" })
             }
           )
         ] }),
-        !B && (m || f && f.length > 0 && p) && /* @__PURE__ */ r("div", { className: "flex flex-wrap items-center gap-2.5", children: [
-          f && f.length > 0 && p && /* @__PURE__ */ r("label", { className: c("inline-flex items-center gap-1.5 text-fg-muted", j.text), children: [
+        !O && (f || m && m.length > 0 && p) && /* @__PURE__ */ r("div", { className: "flex flex-wrap items-center gap-2.5", children: [
+          m && m.length > 0 && p && /* @__PURE__ */ r("label", { className: c("inline-flex items-center gap-1.5 text-fg-muted", j.text), children: [
             /* @__PURE__ */ e("span", { children: "每页" }),
             /* @__PURE__ */ e(
               "select",
               {
                 disabled: v,
-                value: u ?? f[0],
+                value: u ?? m[0],
                 onChange: (K) => p(Number(K.target.value)),
                 className: c(
                   "border border-line-strong bg-surface px-2 font-mono font-medium text-fg outline-none transition focus:border-brand",
                   j.btn
                 ),
-                children: f.map((K) => /* @__PURE__ */ r("option", { value: K, children: [
+                children: m.map((K) => /* @__PURE__ */ r("option", { value: K, children: [
                   K,
                   " 条"
                 ] }, K))
               }
             )
           ] }),
-          m && /* @__PURE__ */ r("div", { className: c("inline-flex items-center gap-1.5 text-fg-muted", j.text), children: [
+          f && /* @__PURE__ */ r("div", { className: c("inline-flex items-center gap-1.5 text-fg-muted", j.text), children: [
             /* @__PURE__ */ e("span", { children: "跳至" }),
             /* @__PURE__ */ e(
               "input",
@@ -5699,11 +5721,11 @@ function Ga({
                 disabled: v,
                 min: 1,
                 max: g,
-                value: y,
+                value: k,
                 "aria-label": "跳转到页码",
                 onChange: (K) => D(K.target.value),
                 onKeyDown: (K) => {
-                  K.key === "Enter" && M();
+                  K.key === "Enter" && L();
                 },
                 className: c(
                   "border border-line-strong bg-surface px-1.5 text-center font-mono font-semibold tabular-nums text-fg outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
@@ -5717,7 +5739,7 @@ function Ga({
               {
                 type: "button",
                 disabled: v,
-                onClick: M,
+                onClick: L,
                 className: c(
                   "inline-flex items-center justify-center border border-line bg-subtle font-semibold text-brand transition hover:border-brand/40 hover:bg-brand-soft dark:hover:bg-brand/15",
                   j.btn
@@ -5764,51 +5786,51 @@ function ci({
   searchPlaceholder: d = "搜索当前表格...",
   highlightSearch: l = !0,
   columnSettings: u = !1,
-  densitySwitch: f = !1,
+  densitySwitch: m = !1,
   density: p,
-  onDensityChange: m,
+  onDensityChange: f,
   resizable: b = !1,
   exportable: v = !1,
   onExport: w,
   fullscreenable: h = !1,
   onRefresh: g,
   showIndex: x = !1,
-  indexHeader: y = "#",
+  indexHeader: k = "#",
   striped: D = !1,
-  bordered: N = !1,
-  stickyHeader: z = !1,
+  bordered: y = !1,
+  stickyHeader: N = !1,
   toolbar: E,
-  batchActions: T,
-  empty: L,
+  batchActions: I,
+  empty: M,
   rowSelection: A,
-  pagination: I,
-  actions: k,
-  actionsHeader: M = "操作",
+  pagination: T,
+  actions: z,
+  actionsHeader: L = "操作",
   actionsWidth: U = 156,
-  stickyActions: B = !1,
+  stickyActions: O = !1,
   expandable: H,
-  summary: _,
+  summary: $,
   onCellEdit: j,
-  onRowClick: P,
-  onRowDoubleClick: F,
+  onRowClick: _,
+  onRowDoubleClick: B,
   rowClassName: Z,
   className: K
 }) {
   var Fr;
-  const q = ae(), te = a ?? q.size, [de, ie] = C(""), [ce, Se] = C(null), [Y, ye] = C("asc"), [Re, De] = C("default"), [He, Te] = C(
+  const q = ae(), te = a ?? q.size, [de, ie] = C(""), [ce, Se] = C(null), [Y, ye] = C("asc"), [Be, De] = C("default"), [He, Te] = C(
     () => t.filter((S) => S.defaultHidden).map((S) => S.key)
   ), [mt, Ve] = C(() => t.map((S) => S.key)), [Ae, Xe] = C({}), [Qe, Fe] = C(null), [nt, ft] = C(
     () => (H == null ? void 0 : H.defaultExpandedRowKeys) ?? []
-  ), [ze, Oe] = C({}), [pe, R] = C(null), he = W({}), we = W(null), _e = W(null), [We, It] = C([]), [ht, Je] = C(1), [gt, Tt] = C((I == null ? void 0 : I.pageSize) ?? 10), [st, at] = C(!1), [je, Lt] = C(!1), [Ee, lt] = C(null);
+  ), [ze, Oe] = C({}), [pe, R] = C(null), he = W({}), we = W(null), _e = W(null), [We, It] = C([]), [ht, Je] = C(1), [gt, Tt] = C((T == null ? void 0 : T.pageSize) ?? 10), [st, at] = C(!1), [je, Lt] = C(!1), [Ee, lt] = C(null);
   se(() => {
     Ve((S) => {
-      const O = S.filter((G) => t.some((Q) => Q.key === G)), ne = t.map((G) => G.key).filter((G) => !O.includes(G));
-      return ne.length === 0 && O.length === S.length ? S : [...O, ...ne];
+      const F = S.filter((G) => t.some((Q) => Q.key === G)), ne = t.map((G) => G.key).filter((G) => !F.includes(G));
+      return ne.length === 0 && F.length === S.length ? S : [...F, ...ne];
     });
   }, [t]), se(() => {
     if (!je) return;
-    const S = (O) => {
-      O.key === "Escape" && Lt(!1);
+    const S = (F) => {
+      F.key === "Escape" && Lt(!1);
     };
     return window.addEventListener("keydown", S), () => window.removeEventListener("keydown", S);
   }, [je]);
@@ -5830,23 +5852,23 @@ function ci({
     align: "start",
     minWidth: 180,
     estimatedHeight: 220
-  }), wt = p ?? Re, Zt = (S) => {
-    p === void 0 && De(S), m == null || m(S);
-  }, $ = be(() => {
-    const S = new Map(t.map((O) => [O.key, O]));
-    return mt.map((O) => S.get(O)).filter((O) => !!O);
+  }), wt = p ?? Be, Zt = (S) => {
+    p === void 0 && De(S), f == null || f(S);
+  }, P = be(() => {
+    const S = new Map(t.map((F) => [F.key, F]));
+    return mt.map((F) => S.get(F)).filter((F) => !!F);
   }, [mt, t]), ee = be(
-    () => $.filter((S) => !He.includes(S.key)),
-    [$, He]
-  ), fe = !!A, Ne = (typeof A == "object" ? A.selectedRowKeys : void 0) ?? We, it = (S, O) => (n == null ? void 0 : n(S, O)) ?? S.id ?? O, Nt = (S, O) => O.accessor ? O.accessor(S) : S[O.key], or = be(() => {
-    var O;
+    () => P.filter((S) => !He.includes(S.key)),
+    [P, He]
+  ), fe = !!A, Ne = (typeof A == "object" ? A.selectedRowKeys : void 0) ?? We, it = (S, F) => (n == null ? void 0 : n(S, F)) ?? S.id ?? F, Nt = (S, F) => F.accessor ? F.accessor(S) : S[F.key], or = be(() => {
+    var F;
     const S = [];
     for (const [ne, G] of Object.entries(ze)) {
       if (!G || G.length === 0) continue;
       const Q = t.find((re) => re.key === ne);
       if (Q)
         for (const re of G) {
-          const ve = (O = Q.filters) == null ? void 0 : O.find((ue) => ue.value === re);
+          const ve = (F = Q.filters) == null ? void 0 : F.find((ue) => ue.value === re);
           S.push({
             colKey: ne,
             colLabel: Q.header,
@@ -5858,49 +5880,49 @@ function ci({
     return S;
   }, [ze, t]), At = be(() => {
     const S = de.trim().toLowerCase();
-    let O = s.map((Q, re) => ({ row: Q, index: re }));
-    S && (O = O.filter(
+    let F = s.map((Q, re) => ({ row: Q, index: re }));
+    S && (F = F.filter(
       ({ row: Q }) => t.filter((re) => re.searchable !== !1).some((re) => String(Nt(Q, re) ?? "").toLowerCase().includes(S))
     ));
     const ne = Object.entries(ze).filter(([, Q]) => Q && Q.length > 0);
-    if (ne.length > 0 && (O = O.filter(
+    if (ne.length > 0 && (F = F.filter(
       ({ row: Q }) => ne.every(([re, ve]) => {
         const ue = t.find((V) => V.key === re);
         return !ue || ve.length === 0 ? !0 : ve.some(
           (V) => ue.onFilter ? ue.onFilter(V, Q) : String(Nt(Q, ue) ?? "") === V
         );
       })
-    )), !ce) return O;
+    )), !ce) return F;
     const G = t.find((Q) => Q.key === ce);
-    return G ? [...O].sort((Q, re) => {
+    return G ? [...F].sort((Q, re) => {
       const ve = Nt(Q.row, G), ue = Nt(re.row, G), V = typeof ve == "number" && typeof ue == "number" ? ve - ue : String(ve ?? "").localeCompare(String(ue ?? ""), "zh-CN", { numeric: !0, sensitivity: "base" });
       return Y === "asc" ? V : -V;
-    }) : O;
-  }, [ze, t, s, de, Y, ce]), bt = (I == null ? void 0 : I.pageSize) ?? gt, _r = I != null && I.serverSide ? I.total ?? s.length : At.length, $r = Math.max(1, Math.ceil(_r / bt)), qt = Math.min((I == null ? void 0 : I.page) ?? ht, $r), _t = I ? I.serverSide ? At : At.slice((qt - 1) * bt, qt * bt) : At, $t = _t.map(({ row: S, index: O }) => it(S, O)), dr = fe && $t.length > 0 && $t.every((S) => Ne.includes(S)), Wn = fe && !dr && $t.some((S) => Ne.includes(S)), Gn = be(
-    () => s.filter((S, O) => Ne.includes(it(S, O))),
+    }) : F;
+  }, [ze, t, s, de, Y, ce]), bt = (T == null ? void 0 : T.pageSize) ?? gt, _r = T != null && T.serverSide ? T.total ?? s.length : At.length, $r = Math.max(1, Math.ceil(_r / bt)), qt = Math.min((T == null ? void 0 : T.page) ?? ht, $r), _t = T ? T.serverSide ? At : At.slice((qt - 1) * bt, qt * bt) : At, $t = _t.map(({ row: S, index: F }) => it(S, F)), dr = fe && $t.length > 0 && $t.every((S) => Ne.includes(S)), Wn = fe && !dr && $t.some((S) => Ne.includes(S)), Gn = be(
+    () => s.filter((S, F) => Ne.includes(it(S, F))),
     [s, Ne]
   ), Vt = (S) => {
-    var O;
-    typeof A == "object" ? (A.selectedRowKeys === void 0 && It(S), (O = A.onChange) == null || O.call(A, S, s.filter((ne, G) => S.includes(it(ne, G))))) : It(S);
+    var F;
+    typeof A == "object" ? (A.selectedRowKeys === void 0 && It(S), (F = A.onChange) == null || F.call(A, S, s.filter((ne, G) => S.includes(it(ne, G))))) : It(S);
   }, Yn = (S) => {
     S.sortable && (ce !== S.key ? (Se(S.key), ye("asc")) : Y === "asc" ? ye("desc") : Se(null));
-  }, Pr = (S, O) => {
+  }, Pr = (S, F) => {
     Oe((ne) => {
-      const G = ne[S] ?? [], Q = G.includes(O) ? G.filter((re) => re !== O) : [...G, O];
+      const G = ne[S] ?? [], Q = G.includes(F) ? G.filter((re) => re !== F) : [...G, F];
       return { ...ne, [S]: Q };
     }), Je(1);
-  }, Br = (S, O) => {
+  }, Rr = (S, F) => {
     Ve((ne) => {
-      const G = ne.indexOf(S), Q = G + O;
+      const G = ne.indexOf(S), Q = G + F;
       if (G === -1 || Q < 0 || Q >= ne.length) return ne;
       const re = [...ne];
       return [re[G], re[Q]] = [re[Q], re[G]], re;
     });
   }, Zn = () => {
     Te(t.filter((S) => S.defaultHidden).map((S) => S.key)), Ve(t.map((S) => S.key)), Xe({});
-  }, qn = (S, O) => {
-    O.preventDefault(), O.stopPropagation();
-    const ne = O.currentTarget.closest("th"), G = O.clientX, Q = ne ? ne.getBoundingClientRect().width : 160;
+  }, qn = (S, F) => {
+    F.preventDefault(), F.stopPropagation();
+    const ne = F.currentTarget.closest("th"), G = F.clientX, Q = ne ? ne.getBoundingClientRect().width : 160;
     Fe(S);
     const re = (ue) => {
       const V = Math.max(88, Math.round(Q + (ue.clientX - G)));
@@ -5927,9 +5949,9 @@ function ci({
     ve.href = re, ve.download = typeof v == "object" && v.filename ? v.filename : "tokeny-table-export.csv", document.body.appendChild(ve), ve.click(), document.body.removeChild(ve), URL.revokeObjectURL(re);
   }, cr = () => {
     Ee && (j == null || j(Ee.row, Ee.colKey, Ee.value, Ee.index), lt(null));
-  }, Ce = Ya[wt], zt = Za[te], ur = st ? ge(Mt.current) : { isDark: !1, themeStyle: {} }, mr = pe ? ge(we.current) : { isDark: !1, themeStyle: {} }, Pt = pe ? t.find((S) => S.key === pe) : void 0, fr = ee.length + (fe ? 1 : 0) + (H ? 1 : 0) + (x ? 1 : 0) + (k ? 1 : 0), Xn = (S) => {
-    ft((O) => O.includes(S) ? O.filter((ne) => ne !== S) : [...O, S]);
-  }, Qn = o || E || f || u || v || h || g, br = je ? ge(vt.current) : { isDark: !1, themeStyle: {} }, Rr = /* @__PURE__ */ r(
+  }, Ce = Ya[wt], zt = Za[te], ur = st ? ge(Mt.current) : { isDark: !1, themeStyle: {} }, mr = pe ? ge(we.current) : { isDark: !1, themeStyle: {} }, Pt = pe ? t.find((S) => S.key === pe) : void 0, fr = ee.length + (fe ? 1 : 0) + (H ? 1 : 0) + (x ? 1 : 0) + (z ? 1 : 0), Xn = (S) => {
+    ft((F) => F.includes(S) ? F.filter((ne) => ne !== S) : [...F, S]);
+  }, Qn = o || E || m || u || v || h || g, br = je ? ge(vt.current) : { isDark: !1, themeStyle: {} }, Br = /* @__PURE__ */ r(
     "div",
     {
       ref: je ? void 0 : vt,
@@ -5989,7 +6011,7 @@ function ci({
                     Ne.length,
                     " 项"
                   ] }),
-                  T == null ? void 0 : T(Gn, () => Vt([])),
+                  I == null ? void 0 : I(Gn, () => Vt([])),
                   /* @__PURE__ */ e(
                     "button",
                     {
@@ -6004,7 +6026,7 @@ function ci({
             )
           ] }),
           /* @__PURE__ */ r("div", { className: "flex flex-wrap items-center gap-2", children: [
-            f && /* @__PURE__ */ e(
+            m && /* @__PURE__ */ e(
               "div",
               {
                 role: "tablist",
@@ -6017,7 +6039,7 @@ function ci({
                   ["compact", "紧凑"],
                   ["default", "标准"],
                   ["comfortable", "舒适"]
-                ].map(([S, O]) => /* @__PURE__ */ e(
+                ].map(([S, F]) => /* @__PURE__ */ e(
                   "button",
                   {
                     type: "button",
@@ -6029,7 +6051,7 @@ function ci({
                       te === "sm" ? "h-6 rounded-[6px] px-2 text-xs" : te === "lg" ? "h-[34px] rounded-[9px] px-3 text-sm" : "h-7 rounded-[7px] px-2.5 text-xs",
                       wt === S ? "bg-surface text-fg shadow-tk-bevel dark:shadow-tk-dark-bevel" : "text-fg-muted hover:text-fg"
                     ),
-                    children: O
+                    children: F
                   },
                   S
                 ))
@@ -6086,7 +6108,7 @@ function ci({
                           }
                         )
                       ] }),
-                      /* @__PURE__ */ e("div", { className: "max-h-64 space-y-0.5 overflow-y-auto tk-scrollbar", children: $.map((S, O) => {
+                      /* @__PURE__ */ e("div", { className: "max-h-64 space-y-0.5 overflow-y-auto tk-scrollbar", children: P.map((S, F) => {
                         const ne = !He.includes(S.key);
                         return /* @__PURE__ */ r(
                           "div",
@@ -6111,9 +6133,9 @@ function ci({
                                   "button",
                                   {
                                     type: "button",
-                                    disabled: O === 0,
+                                    disabled: F === 0,
                                     "aria-label": `上移 ${String(S.header)}`,
-                                    onClick: () => Br(S.key, -1),
+                                    onClick: () => Rr(S.key, -1),
                                     className: "inline-flex h-5 w-5 items-center justify-center rounded text-fg-dim hover:bg-surface hover:text-fg disabled:opacity-30",
                                     children: /* @__PURE__ */ e(bn, { size: 11 })
                                   }
@@ -6122,9 +6144,9 @@ function ci({
                                   "button",
                                   {
                                     type: "button",
-                                    disabled: O === $.length - 1,
+                                    disabled: F === P.length - 1,
                                     "aria-label": `下移 ${String(S.header)}`,
-                                    onClick: () => Br(S.key, 1),
+                                    onClick: () => Rr(S.key, 1),
                                     className: "inline-flex h-5 w-5 items-center justify-center rounded text-fg-dim hover:bg-surface hover:text-fg disabled:opacity-30",
                                     children: /* @__PURE__ */ e(is, { size: 11 })
                                   }
@@ -6233,7 +6255,7 @@ function ci({
           {
             className: c(
               "w-full overflow-x-auto rounded-xl border border-line bg-surface shadow-tk-xs tk-scrollbar",
-              je ? "min-h-0 flex-1 overflow-y-auto" : z && "max-h-[480px] overflow-y-auto",
+              je ? "min-h-0 flex-1 overflow-y-auto" : N && "max-h-[480px] overflow-y-auto",
               Qe && "select-none"
             ),
             children: /* @__PURE__ */ r("table", { className: "w-full min-w-[680px] border-collapse text-left text-[13px]", children: [
@@ -6242,11 +6264,11 @@ function ci({
                 {
                   className: c(
                     "border-b border-line bg-subtle text-xs font-semibold text-fg-muted",
-                    (z || je) && "sticky top-0 z-20"
+                    (N || je) && "sticky top-0 z-20"
                   ),
                   children: [
-                    H && /* @__PURE__ */ e("th", { className: c("w-10 text-center", Ce.th, N && "border-r border-line") }),
-                    fe && /* @__PURE__ */ e("th", { className: c("w-11 text-center", Ce.th, N && "border-r border-line"), children: /* @__PURE__ */ e("div", { className: "flex items-center justify-center", children: /* @__PURE__ */ e(
+                    H && /* @__PURE__ */ e("th", { className: c("w-10 text-center", Ce.th, y && "border-r border-line") }),
+                    fe && /* @__PURE__ */ e("th", { className: c("w-11 text-center", Ce.th, y && "border-r border-line"), children: /* @__PURE__ */ e("div", { className: "flex items-center justify-center", children: /* @__PURE__ */ e(
                       xt,
                       {
                         size: "sm",
@@ -6264,13 +6286,13 @@ function ci({
                         className: c(
                           "w-12 text-center font-mono text-[11px] text-fg-dim",
                           Ce.th,
-                          N && "border-r border-line"
+                          y && "border-r border-line"
                         ),
-                        children: y
+                        children: k
                       }
                     ),
                     ee.map((S) => {
-                      const O = ze[S.key] ?? [], ne = Ae[S.key] ?? S.width;
+                      const F = ze[S.key] ?? [], ne = Ae[S.key] ?? S.width;
                       return /* @__PURE__ */ r(
                         "th",
                         {
@@ -6282,7 +6304,7 @@ function ci({
                             S.align === "right" && "text-right",
                             S.fixed === "left" && "sticky left-0 z-20 bg-subtle shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)]",
                             S.fixed === "right" && "sticky right-0 z-20 bg-subtle shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]",
-                            N && "border-r border-line last:border-r-0",
+                            y && "border-r border-line last:border-r-0",
                             S.headerClassName
                           ),
                           children: [
@@ -6321,11 +6343,11 @@ function ci({
                                       onClick: () => R((G) => G === S.key ? null : S.key),
                                       className: c(
                                         "inline-flex h-5 min-w-[20px] items-center justify-center gap-0.5 rounded px-1 transition hover:bg-muted",
-                                        O.length > 0 ? "bg-brand-soft text-brand dark:bg-brand/25 dark:text-indigo-200" : "text-fg-dim hover:text-fg"
+                                        F.length > 0 ? "bg-brand-soft text-brand dark:bg-brand/25 dark:text-indigo-200" : "text-fg-dim hover:text-fg"
                                       ),
                                       children: [
                                         /* @__PURE__ */ e(Hr, { size: 11 }),
-                                        O.length > 0 && /* @__PURE__ */ e("span", { className: "font-mono text-[10px] font-bold", children: O.length })
+                                        F.length > 0 && /* @__PURE__ */ e("span", { className: "font-mono text-[10px] font-bold", children: F.length })
                                       ]
                                     }
                                   )
@@ -6354,47 +6376,47 @@ function ci({
                         S.key
                       );
                     }),
-                    k && /* @__PURE__ */ e(
+                    z && /* @__PURE__ */ e(
                       "th",
                       {
                         style: { width: U, minWidth: U },
                         className: c(
                           "whitespace-nowrap text-right font-semibold",
                           Ce.th,
-                          B && "sticky right-0 z-20 bg-subtle shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]",
-                          N && "border-l border-line"
+                          O && "sticky right-0 z-20 bg-subtle shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]",
+                          y && "border-l border-line"
                         ),
-                        children: M
+                        children: L
                       }
                     )
                   ]
                 }
               ) }),
-              /* @__PURE__ */ e("tbody", { className: "divide-y divide-line", children: i ? Array.from({ length: Math.min(bt, 5) }, (S, O) => /* @__PURE__ */ r("tr", { children: [
+              /* @__PURE__ */ e("tbody", { className: "divide-y divide-line", children: i ? Array.from({ length: Math.min(bt, 5) }, (S, F) => /* @__PURE__ */ r("tr", { children: [
                 H && /* @__PURE__ */ e("td", { className: Ce.td, children: /* @__PURE__ */ e("div", { className: "mx-auto h-4 w-4 animate-pulse rounded bg-muted" }) }),
                 fe && /* @__PURE__ */ e("td", { className: Ce.td, children: /* @__PURE__ */ e("div", { className: "mx-auto h-4 w-4 animate-pulse rounded bg-muted" }) }),
                 x && /* @__PURE__ */ e("td", { className: Ce.td, children: /* @__PURE__ */ e("div", { className: "mx-auto h-3.5 w-5 animate-pulse rounded bg-muted" }) }),
                 ee.map((ne) => /* @__PURE__ */ e("td", { className: Ce.td, children: /* @__PURE__ */ e("div", { className: "h-3.5 w-3/4 animate-pulse rounded bg-muted" }) }, ne.key)),
-                k && /* @__PURE__ */ e("td", { className: Ce.td, children: /* @__PURE__ */ e("div", { className: "ml-auto h-3.5 w-20 animate-pulse rounded bg-muted" }) })
-              ] }, `skeleton-${O}`)) : _t.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: fr, className: "py-14 text-center text-sm text-fg-muted", children: L ?? (de || or.length > 0 ? "没有匹配当前筛选条件的数据" : "暂无数据") }) }) : _t.map(({ row: S, index: O }, ne) => {
-                const G = it(S, O), Q = Ne.includes(G), re = nt.includes(G), ve = Q ? "bg-brand-soft/45 dark:bg-brand/10" : D && ne % 2 === 1 ? "bg-subtle/60 hover:bg-muted/60" : "hover:bg-subtle", ue = Q ? "bg-surface" : D && ne % 2 === 1 ? "bg-subtle" : "bg-surface";
+                z && /* @__PURE__ */ e("td", { className: Ce.td, children: /* @__PURE__ */ e("div", { className: "ml-auto h-3.5 w-20 animate-pulse rounded bg-muted" }) })
+              ] }, `skeleton-${F}`)) : _t.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: fr, className: "py-14 text-center text-sm text-fg-muted", children: M ?? (de || or.length > 0 ? "没有匹配当前筛选条件的数据" : "暂无数据") }) }) : _t.map(({ row: S, index: F }, ne) => {
+                const G = it(S, F), Q = Ne.includes(G), re = nt.includes(G), ve = Q ? "bg-brand-soft/45 dark:bg-brand/10" : D && ne % 2 === 1 ? "bg-subtle/60 hover:bg-muted/60" : "hover:bg-subtle", ue = Q ? "bg-surface" : D && ne % 2 === 1 ? "bg-subtle" : "bg-surface";
                 return /* @__PURE__ */ r(ts, { children: [
                   /* @__PURE__ */ r(
                     "tr",
                     {
-                      onClick: () => P == null ? void 0 : P(S),
-                      onDoubleClick: () => F == null ? void 0 : F(S),
+                      onClick: () => _ == null ? void 0 : _(S),
+                      onDoubleClick: () => B == null ? void 0 : B(S),
                       className: c(
                         "group/row transition-colors",
-                        P && "cursor-pointer",
+                        _ && "cursor-pointer",
                         ve,
-                        Z == null ? void 0 : Z(S, O)
+                        Z == null ? void 0 : Z(S, F)
                       ),
                       children: [
                         H && /* @__PURE__ */ e(
                           "td",
                           {
-                            className: c("w-10 text-center", Ce.td, N && "border-r border-line"),
+                            className: c("w-10 text-center", Ce.td, y && "border-r border-line"),
                             onClick: (V) => V.stopPropagation(),
                             children: /* @__PURE__ */ e(
                               "button",
@@ -6418,7 +6440,7 @@ function ci({
                         fe && /* @__PURE__ */ e(
                           "td",
                           {
-                            className: c("w-11 text-center", Ce.td, N && "border-r border-line"),
+                            className: c("w-11 text-center", Ce.td, y && "border-r border-line"),
                             onClick: (V) => V.stopPropagation(),
                             children: /* @__PURE__ */ e("div", { className: "flex items-center justify-center", children: /* @__PURE__ */ e(
                               xt,
@@ -6439,14 +6461,14 @@ function ci({
                             className: c(
                               "w-12 text-center font-mono text-xs tabular-nums text-fg-dim",
                               Ce.td,
-                              N && "border-r border-line"
+                              y && "border-r border-line"
                             ),
                             children: (qt - 1) * bt + ne + 1
                           }
                         ),
                         ee.map((V) => {
                           var Or;
-                          const pr = (Ee == null ? void 0 : Ee.rowKey) === G && (Ee == null ? void 0 : Ee.colKey) === V.key, pt = (Or = V.marker) == null ? void 0 : Or.call(V, S, O), Xt = String(Nt(S, V) ?? ""), xr = V.render ? V.render(S, O) : pt ? null : l && de ? qa(Xt, de) : Xt;
+                          const pr = (Ee == null ? void 0 : Ee.rowKey) === G && (Ee == null ? void 0 : Ee.colKey) === V.key, pt = (Or = V.marker) == null ? void 0 : Or.call(V, S, F), Xt = String(Nt(S, V) ?? ""), xr = V.render ? V.render(S, F) : pt ? null : l && de ? qa(Xt, de) : Xt;
                           return /* @__PURE__ */ e(
                             "td",
                             {
@@ -6456,7 +6478,7 @@ function ci({
                                   colKey: V.key,
                                   value: Xt,
                                   row: S,
-                                  index: O
+                                  index: F
                                 }));
                               },
                               className: c(
@@ -6467,8 +6489,8 @@ function ci({
                                 V.ellipsis && "max-w-[240px] truncate",
                                 V.fixed === "left" && c("sticky left-0 z-10 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)]", ue),
                                 V.fixed === "right" && c("sticky right-0 z-10 shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]", ue),
-                                N && "border-r border-line last:border-r-0",
-                                typeof V.cellClassName == "function" ? V.cellClassName(S, O) : V.cellClassName
+                                y && "border-r border-line last:border-r-0",
+                                typeof V.cellClassName == "function" ? V.cellClassName(S, F) : V.cellClassName
                               ),
                               children: pr ? /* @__PURE__ */ r(
                                 "div",
@@ -6536,7 +6558,7 @@ function ci({
                                             colKey: V.key,
                                             value: Xt,
                                             row: S,
-                                            index: O
+                                            index: F
                                           });
                                         },
                                         className: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-fg-dim opacity-0 transition hover:bg-muted hover:text-brand group-hover/cell:opacity-100",
@@ -6550,7 +6572,7 @@ function ci({
                             V.key
                           );
                         }),
-                        k && /* @__PURE__ */ e(
+                        z && /* @__PURE__ */ e(
                           "td",
                           {
                             style: { width: U, minWidth: U },
@@ -6558,22 +6580,22 @@ function ci({
                             className: c(
                               "whitespace-nowrap text-right",
                               Ce.td,
-                              B && c(
+                              O && c(
                                 "sticky right-0 z-10 shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]",
                                 ue
                               ),
-                              N && "border-l border-line"
+                              y && "border-l border-line"
                             ),
-                            children: /* @__PURE__ */ e("div", { className: "inline-flex items-center justify-end gap-2", children: k(S, O) })
+                            children: /* @__PURE__ */ e("div", { className: "inline-flex items-center justify-end gap-2", children: z(S, F) })
                           }
                         )
                       ]
                     }
                   ),
-                  H && re && /* @__PURE__ */ e("tr", { className: "bg-subtle/40", children: /* @__PURE__ */ e("td", { colSpan: fr, className: "px-6 py-3.5 text-xs text-fg-secondary", children: /* @__PURE__ */ e("div", { className: "animate-tk-row-expand", children: H.expandedRowRender(S, O) }) }) })
+                  H && re && /* @__PURE__ */ e("tr", { className: "bg-subtle/40", children: /* @__PURE__ */ e("td", { colSpan: fr, className: "px-6 py-3.5 text-xs text-fg-secondary", children: /* @__PURE__ */ e("div", { className: "animate-tk-row-expand", children: H.expandedRowRender(S, F) }) }) })
                 ] }, G);
               }) }),
-              _ && _t.length > 0 && /* @__PURE__ */ e("tfoot", { children: /* @__PURE__ */ e("tr", { className: "border-t-2 border-line bg-subtle/70 text-xs font-semibold text-fg", children: /* @__PURE__ */ e("td", { colSpan: fr, className: Ce.td, children: _(_t.map((S) => S.row)) }) }) })
+              $ && _t.length > 0 && /* @__PURE__ */ e("tfoot", { children: /* @__PURE__ */ e("tr", { className: "border-t-2 border-line bg-subtle/70 text-xs font-semibold text-fg", children: /* @__PURE__ */ e("td", { colSpan: fr, className: Ce.td, children: $(_t.map((S) => S.row)) }) }) })
             ] })
           }
         ),
@@ -6613,7 +6635,7 @@ function ci({
                   )
                 ] }),
                 /* @__PURE__ */ e("div", { className: "space-y-0.5 tk-menu-stagger", children: Pt.filters.map((S) => {
-                  const O = (ze[pe] ?? []).includes(S.value);
+                  const F = (ze[pe] ?? []).includes(S.value);
                   return /* @__PURE__ */ e(
                     "div",
                     {
@@ -6622,7 +6644,7 @@ function ci({
                         xt,
                         {
                           size: "sm",
-                          checked: O,
+                          checked: F,
                           label: S.label,
                           onChange: () => Pr(pe, S.value)
                         }
@@ -6636,25 +6658,25 @@ function ci({
           ),
           document.body
         ),
-        I && /* @__PURE__ */ e(
+        T && /* @__PURE__ */ e(
           Ga,
           {
             page: qt,
             pageCount: $r,
-            variant: I.variant ?? "pages",
-            size: I.size ?? "sm",
-            showTotal: I.showTotal,
+            variant: T.variant ?? "pages",
+            size: T.size ?? "sm",
+            showTotal: T.showTotal,
             total: _r,
             pageSize: bt,
-            pageSizeOptions: I.pageSizeOptions,
-            showQuickJumper: I.showQuickJumper,
+            pageSizeOptions: T.pageSizeOptions,
+            showQuickJumper: T.showQuickJumper,
             onPageChange: (S) => {
-              var O;
-              I.page === void 0 && Je(S), (O = I.onChange) == null || O.call(I, S, bt);
+              var F;
+              T.page === void 0 && Je(S), (F = T.onChange) == null || F.call(T, S, bt);
             },
             onPageSizeChange: (S) => {
-              var O;
-              I.pageSize === void 0 && Tt(S), I.page === void 0 && Je(1), (O = I.onChange) == null || O.call(I, 1, S);
+              var F;
+              T.pageSize === void 0 && Tt(S), T.page === void 0 && Je(1), (F = T.onChange) == null || F.call(T, 1, S);
             }
           }
         )
@@ -6663,8 +6685,8 @@ function ci({
   );
   return je && typeof document < "u" ? /* @__PURE__ */ r(oe, { children: [
     /* @__PURE__ */ e("div", { ref: vt, className: "hidden" }),
-    xe(Rr, document.body)
-  ] }) : Rr;
+    xe(Br, document.body)
+  ] }) : Br;
 }
 const Va = {
   sm: "h-8 px-2.5 text-xs",
@@ -6689,31 +6711,31 @@ function ui({
   extra: d,
   addable: l = !1,
   onAdd: u,
-  onClose: f,
+  onClose: m,
   className: p
 }) {
-  var I;
-  const m = ae(), b = o ?? m.size, [v, w] = C(n ?? ((I = t[0]) == null ? void 0 : I.value) ?? ""), h = s ?? v, g = W(
-    Math.max(0, t.findIndex((k) => {
-      var M;
-      return k.value === (s ?? n ?? ((M = t[0]) == null ? void 0 : M.value));
+  var T;
+  const f = ae(), b = o ?? f.size, [v, w] = C(n ?? ((T = t[0]) == null ? void 0 : T.value) ?? ""), h = s ?? v, g = W(
+    Math.max(0, t.findIndex((z) => {
+      var L;
+      return z.value === (s ?? n ?? ((L = t[0]) == null ? void 0 : L.value));
     }))
-  ), [x, y] = C("right"), D = W(null), N = W({}), [z, E] = C({
+  ), [x, k] = C("right"), D = W(null), y = W({}), [N, E] = C({
     left: 0,
     width: 0,
     ready: !1
-  }), T = () => {
-    const k = N.current[h];
-    k && E({ left: k.offsetLeft, width: k.offsetWidth, ready: !0 });
+  }), I = () => {
+    const z = y.current[h];
+    z && E({ left: z.offsetLeft, width: z.offsetWidth, ready: !0 });
   };
   Ht(() => {
-    T();
-    const k = t.findIndex((M) => M.value === h);
-    k !== -1 && k !== g.current && (y(k > g.current ? "right" : "left"), g.current = k);
-  }, [h, t, i, b]), se(() => (window.addEventListener("resize", T), () => window.removeEventListener("resize", T)), [h]);
-  const L = (k) => {
-    s === void 0 && w(k), a == null || a(k);
-  }, A = t.find((k) => k.value === h);
+    I();
+    const z = t.findIndex((L) => L.value === h);
+    z !== -1 && z !== g.current && (k(z > g.current ? "right" : "left"), g.current = z);
+  }, [h, t, i, b]), se(() => (window.addEventListener("resize", I), () => window.removeEventListener("resize", I)), [h]);
+  const M = (z) => {
+    s === void 0 && w(z), a == null || a(z);
+  }, A = t.find((z) => z.value === h);
   return /* @__PURE__ */ r("div", { className: c("w-full", p), children: [
     /* @__PURE__ */ r(
       "div",
@@ -6735,11 +6757,11 @@ function ui({
                 i === "card" && "gap-1 -mb-px"
               ),
               children: [
-                z.ready && i !== "card" && /* @__PURE__ */ e(
+                N.ready && i !== "card" && /* @__PURE__ */ e(
                   "span",
                   {
                     "aria-hidden": "true",
-                    style: { transform: `translateX(${z.left}px)`, width: z.width },
+                    style: { transform: `translateX(${N.left}px)`, width: N.width },
                     className: c(
                       "pointer-events-none absolute left-0 transition-all duration-[260ms] ease-[cubic-bezier(0.34,1.32,0.64,1)]",
                       i === "line" ? "bottom-[-1px] h-[2px] rounded-full bg-brand shadow-[0_0_8px_rgb(var(--tkui-brand)/0.55)]" : c(
@@ -6749,19 +6771,19 @@ function ui({
                     )
                   }
                 ),
-                t.map((k) => {
-                  const M = k.value === h, U = typeof k.badge == "string" || typeof k.badge == "number";
+                t.map((z) => {
+                  const L = z.value === h, U = typeof z.badge == "string" || typeof z.badge == "number";
                   return /* @__PURE__ */ r(
                     "button",
                     {
-                      ref: (B) => {
-                        N.current[k.value] = B;
+                      ref: (O) => {
+                        y.current[z.value] = O;
                       },
                       type: "button",
                       role: "tab",
-                      "aria-selected": M,
-                      disabled: k.disabled,
-                      onClick: () => L(k.value),
+                      "aria-selected": L,
+                      disabled: z.disabled,
+                      onClick: () => M(z.value),
                       className: c(
                         "relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap font-semibold transition-all duration-150 active:scale-[0.97]",
                         "disabled:cursor-not-allowed disabled:opacity-45",
@@ -6769,31 +6791,31 @@ function ui({
                         i === "pills" && (b === "sm" ? "rounded-[6px]" : b === "lg" ? "rounded-[9px]" : "rounded-[7px]"),
                         i === "card" && c(
                           "rounded-t-lg border border-b-0",
-                          M ? "border-line bg-surface text-brand" : "border-transparent bg-subtle/70 text-fg-muted hover:text-fg"
+                          L ? "border-line bg-surface text-brand" : "border-transparent bg-subtle/70 text-fg-muted hover:text-fg"
                         ),
-                        i !== "card" && (M ? i === "line" ? "text-brand" : "text-fg" : "text-fg-muted hover:text-fg")
+                        i !== "card" && (L ? i === "line" ? "text-brand" : "text-fg" : "text-fg-muted hover:text-fg")
                       ),
                       children: [
-                        k.icon && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center", children: k.icon }),
-                        /* @__PURE__ */ e("span", { children: k.label }),
-                        k.badge !== void 0 && (U ? /* @__PURE__ */ e(
+                        z.icon && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center", children: z.icon }),
+                        /* @__PURE__ */ e("span", { children: z.label }),
+                        z.badge !== void 0 && (U ? /* @__PURE__ */ e(
                           "span",
                           {
                             className: c(
                               "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-bold leading-none tabular-nums",
-                              M ? "bg-brand/15 text-brand dark:bg-brand/25 dark:text-indigo-200" : "bg-muted text-fg-muted"
+                              L ? "bg-brand/15 text-brand dark:bg-brand/25 dark:text-indigo-200" : "bg-muted text-fg-muted"
                             ),
-                            children: k.badge
+                            children: z.badge
                           }
-                        ) : /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center", children: k.badge })),
-                        k.closable && f && /* @__PURE__ */ e(
+                        ) : /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center", children: z.badge })),
+                        z.closable && m && /* @__PURE__ */ e(
                           "span",
                           {
                             role: "button",
                             tabIndex: -1,
                             "aria-label": "关闭页签",
-                            onClick: (B) => {
-                              B.stopPropagation(), f(k.value);
+                            onClick: (O) => {
+                              O.stopPropagation(), m(z.value);
                             },
                             className: "-mr-1 inline-flex h-4 w-4 items-center justify-center rounded hover:bg-muted hover:text-fg",
                             children: /* @__PURE__ */ e(le, { size: 11 })
@@ -6801,7 +6823,7 @@ function ui({
                         )
                       ]
                     },
-                    k.value
+                    z.value
                   );
                 }),
                 l && u && /* @__PURE__ */ e(
@@ -6851,68 +6873,98 @@ function mi({
   onValueChange: a,
   size: i,
   block: o = !1,
-  className: d
+  ariaLabel: d,
+  className: l
 }) {
-  var x;
-  const l = ae(), u = i ?? l.size, [f, p] = C(n ?? ((x = t[0]) == null ? void 0 : x.value) ?? ""), m = s ?? f, b = W({}), [v, w] = C({
+  var D;
+  const u = ae(), m = i ?? u.size, [p, f] = C(n ?? ((D = t[0]) == null ? void 0 : D.value) ?? ""), b = s ?? p, v = W(null), w = W({}), [h, g] = C({
     left: 0,
     width: 0,
     ready: !1
-  }), h = () => {
-    const y = b.current[m];
-    y && w({ left: y.offsetLeft, width: y.offsetWidth, ready: !0 });
+  }), x = () => {
+    const y = w.current[b];
+    !y || y.offsetWidth === 0 || g(
+      (N) => N.ready && N.left === y.offsetLeft && N.width === y.offsetWidth ? N : { left: y.offsetLeft, width: y.offsetWidth, ready: !0 }
+    );
   };
   Ht(() => {
-    h();
-  }, [m, t.length, u, o]), se(() => (window.addEventListener("resize", h), () => window.removeEventListener("resize", h)), [m]);
-  const g = (y) => {
-    s === void 0 && p(y), a == null || a(y);
+    x();
+  }, [b, t.length, m, o]), se(() => {
+    x(), window.addEventListener("resize", x);
+    let y = null;
+    if (typeof ResizeObserver < "u") {
+      y = new ResizeObserver(x), v.current && y.observe(v.current);
+      const N = w.current[b];
+      N && y.observe(N);
+    }
+    return () => {
+      window.removeEventListener("resize", x), y == null || y.disconnect();
+    };
+  }, [b, t.length, m, o]);
+  const k = (y) => {
+    s === void 0 && f(y), a == null || a(y);
   };
   return /* @__PURE__ */ r(
     "div",
     {
+      ref: v,
       role: "radiogroup",
+      "aria-label": d,
       className: c(
         "relative inline-flex items-center border border-line bg-muted/90 shadow-tk-inset",
-        Ja[u],
+        Ja[m],
         o && "flex w-full",
-        d
+        l
       ),
       children: [
-        v.ready && /* @__PURE__ */ e(
+        h.ready && /* @__PURE__ */ e(
           "span",
           {
             "aria-hidden": "true",
-            style: { transform: `translateX(${v.left - 3}px)`, width: v.width },
+            style: { transform: `translateX(${h.left - 3}px)`, width: h.width },
             className: c(
               "pointer-events-none absolute bottom-[3px] left-[3px] top-[3px] bg-surface shadow-tk-bevel dark:shadow-tk-dark-bevel transition-all duration-[260ms] ease-[cubic-bezier(0.34,1.32,0.64,1)]",
-              u === "sm" ? "rounded-[6px]" : u === "lg" ? "rounded-[9px]" : "rounded-[7px]"
+              m === "sm" ? "rounded-[6px]" : m === "lg" ? "rounded-[9px]" : "rounded-[7px]"
             )
           }
         ),
         t.map((y) => {
-          const D = y.value === m;
+          const N = y.value === b, E = !!y.icon && !y.label && y.badge === void 0;
           return /* @__PURE__ */ r(
             "button",
             {
-              ref: (N) => {
-                b.current[y.value] = N;
+              ref: (I) => {
+                w.current[y.value] = I;
               },
               type: "button",
               role: "radio",
-              "aria-checked": D,
+              "aria-checked": N,
+              "aria-label": y.ariaLabel,
+              title: y.title,
+              "data-testid": y.testId,
               disabled: y.disabled,
-              onClick: () => g(y.value),
+              onClick: () => k(y.value),
               className: c(
-                "relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-all duration-150 active:scale-[0.96]",
-                el[u],
+                "relative z-10 inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-all duration-150 active:scale-[0.96]",
+                el[m],
+                E && "!px-2",
                 o && "flex-1",
-                D ? "text-fg" : "text-fg-muted hover:text-fg",
+                N ? "text-fg" : "text-fg-muted hover:text-fg",
                 y.disabled && "cursor-not-allowed opacity-45"
               ),
               children: [
                 y.icon && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center", children: y.icon }),
-                /* @__PURE__ */ e("span", { children: y.label })
+                y.label !== void 0 && y.label !== null && /* @__PURE__ */ e("span", { children: y.label }),
+                y.badge !== void 0 && y.badge !== null && /* @__PURE__ */ e(
+                  "span",
+                  {
+                    className: c(
+                      "inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums leading-4",
+                      N ? "bg-brand-soft text-brand dark:bg-brand/25 dark:text-indigo-200" : "bg-line/80 text-fg-muted"
+                    ),
+                    children: y.badge
+                  }
+                )
               ]
             },
             y.value
@@ -6932,8 +6984,8 @@ function fi({
   const o = ae(), d = a ?? o.size, [l, u] = C(!1), p = !l && n !== void 0 && n >= 3 && t.length > n ? [
     { item: t[0], key: "0" },
     { ellipsis: !0, key: "ellipsis" },
-    ...t.slice(-(n - 1)).map((m, b) => ({ item: m, key: `tail-${b}` }))
-  ] : t.map((m, b) => ({ item: m, key: String(b) }));
+    ...t.slice(-(n - 1)).map((f, b) => ({ item: f, key: `tail-${b}` }))
+  ] : t.map((f, b) => ({ item: f, key: String(b) }));
   return /* @__PURE__ */ e(
     "nav",
     {
@@ -6943,11 +6995,11 @@ function fi({
         d === "sm" ? "text-xs" : d === "lg" ? "text-sm" : "text-[13px]",
         i
       ),
-      children: p.map((m, b) => {
+      children: p.map((f, b) => {
         const v = b === p.length - 1;
         return /* @__PURE__ */ r("span", { className: "inline-flex items-center gap-1.5", children: [
           b > 0 && /* @__PURE__ */ e("span", { className: "text-fg-dim", children: s ?? /* @__PURE__ */ e(qe, { size: 13 }) }),
-          m.ellipsis ? /* @__PURE__ */ e(
+          f.ellipsis ? /* @__PURE__ */ e(
             "button",
             {
               type: "button",
@@ -6956,33 +7008,33 @@ function fi({
               className: "inline-flex h-5 w-5 items-center justify-center rounded text-fg-muted hover:bg-muted hover:text-fg",
               children: /* @__PURE__ */ e(gn, { size: 13 })
             }
-          ) : m.item ? v ? /* @__PURE__ */ r("span", { className: "inline-flex items-center gap-1 font-semibold text-fg", children: [
-            m.item.icon,
-            m.item.label
-          ] }) : m.item.href ? /* @__PURE__ */ r(
+          ) : f.item ? v ? /* @__PURE__ */ r("span", { className: "inline-flex items-center gap-1 font-semibold text-fg", children: [
+            f.item.icon,
+            f.item.label
+          ] }) : f.item.href ? /* @__PURE__ */ r(
             "a",
             {
-              href: m.item.href,
-              onClick: m.item.onClick,
+              href: f.item.href,
+              onClick: f.item.onClick,
               className: "inline-flex items-center gap-1 text-fg-muted transition hover:text-fg",
               children: [
-                m.item.icon,
-                m.item.label
+                f.item.icon,
+                f.item.label
               ]
             }
           ) : /* @__PURE__ */ r(
             "button",
             {
               type: "button",
-              onClick: m.item.onClick,
+              onClick: f.item.onClick,
               className: "inline-flex items-center gap-1 text-fg-muted transition hover:text-fg",
               children: [
-                m.item.icon,
-                m.item.label
+                f.item.icon,
+                f.item.label
               ]
             }
           ) : null
-        ] }, m.key);
+        ] }, f.key);
       })
     }
   );
@@ -6996,8 +7048,8 @@ function bi({
   className: o
 }) {
   const d = ae(), l = n ?? d.size, u = l === "sm" ? "h-6 w-6 text-[11px]" : l === "lg" ? "h-9 w-9 text-sm" : "h-7 w-7 text-xs";
-  return a === "vertical" ? /* @__PURE__ */ e("ol", { className: c("flex flex-col", o), children: t.map((f, p) => {
-    const m = f.status ?? (p < s ? "finish" : p === s ? "process" : "wait"), b = p === t.length - 1;
+  return a === "vertical" ? /* @__PURE__ */ e("ol", { className: c("flex flex-col", o), children: t.map((m, p) => {
+    const f = m.status ?? (p < s ? "finish" : p === s ? "process" : "wait"), b = p === t.length - 1;
     return /* @__PURE__ */ r("li", { className: "flex gap-3", children: [
       /* @__PURE__ */ r("div", { className: "flex flex-col items-center", children: [
         /* @__PURE__ */ e(
@@ -7010,12 +7062,12 @@ function bi({
               "inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-bold tabular-nums transition-all",
               i ? "cursor-pointer hover:scale-105" : "cursor-default",
               u,
-              m === "finish" && "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-              m === "process" && "scale-105 border-brand bg-brand text-brand-foreground shadow-tk-brand animate-tk-step-pulse",
-              m === "error" && "border-red-500 bg-red-500/15 text-red-600 dark:text-red-400",
-              m === "wait" && "border-line-strong bg-surface text-fg-muted"
+              f === "finish" && "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+              f === "process" && "scale-105 border-brand bg-brand text-brand-foreground shadow-tk-brand animate-tk-step-pulse",
+              f === "error" && "border-red-500 bg-red-500/15 text-red-600 dark:text-red-400",
+              f === "wait" && "border-line-strong bg-surface text-fg-muted"
             ),
-            children: m === "finish" ? /* @__PURE__ */ e(
+            children: f === "finish" ? /* @__PURE__ */ e(
               ke,
               {
                 size: l === "sm" ? 12 : l === "lg" ? 16 : 14,
@@ -7023,7 +7075,7 @@ function bi({
                 className: "animate-tk-check-pop"
               },
               `v-check-${p}`
-            ) : m === "error" ? /* @__PURE__ */ e(
+            ) : f === "error" ? /* @__PURE__ */ e(
               le,
               {
                 size: l === "sm" ? 12 : l === "lg" ? 16 : 14,
@@ -7040,7 +7092,7 @@ function bi({
             "aria-hidden": "true",
             className: c(
               "absolute inset-0 origin-top rounded-full bg-emerald-500/80 transition-transform duration-300 ease-out",
-              m === "finish" ? "scale-y-100" : "scale-y-0"
+              f === "finish" ? "scale-y-100" : "scale-y-0"
             )
           }
         ) })
@@ -7052,16 +7104,16 @@ function bi({
             className: c(
               "font-semibold",
               l === "sm" ? "text-xs leading-6" : l === "lg" ? "text-sm leading-9" : "text-[13px] leading-7",
-              m === "process" ? "text-fg" : m === "error" ? "text-red-600 dark:text-red-400" : m === "finish" ? "text-fg-secondary" : "text-fg-muted"
+              f === "process" ? "text-fg" : f === "error" ? "text-red-600 dark:text-red-400" : f === "finish" ? "text-fg-secondary" : "text-fg-muted"
             ),
-            children: f.title
+            children: m.title
           }
         ),
-        f.description && /* @__PURE__ */ e("p", { className: "text-xs leading-relaxed text-fg-muted", children: f.description })
+        m.description && /* @__PURE__ */ e("p", { className: "text-xs leading-relaxed text-fg-muted", children: m.description })
       ] })
     ] }, p);
-  }) }) : /* @__PURE__ */ e("ol", { className: c("flex w-full items-start gap-2", o), children: t.map((f, p) => {
-    const m = f.status ?? (p < s ? "finish" : p === s ? "process" : "wait"), b = p === t.length - 1;
+  }) }) : /* @__PURE__ */ e("ol", { className: c("flex w-full items-start gap-2", o), children: t.map((m, p) => {
+    const f = m.status ?? (p < s ? "finish" : p === s ? "process" : "wait"), b = p === t.length - 1;
     return /* @__PURE__ */ e("li", { className: c("flex items-start", b ? "shrink-0" : "min-w-0 flex-1"), children: /* @__PURE__ */ r("div", { className: "flex min-w-0 flex-1 flex-col", children: [
       /* @__PURE__ */ r("div", { className: "flex items-center gap-2.5", children: [
         /* @__PURE__ */ e(
@@ -7074,12 +7126,12 @@ function bi({
               "inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-bold tabular-nums transition-all",
               i ? "cursor-pointer hover:scale-105" : "cursor-default",
               u,
-              m === "finish" && "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-              m === "process" && "scale-105 border-brand bg-brand text-brand-foreground shadow-tk-brand animate-tk-step-pulse",
-              m === "error" && "border-red-500 bg-red-500/15 text-red-600 dark:text-red-400",
-              m === "wait" && "border-line-strong bg-surface text-fg-muted"
+              f === "finish" && "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+              f === "process" && "scale-105 border-brand bg-brand text-brand-foreground shadow-tk-brand animate-tk-step-pulse",
+              f === "error" && "border-red-500 bg-red-500/15 text-red-600 dark:text-red-400",
+              f === "wait" && "border-line-strong bg-surface text-fg-muted"
             ),
-            children: m === "finish" ? /* @__PURE__ */ e(
+            children: f === "finish" ? /* @__PURE__ */ e(
               ke,
               {
                 size: l === "sm" ? 12 : l === "lg" ? 16 : 14,
@@ -7087,7 +7139,7 @@ function bi({
                 className: "animate-tk-check-pop"
               },
               `h-check-${p}`
-            ) : m === "error" ? /* @__PURE__ */ e(
+            ) : f === "error" ? /* @__PURE__ */ e(
               le,
               {
                 size: l === "sm" ? 12 : l === "lg" ? 16 : 14,
@@ -7104,9 +7156,9 @@ function bi({
             className: c(
               "whitespace-nowrap font-semibold leading-none transition-colors duration-200",
               l === "sm" ? "text-xs" : l === "lg" ? "text-sm" : "text-[13px]",
-              m === "process" ? "text-fg" : m === "error" ? "text-red-600 dark:text-red-400" : m === "finish" ? "text-fg-secondary" : "text-fg-muted"
+              f === "process" ? "text-fg" : f === "error" ? "text-red-600 dark:text-red-400" : f === "finish" ? "text-fg-secondary" : "text-fg-muted"
             ),
-            children: f.title
+            children: m.title
           }
         ),
         !b && /* @__PURE__ */ e("div", { className: "relative mx-1.5 h-[2px] flex-1 overflow-hidden rounded-full bg-line", children: /* @__PURE__ */ e(
@@ -7115,19 +7167,19 @@ function bi({
             "aria-hidden": "true",
             className: c(
               "absolute inset-0 origin-left rounded-full bg-emerald-500/80 transition-transform duration-300 ease-out",
-              m === "finish" ? "scale-x-100" : "scale-x-0"
+              f === "finish" ? "scale-x-100" : "scale-x-0"
             )
           }
         ) })
       ] }),
-      f.description && /* @__PURE__ */ e(
+      m.description && /* @__PURE__ */ e(
         "p",
         {
           className: c(
             "mt-1.5 pr-3 text-xs leading-relaxed text-fg-muted",
             l === "sm" ? "pl-[34px]" : l === "lg" ? "pl-[46px]" : "pl-[38px]"
           ),
-          children: f.description
+          children: m.description
         }
       )
     ] }) }, p);
@@ -7191,8 +7243,8 @@ function wi({
 }) {
   const [i, o] = C(s), d = (l) => {
     o((u) => {
-      const f = u.includes(l);
-      return n ? f ? [] : [l] : f ? u.filter((p) => p !== l) : [...u, l];
+      const m = u.includes(l);
+      return n ? m ? [] : [l] : m ? u.filter((p) => p !== l) : [...u, l];
     });
   };
   return /* @__PURE__ */ e("div", { className: c("divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface", a), children: t.map((l) => {
@@ -7243,28 +7295,28 @@ function ki({
   onSelect: d,
   checkedKeys: l,
   onCheck: u,
-  className: f
+  className: m
 }) {
-  const [p, m] = C(i), [b, v] = C(o), [w, h] = C(l ?? []), [g, x] = C(""), y = g.trim().toLowerCase(), D = (I) => {
-    if (!y) return I;
-    const k = [];
-    for (const M of I) {
-      const U = M.children ? D(M.children) : [];
-      (String(M.title ?? "").toLowerCase().includes(y) || U.length > 0) && k.push({ ...M, children: U.length > 0 ? U : M.children });
+  const [p, f] = C(i), [b, v] = C(o), [w, h] = C(l ?? []), [g, x] = C(""), k = g.trim().toLowerCase(), D = (T) => {
+    if (!k) return T;
+    const z = [];
+    for (const L of T) {
+      const U = L.children ? D(L.children) : [];
+      (String(L.title ?? "").toLowerCase().includes(k) || U.length > 0) && z.push({ ...L, children: U.length > 0 ? U : L.children });
     }
-    return k;
-  }, N = D(t), z = o ?? b, E = l ?? w, T = (I) => m((k) => k.includes(I) ? k.filter((M) => M !== I) : [...k, I]), L = (I) => {
-    const k = E.includes(I) ? E.filter((M) => M !== I) : [...E, I];
-    l === void 0 && h(k), u == null || u(k);
-  }, A = (I, k = 0) => /* @__PURE__ */ e("ul", { className: c(k > 0 && "ml-3.5 border-l border-line pl-2.5", "space-y-0.5"), children: I.map((M) => {
-    var _;
-    const U = !!((_ = M.children) != null && _.length), B = !!y || p.includes(M.key), H = z === M.key;
+    return z;
+  }, y = D(t), N = o ?? b, E = l ?? w, I = (T) => f((z) => z.includes(T) ? z.filter((L) => L !== T) : [...z, T]), M = (T) => {
+    const z = E.includes(T) ? E.filter((L) => L !== T) : [...E, T];
+    l === void 0 && h(z), u == null || u(z);
+  }, A = (T, z = 0) => /* @__PURE__ */ e("ul", { className: c(z > 0 && "ml-3.5 border-l border-line pl-2.5", "space-y-0.5"), children: T.map((L) => {
+    var $;
+    const U = !!(($ = L.children) != null && $.length), O = !!k || p.includes(L.key), H = N === L.key;
     return /* @__PURE__ */ r("li", { children: [
       /* @__PURE__ */ r(
         "div",
         {
           onClick: () => {
-            o === void 0 && v(M.key), d == null || d(M);
+            o === void 0 && v(L.key), d == null || d(L);
           },
           className: c(
             "group flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[13px] transition-colors",
@@ -7275,16 +7327,16 @@ function ki({
               "button",
               {
                 type: "button",
-                "aria-label": B ? "收起" : "展开",
+                "aria-label": O ? "收起" : "展开",
                 onClick: (j) => {
-                  j.stopPropagation(), T(M.key);
+                  j.stopPropagation(), I(L.key);
                 },
                 className: "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-fg-dim hover:bg-black/5 hover:text-fg dark:hover:bg-white/10",
                 children: /* @__PURE__ */ e(
                   qe,
                   {
                     size: 13,
-                    className: c("transition-transform duration-150", B && "rotate-90")
+                    className: c("transition-transform duration-150", O && "rotate-90")
                   }
                 )
               }
@@ -7293,41 +7345,41 @@ function ki({
               xt,
               {
                 size: "sm",
-                checked: E.includes(M.key),
-                onChange: () => L(M.key)
+                checked: E.includes(L.key),
+                onChange: () => M(L.key)
               }
             ) }),
-            /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 text-fg-muted", children: M.icon ?? (U ? B ? /* @__PURE__ */ e(wn, { size: 15 }) : /* @__PURE__ */ e(kn, { size: 15 }) : /* @__PURE__ */ e(vn, { size: 14 })) }),
-            /* @__PURE__ */ e("span", { className: "min-w-0 flex-1 truncate", children: M.title }),
-            M.extra && /* @__PURE__ */ e(
+            /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 text-fg-muted", children: L.icon ?? (U ? O ? /* @__PURE__ */ e(wn, { size: 15 }) : /* @__PURE__ */ e(kn, { size: 15 }) : /* @__PURE__ */ e(vn, { size: 14 })) }),
+            /* @__PURE__ */ e("span", { className: "min-w-0 flex-1 truncate", children: L.title }),
+            L.extra && /* @__PURE__ */ e(
               "span",
               {
                 onClick: (j) => j.stopPropagation(),
                 className: "ml-auto inline-flex shrink-0 items-center opacity-0 transition group-hover:opacity-100",
-                children: M.extra
+                children: L.extra
               }
             )
           ]
         }
       ),
-      U && B && A(M.children, k + 1)
-    ] }, M.key);
+      U && O && A(L.children, z + 1)
+    ] }, L.key);
   }) });
-  return /* @__PURE__ */ r("div", { className: c("select-none space-y-2", f), children: [
+  return /* @__PURE__ */ r("div", { className: c("select-none space-y-2", m), children: [
     n && /* @__PURE__ */ r("div", { className: "flex h-8 items-center gap-2 rounded-lg border border-line-strong bg-surface px-2.5 text-xs shadow-tk-inset focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15", children: [
       /* @__PURE__ */ e(ut, { size: 13, className: "shrink-0 text-fg-muted" }),
       /* @__PURE__ */ e(
         "input",
         {
           value: g,
-          onChange: (I) => x(I.target.value),
+          onChange: (T) => x(T.target.value),
           placeholder: a,
           className: "w-full min-w-0 border-0 bg-transparent text-fg outline-none placeholder:text-fg-dim"
         }
       ),
       g && /* @__PURE__ */ e("button", { type: "button", onClick: () => x(""), "aria-label": "清空过滤", className: "text-fg-muted hover:text-fg", children: /* @__PURE__ */ e(le, { size: 12 }) })
     ] }),
-    N.length === 0 ? /* @__PURE__ */ e("div", { className: "py-5 text-center text-xs text-fg-muted", children: "无匹配目录节点" }) : A(N)
+    y.length === 0 ? /* @__PURE__ */ e("div", { className: "py-5 text-center text-xs text-fg-muted", children: "无匹配目录节点" }) : A(y)
   ] });
 }
 function Ni({
@@ -7340,76 +7392,76 @@ function Ni({
   hint: d = "支持拖拽或点击选择文件",
   onChange: l,
   onError: u,
-  className: f
+  className: m
 }) {
-  const p = W(null), [m, b] = C([]), [v, w] = C(!1), [h, g] = C(null), x = W(m);
-  x.current = m, se(() => () => {
-    x.current.forEach((z) => {
-      z.isBlobUrl && z.previewUrl && URL.revokeObjectURL(z.previewUrl);
+  const p = W(null), [f, b] = C([]), [v, w] = C(!1), [h, g] = C(null), x = W(f);
+  x.current = f, se(() => () => {
+    x.current.forEach((N) => {
+      N.isBlobUrl && N.previewUrl && URL.revokeObjectURL(N.previewUrl);
     });
   }, []);
-  const y = (z) => {
-    if (i || !z || z.length === 0) return;
+  const k = (N) => {
+    if (i || !N || N.length === 0) return;
     g(null);
-    const T = Array.from(z).filter((A) => {
+    const I = Array.from(N).filter((A) => {
       if (n && A.size > n * 1024 * 1024) {
-        const I = `${A.name} 超过最大限制 ${n}MB`;
-        return g(I), u == null || u(I), !1;
+        const T = `${A.name} 超过最大限制 ${n}MB`;
+        return g(T), u == null || u(T), !1;
       }
       return !0;
     });
-    if (T.length === 0) return;
-    const L = T.map((A) => {
-      const I = A.type.startsWith("image/");
+    if (I.length === 0) return;
+    const M = I.map((A) => {
+      const T = A.type.startsWith("image/");
       return {
         uid: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
         name: A.name,
         size: A.size,
-        previewUrl: I ? URL.createObjectURL(A) : void 0,
-        isBlobUrl: I
+        previewUrl: T ? URL.createObjectURL(A) : void 0,
+        isBlobUrl: T
       };
     });
     b((A) => {
       if (!t) {
-        A.forEach((M) => M.isBlobUrl && M.previewUrl && URL.revokeObjectURL(M.previewUrl));
-        const k = L.slice(0, 1);
-        return l == null || l(k), k;
+        A.forEach((L) => L.isBlobUrl && L.previewUrl && URL.revokeObjectURL(L.previewUrl));
+        const z = M.slice(0, 1);
+        return l == null || l(z), z;
       }
-      let I = [...A, ...L];
-      if (a && I.length > a) {
-        const k = `最多上传 ${a} 个文件`;
-        g(k), u == null || u(k), I = I.slice(0, a);
+      let T = [...A, ...M];
+      if (a && T.length > a) {
+        const z = `最多上传 ${a} 个文件`;
+        g(z), u == null || u(z), T = T.slice(0, a);
       }
-      return l == null || l(I), I;
+      return l == null || l(T), T;
     });
-  }, D = (z) => {
+  }, D = (N) => {
     b((E) => {
-      const T = E.find((A) => A.uid === z);
-      T != null && T.isBlobUrl && T.previewUrl && URL.revokeObjectURL(T.previewUrl);
-      const L = E.filter((A) => A.uid !== z);
-      return l == null || l(L), L;
+      const I = E.find((A) => A.uid === N);
+      I != null && I.isBlobUrl && I.previewUrl && URL.revokeObjectURL(I.previewUrl);
+      const M = E.filter((A) => A.uid !== N);
+      return l == null || l(M), M;
     });
-  }, N = (z) => z < 1024 ? `${z} B` : z < 1024 * 1024 ? `${(z / 1024).toFixed(1)} KB` : `${(z / 1024 / 1024).toFixed(1)} MB`;
-  return /* @__PURE__ */ r("div", { className: c("flex flex-col gap-3", f), children: [
+  }, y = (N) => N < 1024 ? `${N} B` : N < 1024 * 1024 ? `${(N / 1024).toFixed(1)} KB` : `${(N / 1024 / 1024).toFixed(1)} MB`;
+  return /* @__PURE__ */ r("div", { className: c("flex flex-col gap-3", m), children: [
     /* @__PURE__ */ r(
       "div",
       {
         role: "button",
         tabIndex: 0,
         onClick: () => {
-          var z;
-          return !i && ((z = p.current) == null ? void 0 : z.click());
+          var N;
+          return !i && ((N = p.current) == null ? void 0 : N.click());
         },
-        onKeyDown: (z) => {
+        onKeyDown: (N) => {
           var E;
-          return !i && (z.key === "Enter" || z.key === " ") && ((E = p.current) == null ? void 0 : E.click());
+          return !i && (N.key === "Enter" || N.key === " ") && ((E = p.current) == null ? void 0 : E.click());
         },
-        onDragOver: (z) => {
-          i || (z.preventDefault(), w(!0));
+        onDragOver: (N) => {
+          i || (N.preventDefault(), w(!0));
         },
         onDragLeave: () => w(!1),
-        onDrop: (z) => {
-          i || (z.preventDefault(), w(!1), y(z.dataTransfer.files));
+        onDrop: (N) => {
+          i || (N.preventDefault(), w(!1), k(N.dataTransfer.files));
         },
         className: c(
           "flex min-h-[116px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-5 text-center transition-all",
@@ -7434,8 +7486,8 @@ function Ni({
               disabled: i,
               multiple: t,
               accept: s,
-              onChange: (z) => {
-                y(z.target.files), z.target.value = "";
+              onChange: (N) => {
+                k(N.target.files), N.target.value = "";
               }
             }
           )
@@ -7443,26 +7495,26 @@ function Ni({
       }
     ),
     h && /* @__PURE__ */ e("p", { className: "text-xs font-medium text-red-600 dark:text-red-400", children: h }),
-    m.length > 0 && /* @__PURE__ */ e("div", { className: c(o === "picture" ? "grid grid-cols-3 gap-2.5 sm:grid-cols-4" : "space-y-1.5"), children: m.map(
-      (z) => o === "picture" && z.previewUrl ? /* @__PURE__ */ r(
+    f.length > 0 && /* @__PURE__ */ e("div", { className: c(o === "picture" ? "grid grid-cols-3 gap-2.5 sm:grid-cols-4" : "space-y-1.5"), children: f.map(
+      (N) => o === "picture" && N.previewUrl ? /* @__PURE__ */ r(
         "div",
         {
           className: "group relative aspect-square overflow-hidden rounded-xl border border-line bg-subtle",
           children: [
-            /* @__PURE__ */ e("img", { src: z.previewUrl, alt: z.name, className: "h-full w-full object-cover" }),
+            /* @__PURE__ */ e("img", { src: N.previewUrl, alt: N.name, className: "h-full w-full object-cover" }),
             /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
-                "aria-label": `移除 ${z.name}`,
-                onClick: () => D(z.uid),
+                "aria-label": `移除 ${N.name}`,
+                onClick: () => D(N.uid),
                 className: "absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black/65 text-white opacity-0 transition group-hover:opacity-100",
                 children: /* @__PURE__ */ e(Ot, { size: 12 })
               }
             )
           ]
         },
-        z.uid
+        N.uid
       ) : /* @__PURE__ */ r(
         "div",
         {
@@ -7470,27 +7522,27 @@ function Ni({
           children: [
             /* @__PURE__ */ r("div", { className: "flex min-w-0 items-center gap-2", children: [
               /* @__PURE__ */ e(vn, { size: 14, className: "shrink-0 text-fg-muted" }),
-              /* @__PURE__ */ e("span", { className: "truncate font-medium text-fg", children: z.name }),
-              /* @__PURE__ */ e("span", { className: "shrink-0 tabular-nums text-fg-dim", children: N(z.size) })
+              /* @__PURE__ */ e("span", { className: "truncate font-medium text-fg", children: N.name }),
+              /* @__PURE__ */ e("span", { className: "shrink-0 tabular-nums text-fg-dim", children: y(N.size) })
             ] }),
             /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
-                "aria-label": `移除 ${z.name}`,
-                onClick: () => D(z.uid),
+                "aria-label": `移除 ${N.name}`,
+                onClick: () => D(N.uid),
                 className: "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/15 dark:hover:text-red-400",
                 children: /* @__PURE__ */ e(Ot, { size: 13 })
               }
             )
           ]
         },
-        z.uid
+        N.uid
       )
     ) })
   ] });
 }
-const Rn = {
+const Bn = {
   sm: "h-7 w-7 text-[11px]",
   md: "h-9 w-9 text-xs",
   lg: "h-11 w-11 text-sm"
@@ -7508,7 +7560,7 @@ function Gt({
     {
       className: c(
         "relative inline-flex shrink-0 items-center justify-center rounded-full border-2 border-surface bg-brand font-bold text-brand-foreground select-none",
-        Rn[d],
+        Bn[d],
         i
       ),
       children: [
@@ -7540,7 +7592,7 @@ function zi({
       {
         className: c(
           "inline-flex items-center justify-center rounded-full border-2 border-surface bg-muted font-bold text-fg-secondary",
-          Rn[i]
+          Bn[i]
         ),
         children: [
           "+",
@@ -7561,13 +7613,13 @@ function ji({
   sparkline: l,
   className: u
 }) {
-  const f = (() => {
+  const m = (() => {
     if (!l || l.length < 2) return null;
-    const m = 88, b = 32, v = Math.min(...l), h = Math.max(...l) - v || 1, x = l.map((D, N) => {
-      const z = N / (l.length - 1) * m, E = b - 4 - (D - v) / h * (b - 8);
-      return [z, E];
-    }).map(([D, N], z) => `${z === 0 ? "M" : "L"}${D.toFixed(1)},${N.toFixed(1)}`).join(" "), y = `${x} L${m},${b} L0,${b} Z`;
-    return { line: x, area: y, w: m, h: b };
+    const f = 88, b = 32, v = Math.min(...l), h = Math.max(...l) - v || 1, x = l.map((D, y) => {
+      const N = y / (l.length - 1) * f, E = b - 4 - (D - v) / h * (b - 8);
+      return [N, E];
+    }).map(([D, y], N) => `${N === 0 ? "M" : "L"}${D.toFixed(1)},${y.toFixed(1)}`).join(" "), k = `${x} L${f},${b} L0,${b} Z`;
+    return { line: x, area: k, w: f, h: b };
   })(), p = o === "danger" ? "text-red-500" : o === "neutral" ? "text-fg-muted" : "text-brand";
   return /* @__PURE__ */ r("div", { className: c("tk-surface rounded-2xl p-4 transition-colors", u), children: [
     /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2 text-xs font-semibold text-fg-muted", children: [
@@ -7580,17 +7632,17 @@ function ji({
         /* @__PURE__ */ e("span", { children: s }),
         a && /* @__PURE__ */ e("span", { className: "text-xs font-semibold text-fg-muted", children: a })
       ] }),
-      f && /* @__PURE__ */ r(
+      m && /* @__PURE__ */ r(
         "svg",
         {
-          width: f.w,
-          height: f.h,
-          viewBox: `0 0 ${f.w} ${f.h}`,
+          width: m.w,
+          height: m.h,
+          viewBox: `0 0 ${m.w} ${m.h}`,
           className: c("shrink-0 overflow-visible", p),
           "aria-hidden": "true",
           children: [
-            /* @__PURE__ */ e("path", { d: f.area, fill: "currentColor", fillOpacity: 0.12 }),
-            /* @__PURE__ */ e("path", { d: f.line, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" })
+            /* @__PURE__ */ e("path", { d: m.area, fill: "currentColor", fillOpacity: 0.12 }),
+            /* @__PURE__ */ e("path", { d: m.line, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" })
           ]
         }
       )
@@ -7616,19 +7668,19 @@ function tl({
   striped: o = !1,
   className: d
 }) {
-  const l = ae(), u = a ?? l.size, f = Math.min(100, Math.max(0, t)), p = {
+  const l = ae(), u = a ?? l.size, m = Math.min(100, Math.max(0, t)), p = {
     brand: "bg-brand",
     success: "bg-emerald-500",
     warning: "bg-amber-500",
     danger: "bg-red-500"
-  }[n], m = {
+  }[n], f = {
     brand: "text-brand",
     success: "text-emerald-500",
     warning: "text-amber-500",
     danger: "text-red-500"
   }[n];
   if (i === "circle") {
-    const v = u === "sm" ? 56 : u === "lg" ? 96 : 74, w = u === "sm" ? 5 : u === "lg" ? 7 : 6, h = (v - w) / 2, g = 2 * Math.PI * h, x = g * (1 - f / 100);
+    const v = u === "sm" ? 56 : u === "lg" ? 96 : 74, w = u === "sm" ? 5 : u === "lg" ? 7 : 6, h = (v - w) / 2, g = 2 * Math.PI * h, x = g * (1 - m / 100);
     return /* @__PURE__ */ r("div", { className: c("inline-flex flex-col items-center gap-1.5", d), children: [
       /* @__PURE__ */ r("div", { className: "relative inline-flex items-center justify-center", style: { width: v, height: v }, children: [
         /* @__PURE__ */ r("svg", { width: v, height: v, className: "-rotate-90", children: [
@@ -7654,12 +7706,12 @@ function tl({
               strokeDasharray: g,
               strokeDashoffset: x,
               strokeLinecap: "round",
-              className: c("stroke-current transition-all duration-300", m)
+              className: c("stroke-current transition-all duration-300", f)
             }
           )
         ] }),
         /* @__PURE__ */ r("span", { className: "absolute font-mono text-xs font-bold tabular-nums text-fg", children: [
-          f,
+          m,
           "%"
         ] })
       ] }),
@@ -7671,7 +7723,7 @@ function tl({
     s !== void 0 && /* @__PURE__ */ r("div", { className: "flex items-center justify-between text-xs", children: [
       /* @__PURE__ */ e("span", { className: "font-medium text-fg-secondary", children: s }),
       /* @__PURE__ */ r("span", { className: "font-mono font-semibold tabular-nums text-fg-muted", children: [
-        f,
+        m,
         "%"
       ] })
     ] }),
@@ -7683,7 +7735,7 @@ function tl({
           p,
           o && "tk-progress-striped animate-tk-stripe"
         ),
-        style: { width: `${f}%` }
+        style: { width: `${m}%` }
       }
     ) })
   ] });
@@ -7743,7 +7795,7 @@ function Di({
   banner: d = !1,
   className: l
 }) {
-  const [u, f] = C(!1);
+  const [u, m] = C(!1);
   if (u) return null;
   const p = rl[t];
   return /* @__PURE__ */ r(
@@ -7769,7 +7821,7 @@ function Di({
             type: "button",
             "aria-label": "关闭提示",
             onClick: () => {
-              f(!0), o == null || o();
+              m(!0), o == null || o();
             },
             className: "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10",
             children: /* @__PURE__ */ e(le, { size: 14 })
@@ -7894,7 +7946,7 @@ const sl = {
   },
   credits: {
     ring: "bg-brand/12 text-brand ring-brand/25",
-    icon: /* @__PURE__ */ e(Be, { size: 28 })
+    icon: /* @__PURE__ */ e(Re, { size: 28 })
   }
 };
 function al({
@@ -7989,25 +8041,25 @@ function Ti({
   images: n,
   initialIndex: a = 0
 }) {
-  const [i, o] = C(a), [d, l] = C(1), [u, f] = C(0);
+  const [i, o] = C(a), [d, l] = C(1), [u, m] = C(0);
   if (se(() => {
-    t && (o(a), l(1), f(0));
+    t && (o(a), l(1), m(0));
   }, [a, t]), se(() => {
     if (!t) return;
     const b = (v) => {
-      v.key === "Escape" ? s() : v.key === "ArrowLeft" && n.length > 1 ? (o((w) => (w - 1 + n.length) % n.length), l(1), f(0)) : v.key === "ArrowRight" && n.length > 1 && (o((w) => (w + 1) % n.length), l(1), f(0));
+      v.key === "Escape" ? s() : v.key === "ArrowLeft" && n.length > 1 ? (o((w) => (w - 1 + n.length) % n.length), l(1), m(0)) : v.key === "ArrowRight" && n.length > 1 && (o((w) => (w + 1) % n.length), l(1), m(0));
     };
     return document.addEventListener("keydown", b), () => document.removeEventListener("keydown", b);
   }, [n.length, s, t]), !t || n.length === 0 || typeof document > "u") return null;
-  const p = n[i] ?? n[0], m = ge(null);
+  const p = n[i] ?? n[0], f = ge(null);
   return xe(
     /* @__PURE__ */ r(
       "div",
       {
-        "data-theme": m.isDark ? "dark" : "light",
-        style: m.themeStyle,
+        "data-theme": f.isDark ? "dark" : "light",
+        style: f.themeStyle,
         className: c(
-          m.isDark && "dark",
+          f.isDark && "dark",
           "fixed inset-0 z-[9500] flex flex-col items-center justify-center bg-slate-950/88 p-6 backdrop-blur-md animate-tk-fade-in"
         ),
         children: [
@@ -8036,7 +8088,7 @@ function Ti({
                 type: "button",
                 "aria-label": "上一张",
                 onClick: () => {
-                  o((b) => (b - 1 + n.length) % n.length), l(1), f(0);
+                  o((b) => (b - 1 + n.length) % n.length), l(1), m(0);
                 },
                 className: "fixed left-5 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20",
                 children: /* @__PURE__ */ e(Dr, { size: 20 })
@@ -8048,7 +8100,7 @@ function Ti({
                 type: "button",
                 "aria-label": "下一张",
                 onClick: () => {
-                  o((b) => (b + 1) % n.length), l(1), f(0);
+                  o((b) => (b + 1) % n.length), l(1), m(0);
                 },
                 className: "fixed right-5 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20",
                 children: /* @__PURE__ */ e(qe, { size: 20 })
@@ -8096,7 +8148,7 @@ function Ti({
               {
                 type: "button",
                 "aria-label": "旋转 90 度",
-                onClick: () => f((b) => b + 90),
+                onClick: () => m((b) => b + 90),
                 className: "inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15",
                 children: /* @__PURE__ */ e(fs, { size: 15 })
               }
@@ -8125,99 +8177,96 @@ function ir({
   size: d = "md",
   tone: l = "default",
   closeOnBackdrop: u = !0,
-  closeOnEsc: f = !0,
+  closeOnEsc: m = !0,
   mobileSheet: p = !0,
-  footer: m,
+  footer: f,
   children: b,
   className: v,
   bodyClassName: w,
   testId: h
 }) {
-  const g = Me(), { isCompact: x } = lr(), y = p && x;
+  const g = Me(), { isCompact: x } = lr(), k = p && x;
   if (se(() => {
-    if (!t || !f) return;
-    const N = (z) => {
-      z.key === "Escape" && s(!1);
+    if (!t || !m) return;
+    const N = (E) => {
+      E.key === "Escape" && s(!1);
     };
     return document.addEventListener("keydown", N), () => document.removeEventListener("keydown", N);
-  }, [f, t, s]), !t || typeof document > "u") return null;
-  const D = ge(null);
-  return xe(
-    /* @__PURE__ */ r(
-      "div",
-      {
-        "data-theme": D.isDark ? "dark" : "light",
-        style: D.themeStyle,
-        className: c(
-          D.isDark && "dark",
-          "fixed inset-0 z-[5000] flex",
-          y ? "items-end justify-center p-0" : "items-center justify-center p-4"
+  }, [m, t, s]), !t) return null;
+  const D = typeof document < "u" ? ge(null) : { isDark: !1, themeStyle: {} }, y = /* @__PURE__ */ r(
+    "div",
+    {
+      "data-theme": D.isDark ? "dark" : "light",
+      style: D.themeStyle,
+      className: c(
+        D.isDark && "dark",
+        "fixed inset-0 z-[5000] flex",
+        k ? "items-end justify-center p-0" : "items-center justify-center p-4"
+      ),
+      children: [
+        /* @__PURE__ */ e(
+          "div",
+          {
+            "aria-hidden": "true",
+            onClick: () => u && s(!1),
+            className: "fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] animate-tk-fade-in"
+          }
         ),
-        children: [
-          /* @__PURE__ */ e(
-            "div",
-            {
-              "aria-hidden": "true",
-              onClick: () => u && s(!1),
-              className: "fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] animate-tk-fade-in"
-            }
-          ),
-          /* @__PURE__ */ r(
-            "div",
-            {
-              role: "dialog",
-              "aria-modal": "true",
-              "aria-labelledby": !o && n ? g : void 0,
-              "data-testid": h,
-              "data-presentation": y ? "sheet" : "dialog",
-              className: c(
-                "relative z-10 flex w-full flex-col overflow-hidden border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg",
-                y ? "max-h-[88dvh] rounded-t-[22px] rounded-b-none border-b-0 animate-tk-slide-up" : c("rounded-2xl animate-tk-dialog-in", il[d]),
-                v
-              ),
-              children: [
-                y && /* @__PURE__ */ e("div", { className: "flex shrink-0 justify-center pt-2.5 pb-1", children: /* @__PURE__ */ e("span", { className: "h-1 w-9 rounded-full bg-line-strong" }) }),
-                !o && /* @__PURE__ */ r("div", { className: "flex items-start justify-between gap-4 border-b border-line px-5 py-4", children: [
-                  /* @__PURE__ */ r("div", { className: "flex min-w-0 items-start gap-3", children: [
-                    l !== "default" && /* @__PURE__ */ e(
-                      "span",
-                      {
-                        className: c(
-                          "mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
-                          l === "danger" ? "bg-red-500/15 text-red-600 dark:text-red-400" : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                        ),
-                        children: /* @__PURE__ */ e(Ir, { size: 16 })
-                      }
-                    ),
-                    /* @__PURE__ */ r("div", { className: "min-w-0", children: [
-                      /* @__PURE__ */ e("h2", { id: g, className: "text-base font-bold text-fg", children: n }),
-                      a && /* @__PURE__ */ e("p", { className: "mt-1 text-xs text-fg-muted", children: a })
-                    ] })
-                  ] }),
-                  /* @__PURE__ */ r("div", { className: "flex shrink-0 items-center gap-2", children: [
-                    i,
-                    /* @__PURE__ */ e(Ze, { label: "关闭对话框", size: "sm", onClick: () => s(!1), children: /* @__PURE__ */ e(le, { size: 16 }) })
+        /* @__PURE__ */ r(
+          "div",
+          {
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-labelledby": !o && n ? g : void 0,
+            "data-testid": h,
+            "data-presentation": k ? "sheet" : "dialog",
+            className: c(
+              "relative z-10 flex w-full flex-col overflow-hidden border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg",
+              k ? "max-h-[88dvh] rounded-t-[22px] rounded-b-none border-b-0 animate-tk-slide-up" : c("rounded-2xl animate-tk-dialog-in", il[d]),
+              v
+            ),
+            children: [
+              k && /* @__PURE__ */ e("div", { className: "flex shrink-0 justify-center pt-2.5 pb-1", children: /* @__PURE__ */ e("span", { className: "h-1 w-9 rounded-full bg-line-strong" }) }),
+              !o && /* @__PURE__ */ r("div", { className: "flex items-start justify-between gap-4 border-b border-line px-5 py-4", children: [
+                /* @__PURE__ */ r("div", { className: "flex min-w-0 items-start gap-3", children: [
+                  l !== "default" && /* @__PURE__ */ e(
+                    "span",
+                    {
+                      className: c(
+                        "mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
+                        l === "danger" ? "bg-red-500/15 text-red-600 dark:text-red-400" : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                      ),
+                      children: /* @__PURE__ */ e(Ir, { size: 16 })
+                    }
+                  ),
+                  /* @__PURE__ */ r("div", { className: "min-w-0", children: [
+                    /* @__PURE__ */ e("h2", { id: g, className: "text-base font-bold text-fg", children: n }),
+                    a && /* @__PURE__ */ e("p", { className: "mt-1 text-xs text-fg-muted", children: a })
                   ] })
                 ] }),
-                /* @__PURE__ */ e("div", { className: c("max-h-[78vh] overflow-y-auto px-5 py-5 tk-scrollbar", w), children: b }),
-                m && /* @__PURE__ */ e(
-                  "div",
-                  {
-                    className: c(
-                      "flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5",
-                      y && "pb-[max(0.85rem,env(safe-area-inset-bottom))]"
-                    ),
-                    children: m
-                  }
-                )
-              ]
-            }
-          )
-        ]
-      }
-    ),
-    document.body
+                /* @__PURE__ */ r("div", { className: "flex shrink-0 items-center gap-2", children: [
+                  i,
+                  /* @__PURE__ */ e(Ze, { label: "关闭对话框", size: "sm", onClick: () => s(!1), children: /* @__PURE__ */ e(le, { size: 16 }) })
+                ] })
+              ] }),
+              /* @__PURE__ */ e("div", { className: c("max-h-[78vh] overflow-y-auto px-5 py-5 tk-scrollbar", w), children: b }),
+              f && /* @__PURE__ */ e(
+                "div",
+                {
+                  className: c(
+                    "flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5",
+                    k && "pb-[max(0.85rem,env(safe-area-inset-bottom))]"
+                  ),
+                  children: f
+                }
+              )
+            ]
+          }
+        )
+      ]
+    }
   );
+  return typeof document < "u" ? xe(y, document.body) : y;
 }
 function Li({
   open: t = !0,
@@ -8230,26 +8279,26 @@ function Li({
   onClose: l,
   testId: u
 }) {
-  const [f, p] = C(!1);
+  const [m, p] = C(!1);
   return /* @__PURE__ */ e(
     ir,
     {
       open: t,
-      onOpenChange: (b) => !b && !f && l(),
+      onOpenChange: (b) => !b && !m && l(),
       title: s,
       size: "sm",
       tone: o ? "danger" : "default",
       testId: u,
       footer: /* @__PURE__ */ r(oe, { children: [
-        /* @__PURE__ */ e(X, { variant: "secondary", size: "sm", disabled: f, onClick: l, children: i }),
+        /* @__PURE__ */ e(X, { variant: "secondary", size: "sm", disabled: m, onClick: l, children: i }),
         /* @__PURE__ */ e(
           X,
           {
             variant: o ? "danger" : "primary",
             size: "sm",
-            loading: f,
+            loading: m,
             onClick: async () => {
-              if (!f) {
+              if (!m) {
                 p(!0);
                 try {
                   await d(), l();
@@ -8277,23 +8326,23 @@ function Mi({
   cancelLabel: d = "取消",
   maxLength: l = 60,
   onSubmit: u,
-  onClose: f,
+  onClose: m,
   testId: p
 }) {
-  const [m, b] = C(a), [v, w] = C(!1), h = W(null);
+  const [f, b] = C(a), [v, w] = C(!1), h = W(null);
   se(() => {
     t && (b(a), window.setTimeout(() => {
-      var x, y;
-      (x = h.current) == null || x.focus(), (y = h.current) == null || y.select();
+      var x, k;
+      (x = h.current) == null || x.focus(), (k = h.current) == null || k.select();
     }, 20));
   }, [a, t]);
   const g = async (x) => {
     x.preventDefault();
-    const y = m.trim();
-    if (!(!y || v)) {
+    const k = f.trim();
+    if (!(!k || v)) {
       w(!0);
       try {
-        await u(y), f();
+        await u(k), m();
       } catch {
       } finally {
         w(!1);
@@ -8304,19 +8353,19 @@ function Mi({
     ir,
     {
       open: t,
-      onOpenChange: (x) => !x && !v && f(),
+      onOpenChange: (x) => !x && !v && m(),
       title: s,
       size: "sm",
       testId: p,
       footer: /* @__PURE__ */ r(oe, { children: [
-        /* @__PURE__ */ e(X, { variant: "secondary", size: "sm", disabled: v, onClick: f, children: d }),
+        /* @__PURE__ */ e(X, { variant: "secondary", size: "sm", disabled: v, onClick: m, children: d }),
         /* @__PURE__ */ e(
           X,
           {
             variant: "primary",
             size: "sm",
             loading: v,
-            disabled: !m.trim(),
+            disabled: !f.trim(),
             onClick: (x) => void g(x),
             children: o
           }
@@ -8329,7 +8378,7 @@ function Mi({
           {
             ref: h,
             type: "text",
-            value: m,
+            value: f,
             maxLength: l,
             placeholder: i,
             onChange: (x) => b(x.target.value),
@@ -8348,73 +8397,80 @@ const ol = {
 function Fn({
   open: t,
   onClose: s,
-  title: n,
-  description: a,
-  side: i = "right",
-  size: o = "md",
-  maskClosable: d = !0,
-  footer: l,
-  children: u
+  onOpenChange: n,
+  title: a,
+  description: i,
+  extra: o,
+  side: d = "right",
+  size: l = "md",
+  maskClosable: u = !0,
+  footer: m,
+  testId: p,
+  children: f
 }) {
+  const b = () => {
+    s == null || s(), n == null || n(!1);
+  };
   if (se(() => {
     if (!t) return;
-    const b = (v) => {
-      v.key === "Escape" && s();
+    const x = (k) => {
+      k.key === "Escape" && b();
     };
-    return document.addEventListener("keydown", b), () => document.removeEventListener("keydown", b);
-  }, [t, s]), !t || typeof document > "u") return null;
-  const f = ge(null), p = i === "top" || i === "bottom", m = o === "sm" ? "max-h-[36vh]" : o === "lg" ? "max-h-[76vh]" : "max-h-[54vh]";
-  return xe(
-    /* @__PURE__ */ r(
-      "div",
-      {
-        "data-theme": f.isDark ? "dark" : "light",
-        style: f.themeStyle,
-        className: c(
-          f.isDark && "dark",
-          "fixed inset-0 z-[5000] flex",
-          p && "flex-col"
+    return document.addEventListener("keydown", x), () => document.removeEventListener("keydown", x);
+  }, [t, s, n]), !t) return null;
+  const v = typeof document < "u" ? ge(null) : { isDark: !1, themeStyle: {} }, w = d === "top" || d === "bottom", h = l === "sm" ? "max-h-[36vh]" : l === "lg" ? "max-h-[76vh]" : "max-h-[54vh]", g = /* @__PURE__ */ r(
+    "div",
+    {
+      "data-theme": v.isDark ? "dark" : "light",
+      style: v.themeStyle,
+      className: c(
+        v.isDark && "dark",
+        "fixed inset-0 z-[5000] flex",
+        w && "flex-col"
+      ),
+      children: [
+        /* @__PURE__ */ e(
+          "div",
+          {
+            "aria-hidden": "true",
+            onClick: () => u && b(),
+            className: "fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] animate-tk-fade-in"
+          }
         ),
-        children: [
-          /* @__PURE__ */ e(
-            "div",
-            {
-              "aria-hidden": "true",
-              onClick: () => d && s(),
-              className: "fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] animate-tk-fade-in"
-            }
-          ),
-          /* @__PURE__ */ r(
-            "aside",
-            {
-              role: "dialog",
-              "aria-modal": "true",
-              className: c(
-                "relative z-10 flex flex-col border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg",
-                p ? c("w-full", m) : c("h-full w-full", ol[o]),
-                i === "right" && "ml-auto border-l animate-tk-slide-right",
-                i === "left" && "mr-auto border-r animate-tk-slide-left",
-                i === "top" && "mb-auto border-b animate-tk-slide-down",
-                i === "bottom" && "mt-auto border-t animate-tk-slide-up"
-              ),
-              children: [
-                /* @__PURE__ */ r("header", { className: "flex items-start justify-between gap-3 border-b border-line px-5 py-4", children: [
-                  /* @__PURE__ */ r("div", { children: [
-                    /* @__PURE__ */ e("h2", { className: "text-base font-bold text-fg", children: n }),
-                    a && /* @__PURE__ */ e("p", { className: "mt-0.5 text-xs text-fg-muted", children: a })
-                  ] }),
-                  /* @__PURE__ */ e(Ze, { label: "关闭抽屉", size: "sm", onClick: s, children: /* @__PURE__ */ e(le, { size: 16 }) })
+        /* @__PURE__ */ r(
+          "aside",
+          {
+            role: "dialog",
+            "aria-modal": "true",
+            "data-testid": p,
+            className: c(
+              "relative z-10 flex flex-col border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg",
+              w ? c("w-full", h) : c("h-full w-full", ol[l]),
+              d === "right" && "ml-auto border-l animate-tk-slide-right",
+              d === "left" && "mr-auto border-r animate-tk-slide-left",
+              d === "top" && "mb-auto border-b animate-tk-slide-down",
+              d === "bottom" && "mt-auto border-t animate-tk-slide-up"
+            ),
+            children: [
+              /* @__PURE__ */ r("header", { className: "flex items-start justify-between gap-3 border-b border-line px-5 py-4", children: [
+                /* @__PURE__ */ r("div", { className: "min-w-0", children: [
+                  /* @__PURE__ */ e("h2", { className: "text-base font-bold text-fg", children: a }),
+                  i && /* @__PURE__ */ e("p", { className: "mt-0.5 text-xs text-fg-muted", children: i })
                 ] }),
-                /* @__PURE__ */ e("div", { className: "flex-1 overflow-y-auto px-5 py-5 tk-scrollbar", children: u }),
-                l && /* @__PURE__ */ e("footer", { className: "flex items-center justify-end gap-2 border-t border-line px-5 py-3.5", children: l })
-              ]
-            }
-          )
-        ]
-      }
-    ),
-    document.body
+                /* @__PURE__ */ r("div", { className: "flex shrink-0 items-center gap-1.5", children: [
+                  o,
+                  /* @__PURE__ */ e(Ze, { label: "关闭抽屉", size: "sm", onClick: b, children: /* @__PURE__ */ e(le, { size: 16 }) })
+                ] })
+              ] }),
+              /* @__PURE__ */ e("div", { className: "flex-1 overflow-y-auto px-5 py-5 tk-scrollbar", children: f }),
+              m && /* @__PURE__ */ e("footer", { className: "flex items-center justify-end gap-2 border-t border-line px-5 py-3.5", children: m })
+            ]
+          }
+        )
+      ]
+    }
   );
+  return typeof document < "u" ? xe(g, document.body) : g;
 }
 const On = {
   bottom: "origin-top animate-tk-menu-in",
@@ -8441,9 +8497,9 @@ function Ai({
   showArrow: o = !0,
   className: d
 }) {
-  const [l, u] = C(!1), f = W(null), p = W(null), m = Ie({
+  const [l, u] = C(!1), m = W(null), p = W(null), f = Ie({
     open: l,
-    triggerRef: f,
+    triggerRef: m,
     floatingRef: p,
     onClose: () => u(!1),
     placement: a,
@@ -8451,27 +8507,27 @@ function Ai({
     offset: o ? 10 : 6,
     minWidth: 240,
     estimatedHeight: 160
-  }), b = l ? ge(f.current) : { isDark: !1, themeStyle: {} };
+  }), b = l ? ge(m.current) : { isDark: !1, themeStyle: {} };
   return /* @__PURE__ */ r(oe, { children: [
-    /* @__PURE__ */ e("span", { ref: f, className: "inline-flex", onClick: () => u((v) => !v), children: t }),
+    /* @__PURE__ */ e("span", { ref: m, className: "inline-flex", onClick: () => u((v) => !v), children: t }),
     l && typeof document < "u" && xe(
       /* @__PURE__ */ r(
         "div",
         {
           ref: p,
           "data-theme": b.isDark ? "dark" : "light",
-          "data-placement": m.placement,
+          "data-placement": f.placement,
           style: {
             ...b.themeStyle,
             position: "fixed",
-            top: m.top,
-            left: m.left,
-            visibility: m.ready ? "visible" : "hidden"
+            top: f.top,
+            left: f.left,
+            visibility: f.ready ? "visible" : "hidden"
           },
           className: c(
             b.isDark && "dark",
             "z-[9999] w-72 rounded-xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md",
-            On[m.placement],
+            On[f.placement],
             d
           ),
           children: [
@@ -8481,7 +8537,7 @@ function Ai({
                 "aria-hidden": "true",
                 className: c(
                   "pointer-events-none absolute h-2.5 w-2.5 rotate-45 border-line bg-elevated",
-                  cl[m.placement]
+                  cl[f.placement]
                 )
               }
             ),
@@ -8509,7 +8565,7 @@ function ul({
     estimatedHeight: 200
   }), u = a ? ge(o.current) : { isDark: !1, themeStyle: {} };
   return /* @__PURE__ */ r(oe, { children: [
-    /* @__PURE__ */ e("span", { ref: o, className: "inline-flex", onClick: () => i((f) => !f), children: t }),
+    /* @__PURE__ */ e("span", { ref: o, className: "inline-flex", onClick: () => i((m) => !m), children: t }),
     a && typeof document < "u" && xe(
       /* @__PURE__ */ e(
         "div",
@@ -8529,35 +8585,35 @@ function ul({
             "z-[9999] min-w-[210px] rounded-xl border border-line bg-elevated p-1.5 text-fg shadow-tk-md dark:shadow-tk-dark-md tk-menu-stagger",
             l.placement === "top" ? "origin-bottom animate-tk-menu-in-up" : "origin-top animate-tk-menu-in"
           ),
-          children: s.map((f) => /* @__PURE__ */ r("div", { children: [
-            f.dividerBefore && /* @__PURE__ */ e("div", { className: "my-1 border-t border-line" }),
+          children: s.map((m) => /* @__PURE__ */ r("div", { children: [
+            m.dividerBefore && /* @__PURE__ */ e("div", { className: "my-1 border-t border-line" }),
             /* @__PURE__ */ r(
               "button",
               {
                 type: "button",
                 role: "menuitem",
-                "data-testid": f.testId,
-                disabled: f.disabled,
+                "data-testid": m.testId,
+                disabled: m.disabled,
                 onClick: () => {
                   var p;
-                  f.disabled || ((p = f.onSelect) == null || p.call(f), i(!1));
+                  m.disabled || ((p = m.onSelect) == null || p.call(m), i(!1));
                 },
                 className: c(
                   "group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-all duration-150 active:scale-[0.985]",
-                  f.danger ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15" : "text-fg-secondary hover:bg-muted hover:text-fg",
-                  f.disabled && "cursor-not-allowed opacity-45"
+                  m.danger ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15" : "text-fg-secondary hover:bg-muted hover:text-fg",
+                  m.disabled && "cursor-not-allowed opacity-45"
                 ),
                 children: [
-                  f.checked !== void 0 ? /* @__PURE__ */ e("span", { className: "inline-flex h-4 w-4 shrink-0 items-center justify-center text-brand", children: f.checked && /* @__PURE__ */ e(ke, { size: 13, strokeWidth: 2.5, className: "animate-tk-check-pop" }) }) : f.icon && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 opacity-80 transition-transform duration-150 group-hover:scale-105", children: f.icon }),
+                  m.checked !== void 0 ? /* @__PURE__ */ e("span", { className: "inline-flex h-4 w-4 shrink-0 items-center justify-center text-brand", children: m.checked && /* @__PURE__ */ e(ke, { size: 13, strokeWidth: 2.5, className: "animate-tk-check-pop" }) }) : m.icon && /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 opacity-80 transition-transform duration-150 group-hover:scale-105", children: m.icon }),
                   /* @__PURE__ */ r("span", { className: "min-w-0 flex-1", children: [
-                    /* @__PURE__ */ e("span", { className: "block font-medium leading-tight", children: f.label }),
-                    f.description && /* @__PURE__ */ e("span", { className: "mt-0.5 block text-[11px] text-fg-muted", children: f.description })
+                    /* @__PURE__ */ e("span", { className: "block font-medium leading-tight", children: m.label }),
+                    m.description && /* @__PURE__ */ e("span", { className: "mt-0.5 block text-[11px] text-fg-muted", children: m.description })
                   ] }),
-                  f.shortcut && /* @__PURE__ */ e("kbd", { className: "rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-fg-muted", children: f.shortcut })
+                  m.shortcut && /* @__PURE__ */ e("kbd", { className: "rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-fg-muted", children: m.shortcut })
                 ]
               }
             )
-          ] }, f.id))
+          ] }, m.id))
         }
       ),
       document.body
@@ -8628,20 +8684,20 @@ function $i({
   onCancel: d,
   placement: l = "bottom",
   align: u = "end",
-  children: f
+  children: m
 }) {
-  const [p, m] = C(!1), b = W(null), v = W(null), w = Ie({
+  const [p, f] = C(!1), b = W(null), v = W(null), w = Ie({
     open: p,
     triggerRef: b,
     floatingRef: v,
-    onClose: () => m(!1),
+    onClose: () => f(!1),
     placement: l,
     align: u,
     minWidth: 260,
     estimatedHeight: 130
   }), h = p ? ge(b.current) : { isDark: !1, themeStyle: {} };
   return /* @__PURE__ */ r(oe, { children: [
-    /* @__PURE__ */ e("span", { ref: b, className: "inline-flex", onClick: () => m((g) => !g), children: f }),
+    /* @__PURE__ */ e("span", { ref: b, className: "inline-flex", onClick: () => f((g) => !g), children: m }),
     p && typeof document < "u" && xe(
       /* @__PURE__ */ r(
         "div",
@@ -8685,7 +8741,7 @@ function $i({
                   size: "sm",
                   variant: "ghost",
                   onClick: () => {
-                    d == null || d(), m(!1);
+                    d == null || d(), f(!1);
                   },
                   children: a
                 }
@@ -8696,7 +8752,7 @@ function $i({
                   size: "sm",
                   variant: i === "danger" ? "danger" : "primary",
                   onClick: () => {
-                    o == null || o(), m(!1);
+                    o == null || o(), f(!1);
                   },
                   children: n
                 }
@@ -8772,7 +8828,7 @@ function fl({ items: t, onDismiss: s, className: n }) {
     document.body
   );
 }
-function Bi({ children: t }) {
+function Ri({ children: t }) {
   const [s, n] = C([]), a = Kr((o) => {
     n((d) => d.filter((l) => l.id !== o));
   }, []), i = Kr(
@@ -8789,7 +8845,7 @@ function Bi({ children: t }) {
     /* @__PURE__ */ e(fl, { items: s, onDismiss: a, className: "top-4" })
   ] });
 }
-function Ri({
+function Bi({
   open: t,
   onClose: s,
   items: n,
@@ -8802,23 +8858,23 @@ function Ri({
       return;
     }
     requestAnimationFrame(() => {
-      var m;
-      return (m = d.current) == null ? void 0 : m.focus();
+      var f;
+      return (f = d.current) == null ? void 0 : f.focus();
     });
-    const p = (m) => {
-      m.key === "Escape" && s();
+    const p = (f) => {
+      f.key === "Escape" && s();
     };
     return document.addEventListener("keydown", p), () => document.removeEventListener("keydown", p);
   }, [t, s]), !t || typeof document > "u") return null;
-  const l = i.trim().toLowerCase(), u = l ? n.filter((p) => `${p.label} ${p.description ?? ""} ${p.group ?? ""}`.toLowerCase().includes(l)) : n, f = ge(null);
+  const l = i.trim().toLowerCase(), u = l ? n.filter((p) => `${p.label} ${p.description ?? ""} ${p.group ?? ""}`.toLowerCase().includes(l)) : n, m = ge(null);
   return xe(
     /* @__PURE__ */ r(
       "div",
       {
-        "data-theme": f.isDark ? "dark" : "light",
-        style: f.themeStyle,
+        "data-theme": m.isDark ? "dark" : "light",
+        style: m.themeStyle,
         className: c(
-          f.isDark && "dark",
+          m.isDark && "dark",
           "fixed inset-0 z-[6000] flex items-start justify-center px-4 pt-[12vh]"
         ),
         children: [
@@ -8857,8 +8913,8 @@ function Ri({
                   {
                     type: "button",
                     onClick: () => {
-                      var m;
-                      (m = p.onSelect) == null || m.call(p), s();
+                      var f;
+                      (f = p.onSelect) == null || f.call(p), s();
                     },
                     className: "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-muted",
                     children: [
@@ -9059,20 +9115,20 @@ function hl({
   dismissible: d = !0,
   bodyClassName: l,
   className: u,
-  testId: f
+  testId: m
 }) {
-  const [p, m] = C(0), b = W(null);
+  const [p, f] = C(0), b = W(null);
   if (Et(t && d, () => s(!1), 65), !t || typeof document > "u") return null;
   const v = ge(null), w = (x) => {
     d && (b.current = x.clientY, x.currentTarget.setPointerCapture(x.pointerId));
   }, h = (x) => {
     if (b.current === null) return;
-    const y = Math.max(0, x.clientY - b.current);
-    m(y);
+    const k = Math.max(0, x.clientY - b.current);
+    f(k);
   }, g = () => {
     if (b.current === null) return;
     const x = p > 88;
-    b.current = null, m(0), x && s(!1);
+    b.current = null, f(0), x && s(!1);
   };
   return xe(
     /* @__PURE__ */ r(
@@ -9098,7 +9154,7 @@ function hl({
             {
               role: "dialog",
               "aria-modal": "true",
-              "data-testid": f,
+              "data-testid": m,
               style: p > 0 ? { transform: `translateY(${p}px)` } : void 0,
               className: c(
                 "relative z-10 flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[22px] border-x border-t border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg",
@@ -9145,7 +9201,7 @@ function Fi({
   children: d,
   bodyClassName: l,
   className: u,
-  testId: f
+  testId: m
 }) {
   const { isCompact: p } = lr();
   return p ? /* @__PURE__ */ e(
@@ -9158,7 +9214,7 @@ function Fi({
       footer: o,
       bodyClassName: l,
       className: u,
-      testId: f,
+      testId: m,
       children: d
     }
   ) : /* @__PURE__ */ e(
@@ -9172,7 +9228,7 @@ function Fi({
       footer: o,
       bodyClassName: l,
       className: u,
-      testId: f,
+      testId: m,
       children: d
     }
   );
@@ -9187,15 +9243,15 @@ function gl({
   onCreate: d,
   topbarLeft: l,
   topbarRight: u,
-  sidebarExtra: f,
+  sidebarExtra: m,
   sidebarFooter: p,
-  forceWidthClass: m,
+  forceWidthClass: f,
   children: b,
   className: v
 }) {
-  const w = W(null), h = Ka(w), g = m ?? h.widthClass, [x, y] = C(!1), D = (z) => {
-    i(z), y(!1);
-  }, N = /* @__PURE__ */ r("div", { className: "flex h-full flex-col", children: [
+  const w = W(null), h = Ka(w), g = f ?? h.widthClass, [x, k] = C(!1), D = (N) => {
+    i(N), k(!1);
+  }, y = /* @__PURE__ */ r("div", { className: "flex h-full flex-col", children: [
     d && /* @__PURE__ */ e("div", { className: "p-3", children: /* @__PURE__ */ e(
       X,
       {
@@ -9204,48 +9260,48 @@ function gl({
         block: !0,
         leadingIcon: /* @__PURE__ */ e(Pe, { size: 14 }),
         onClick: () => {
-          y(!1), d();
+          k(!1), d();
         },
         children: o
       }
     ) }),
     /* @__PURE__ */ r("nav", { className: "flex-1 space-y-0.5 overflow-y-auto px-2.5 pb-3 tk-scrollbar", "aria-label": "主导航", children: [
-      n.map((z) => {
-        const E = z.id === a;
+      n.map((N) => {
+        const E = N.id === a;
         return /* @__PURE__ */ r(
           "button",
           {
             type: "button",
-            disabled: z.disabled,
-            "data-testid": z.testId,
+            disabled: N.disabled,
+            "data-testid": N.testId,
             "aria-current": E ? "page" : void 0,
-            onClick: () => D(z.id),
+            onClick: () => D(N.id),
             className: c(
               "flex h-9 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] font-medium transition",
               E ? "bg-brand-soft/80 font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200" : "text-fg-secondary hover:bg-muted hover:text-fg",
-              z.disabled && "cursor-not-allowed opacity-45"
+              N.disabled && "cursor-not-allowed opacity-45"
             ),
             children: [
               /* @__PURE__ */ r("span", { className: "flex min-w-0 items-center gap-2.5", children: [
-                /* @__PURE__ */ e("span", { className: "shrink-0 opacity-85", children: z.icon }),
-                /* @__PURE__ */ e("span", { className: "truncate", children: z.label })
+                /* @__PURE__ */ e("span", { className: "shrink-0 opacity-85", children: N.icon }),
+                /* @__PURE__ */ e("span", { className: "truncate", children: N.label })
               ] }),
-              z.badge !== void 0 && /* @__PURE__ */ e(
+              N.badge !== void 0 && /* @__PURE__ */ e(
                 "span",
                 {
                   className: c(
                     "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium leading-none tabular-nums",
                     E ? "bg-brand text-brand-foreground" : "bg-muted text-fg-muted"
                   ),
-                  children: z.badge
+                  children: N.badge
                 }
               )
             ]
           },
-          z.id
+          N.id
         );
       }),
-      f && /* @__PURE__ */ e("div", { className: "mt-3 border-t border-line pt-3", children: f })
+      m && /* @__PURE__ */ e("div", { className: "mt-3 border-t border-line pt-3", children: m })
     ] }),
     p && /* @__PURE__ */ e("div", { className: "shrink-0 border-t border-line", children: p })
   ] });
@@ -9261,7 +9317,7 @@ function gl({
       children: [
         g === "expanded" && /* @__PURE__ */ r("aside", { className: "flex w-[240px] shrink-0 flex-col border-r border-line bg-surface", children: [
           /* @__PURE__ */ e("div", { className: "flex h-14 shrink-0 items-center gap-2 border-b border-line px-3.5", children: t }),
-          /* @__PURE__ */ e("div", { className: "min-h-0 flex-1", children: N })
+          /* @__PURE__ */ e("div", { className: "min-h-0 flex-1", children: y })
         ] }),
         g === "medium" && /* @__PURE__ */ e(
           xl,
@@ -9269,7 +9325,7 @@ function gl({
             items: n,
             activeId: a,
             onChange: D,
-            header: /* @__PURE__ */ e(Ze, { label: "展开导航抽屉", size: "sm", onClick: () => y(!0), children: /* @__PURE__ */ e(Wr, { size: 16 }) }),
+            header: /* @__PURE__ */ e(Ze, { label: "展开导航抽屉", size: "sm", onClick: () => k(!0), children: /* @__PURE__ */ e(Wr, { size: 16 }) }),
             fab: d ? /* @__PURE__ */ e(
               "button",
               {
@@ -9293,7 +9349,7 @@ function gl({
               ),
               children: [
                 /* @__PURE__ */ r("div", { className: "flex min-w-0 items-center gap-2", children: [
-                  g === "compact" && /* @__PURE__ */ e(Ze, { label: "打开导航菜单", size: "sm", onClick: () => y(!0), children: /* @__PURE__ */ e(Wr, { size: 16 }) }),
+                  g === "compact" && /* @__PURE__ */ e(Ze, { label: "打开导航菜单", size: "sm", onClick: () => k(!0), children: /* @__PURE__ */ e(Wr, { size: 16 }) }),
                   g === "compact" && s,
                   l
                 ] }),
@@ -9321,11 +9377,11 @@ function gl({
           Fn,
           {
             open: x,
-            onClose: () => y(!1),
+            onClose: () => k(!1),
             side: "left",
             size: "sm",
             title: t,
-            children: /* @__PURE__ */ e("div", { className: "-mx-5 -my-5 h-[calc(100%+40px)]", children: N })
+            children: /* @__PURE__ */ e("div", { className: "-mx-5 -my-5 h-[calc(100%+40px)]", children: y })
           }
         )
       ]
@@ -9387,7 +9443,7 @@ function Kn({
   className: a,
   onSelect: i
 }) {
-  const [o, d] = C(!1), l = W(null), u = W(null), f = Ie({
+  const [o, d] = C(!1), l = W(null), u = W(null), m = Ie({
     open: o,
     triggerRef: l,
     floatingRef: u,
@@ -9405,7 +9461,7 @@ function Kn({
         title: "切换 Tokeny 产品矩阵",
         "aria-label": "切换 Tokeny 产品",
         "aria-expanded": o,
-        onClick: () => d((m) => !m),
+        onClick: () => d((f) => !f),
         className: c(
           "inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-muted hover:text-fg",
           a
@@ -9423,9 +9479,9 @@ function Kn({
           style: {
             ...p.themeStyle,
             position: "fixed",
-            top: f.top,
-            left: f.left,
-            visibility: f.ready ? "visible" : "hidden"
+            top: m.top,
+            left: m.left,
+            visibility: m.ready ? "visible" : "hidden"
           },
           className: c(
             p.isDark && "dark",
@@ -9433,15 +9489,15 @@ function Kn({
           ),
           children: [
             /* @__PURE__ */ e("div", { className: "px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-fg-dim", children: "Tokeny 产品矩阵" }),
-            /* @__PURE__ */ e("div", { className: "space-y-1", children: s.map((m) => {
-              const b = m.id === t;
+            /* @__PURE__ */ e("div", { className: "space-y-1", children: s.map((f) => {
+              const b = f.id === t;
               return /* @__PURE__ */ r(
                 "button",
                 {
                   type: "button",
                   role: "menuitem",
                   onClick: () => {
-                    i ? i(m) : !b && m.href && window.open(m.href, "_blank", "noopener,noreferrer"), d(!1);
+                    i ? i(f) : !b && f.href && window.open(f.href, "_blank", "noopener,noreferrer"), d(!1);
                   },
                   className: c(
                     "flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition",
@@ -9450,15 +9506,15 @@ function Kn({
                   children: [
                     /* @__PURE__ */ r("span", { className: "min-w-0", children: [
                       /* @__PURE__ */ r("span", { className: "flex items-center gap-1.5 text-[13px] font-semibold text-fg", children: [
-                        /* @__PURE__ */ e("span", { children: m.name }),
-                        m.nameEn && /* @__PURE__ */ e("span", { className: "text-[11px] font-normal text-fg-dim", children: m.nameEn })
+                        /* @__PURE__ */ e("span", { children: f.name }),
+                        f.nameEn && /* @__PURE__ */ e("span", { className: "text-[11px] font-normal text-fg-dim", children: f.nameEn })
                       ] }),
-                      /* @__PURE__ */ e("span", { className: "mt-0.5 block truncate text-[11px] text-fg-muted", children: m.description })
+                      /* @__PURE__ */ e("span", { className: "mt-0.5 block truncate text-[11px] text-fg-muted", children: f.description })
                     ] }),
                     b && /* @__PURE__ */ e(Wt, { size: "sm", tone: "brand", children: "当前" })
                   ]
                 },
-                m.id
+                f.id
               );
             }) })
           ]
@@ -9477,9 +9533,9 @@ function Ar({
   testId: o,
   className: d
 }) {
-  const l = typeof t == "number" && Number.isFinite(t), u = l ? t / (s > 0 ? s : 1) : 0, f = l && u <= n, p = l ? `${yl(t, s)} 积分` : "领取积分", m = c(
-    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold tabular-nums transition",
-    f ? "border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300" : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300",
+  const l = typeof t == "number" && Number.isFinite(t), u = l ? t / (s > 0 ? s : 1) : 0, m = l && u <= n, p = l ? `${yl(t, s)} 积分` : "领取积分", f = c(
+    "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold tabular-nums transition",
+    m ? "border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300" : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300",
     d
   );
   return a && !i ? /* @__PURE__ */ r(
@@ -9489,14 +9545,14 @@ function Ar({
       target: "_blank",
       rel: "noopener noreferrer",
       "data-testid": o,
-      className: m,
+      className: f,
       title: "查看或充值 Tokeny 积分",
       children: [
         /* @__PURE__ */ e(Ut, { size: 13, className: "shrink-0" }),
         /* @__PURE__ */ e("span", { children: p })
       ]
     }
-  ) : /* @__PURE__ */ r("button", { type: "button", "data-testid": o, onClick: i, className: m, children: [
+  ) : /* @__PURE__ */ r("button", { type: "button", "data-testid": o, onClick: i, className: f, children: [
     /* @__PURE__ */ e(Ut, { size: 13, className: "shrink-0" }),
     /* @__PURE__ */ e("span", { children: p })
   ] });
@@ -9511,14 +9567,14 @@ function Ki({
   onLogout: d,
   extraItems: l = [],
   testId: u = "account-menu-btn",
-  className: f
+  className: m
 }) {
-  var y;
-  const [p, m] = C(!1), b = W(null), v = W(null), w = Ie({
+  var k;
+  const [p, f] = C(!1), b = W(null), v = W(null), w = Ie({
     open: p,
     triggerRef: b,
     floatingRef: v,
-    onClose: () => m(!1),
+    onClose: () => f(!1),
     align: "end",
     minWidth: 224,
     estimatedHeight: 220
@@ -9534,11 +9590,11 @@ function Ki({
         onClick: () => {
           i ? i() : n && (window.location.href = n);
         },
-        className: f,
+        className: m,
         children: "登录"
       }
     );
-  const h = ((y = t.displayName) == null ? void 0 : y.trim()) || sn(t.email, "Tokeny 用户"), g = sn(t.email, "Tokeny 统一账号"), x = p ? ge(b.current) : { isDark: !1, themeStyle: {} };
+  const h = ((k = t.displayName) == null ? void 0 : k.trim()) || sn(t.email, "Tokeny 用户"), g = sn(t.email, "Tokeny 统一账号"), x = p ? ge(b.current) : { isDark: !1, themeStyle: {} };
   return /* @__PURE__ */ r(oe, { children: [
     /* @__PURE__ */ r(
       "button",
@@ -9548,10 +9604,10 @@ function Ki({
         "data-testid": u,
         "aria-haspopup": "menu",
         "aria-expanded": p,
-        onClick: () => m((D) => !D),
+        onClick: () => f((D) => !D),
         className: c(
           "inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 text-xs font-semibold text-fg transition hover:border-line-strong hover:bg-subtle",
-          f
+          m
         ),
         children: [
           /* @__PURE__ */ e(Gt, { name: h, src: t.avatarUrl ?? void 0, size: "sm", className: "h-6 w-6 border-0 text-[10px]" }),
@@ -9591,7 +9647,7 @@ function Ki({
                   type: "button",
                   role: "menuitem",
                   onClick: () => {
-                    m(!1), D.onClick();
+                    f(!1), D.onClick();
                   },
                   className: "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg",
                   children: [
@@ -9607,7 +9663,7 @@ function Ki({
                   type: "button",
                   role: "menuitem",
                   onClick: () => {
-                    m(!1), o();
+                    f(!1), o();
                   },
                   className: "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg",
                   children: [
@@ -9623,7 +9679,7 @@ function Ki({
                   target: "_blank",
                   rel: "noopener noreferrer",
                   role: "menuitem",
-                  onClick: () => m(!1),
+                  onClick: () => f(!1),
                   className: "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg",
                   children: [
                     /* @__PURE__ */ r("span", { className: "inline-flex items-center gap-2", children: [
@@ -9641,7 +9697,7 @@ function Ki({
                 type: "button",
                 role: "menuitem",
                 onClick: () => {
-                  m(!1), d();
+                  f(!1), d();
                 },
                 className: "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-500/10 dark:text-red-400",
                 children: [
@@ -9720,9 +9776,9 @@ function Gi({
   onNavChange: d,
   topbarLeft: l,
   topbarRight: u,
-  railFooter: f,
+  railFooter: m,
   children: p,
-  className: m
+  className: f
 }) {
   return /* @__PURE__ */ e(
     gl,
@@ -9736,7 +9792,7 @@ function Gi({
       items: i.map((b) => ({
         id: b.id,
         label: b.label,
-        icon: b.icon ?? /* @__PURE__ */ e(Be, { size: 15 }),
+        icon: b.icon ?? /* @__PURE__ */ e(Re, { size: 15 }),
         badge: b.badge,
         disabled: b.disabled
       })),
@@ -9746,8 +9802,8 @@ function Gi({
       onCreate: a,
       topbarLeft: l,
       topbarRight: u,
-      sidebarFooter: f ? /* @__PURE__ */ e("div", { className: "p-3 text-xs text-fg-muted", children: f }) : void 0,
-      className: c("rounded-2xl border border-line", m),
+      sidebarFooter: m ? /* @__PURE__ */ e("div", { className: "p-3 text-xs text-fg-muted", children: m }) : void 0,
+      className: c("rounded-2xl border border-line", f),
       children: /* @__PURE__ */ e("div", { className: "p-4 sm:p-5", children: p })
     }
   );
@@ -9762,9 +9818,9 @@ function Yi({
   points: d,
   userName: l = "林一",
   statusLeft: u,
-  statusRight: f,
+  statusRight: m,
   canvasDark: p = !1,
-  children: m,
+  children: f,
   className: b
 }) {
   return /* @__PURE__ */ r("div", { className: c("flex min-h-[460px] w-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas text-fg", b), children: [
@@ -9781,7 +9837,7 @@ function Yi({
           {
             variant: a ? "soft" : "secondary",
             size: "sm",
-            leadingIcon: /* @__PURE__ */ e(Be, { size: 13 }),
+            leadingIcon: /* @__PURE__ */ e(Re, { size: 13 }),
             onClick: i,
             children: "AI 助手"
           }
@@ -9801,14 +9857,14 @@ function Yi({
             "relative flex-1 overflow-auto p-4 tk-scrollbar",
             p ? "bg-[#181b22] text-slate-100" : "bg-canvas"
           ),
-          children: m
+          children: f
         }
       ),
       a && o && /* @__PURE__ */ e("aside", { className: "w-[380px] shrink-0 overflow-hidden border-l border-line bg-surface", children: o })
     ] }),
     /* @__PURE__ */ r("footer", { className: "flex h-7 shrink-0 items-center justify-between border-t border-line bg-surface px-3 text-[11px] text-fg-muted", children: [
       /* @__PURE__ */ e("div", { className: "flex items-center gap-3", children: u }),
-      /* @__PURE__ */ e("div", { className: "flex items-center gap-3", children: f })
+      /* @__PURE__ */ e("div", { className: "flex items-center gap-3", children: m })
     ] })
   ] });
 }
@@ -9827,24 +9883,24 @@ function Zi({
   onRecharge: d,
   contextItems: l = [],
   model: u,
-  modelOptions: f = kl,
+  modelOptions: m = kl,
   onModelChange: p,
-  messages: m = [],
+  messages: f = [],
   prompts: b = [],
   busy: v = !1,
   onSend: w,
   onStop: h,
   onClear: g,
   onRegenerate: x,
-  onFeedback: y,
+  onFeedback: k,
   onConfirm: D,
-  onReject: N,
-  className: z
+  onReject: y,
+  className: N
 }) {
-  var _;
-  const [E, T] = C(""), [L, A] = C(((_ = f[0]) == null ? void 0 : _.value) ?? "tokeny-pro"), [I, k] = C(null), [M, U] = C({}), B = u ?? L, H = () => {
+  var $;
+  const [E, I] = C(""), [M, A] = C((($ = m[0]) == null ? void 0 : $.value) ?? "tokeny-pro"), [T, z] = C(null), [L, U] = C({}), O = u ?? M, H = () => {
     const j = E.trim();
-    !j || v || o || (w == null || w(j), T(""));
+    !j || v || o || (w == null || w(j), I(""));
   };
   return /* @__PURE__ */ r(
     "section",
@@ -9853,12 +9909,12 @@ function Zi({
       className: c(
         t === "dark" && "dark",
         "flex h-full min-h-[540px] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-fg",
-        z
+        N
       ),
       children: [
         /* @__PURE__ */ r("header", { className: "flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-3", children: [
           /* @__PURE__ */ r("div", { className: "flex min-w-0 items-center gap-2.5", children: [
-            /* @__PURE__ */ e("span", { className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-tk-xs", children: /* @__PURE__ */ e(Be, { size: 15 }) }),
+            /* @__PURE__ */ e("span", { className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-tk-xs", children: /* @__PURE__ */ e(Re, { size: 15 }) }),
             /* @__PURE__ */ r("div", { className: "min-w-0", children: [
               /* @__PURE__ */ e("div", { className: "truncate text-[13px] font-bold leading-tight text-fg", children: s }),
               /* @__PURE__ */ e("div", { className: "truncate text-[11px] text-fg-muted", children: n })
@@ -9874,7 +9930,7 @@ function Zi({
                 children: a === "ready" ? "READY" : a === "thinking" ? "思考中" : "离线"
               }
             ),
-            g && m.length > 0 && /* @__PURE__ */ e(Ze, { label: "清空对话", size: "sm", onClick: g, children: /* @__PURE__ */ e(Ot, { size: 14 }) })
+            g && f.length > 0 && /* @__PURE__ */ e(Ze, { label: "清空对话", size: "sm", onClick: g, children: /* @__PURE__ */ e(Ot, { size: 14 }) })
           ] })
         ] }),
         (l.length > 0 || i !== void 0) && /* @__PURE__ */ r("div", { className: "flex shrink-0 items-center justify-between gap-3 border-b border-line bg-subtle/75 px-4 py-2.5", children: [
@@ -9890,19 +9946,19 @@ function Zi({
             Dt,
             {
               size: "sm",
-              value: B,
-              options: f,
+              value: O,
+              options: m,
               onValueChange: (j) => {
                 j && (u === void 0 && A(j), p == null || p(j));
               }
             }
           ) })
         ] }),
-        /* @__PURE__ */ e("div", { className: "flex-1 space-y-4 overflow-y-auto px-4 py-4 tk-scrollbar", children: m.length === 0 ? /* @__PURE__ */ r("div", { className: "flex h-full flex-col items-center justify-center py-8 text-center", children: [
-          /* @__PURE__ */ e("div", { className: "mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand dark:bg-brand/20", children: /* @__PURE__ */ e(Be, { size: 20 }) }),
+        /* @__PURE__ */ e("div", { className: "flex-1 space-y-4 overflow-y-auto px-4 py-4 tk-scrollbar", children: f.length === 0 ? /* @__PURE__ */ r("div", { className: "flex h-full flex-col items-center justify-center py-8 text-center", children: [
+          /* @__PURE__ */ e("div", { className: "mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand dark:bg-brand/20", children: /* @__PURE__ */ e(Re, { size: 20 }) }),
           /* @__PURE__ */ e("div", { className: "text-sm font-bold text-fg", children: "有什么可以帮您？" }),
           /* @__PURE__ */ e("p", { className: "mt-1 max-w-[260px] text-xs leading-relaxed text-fg-muted", children: "描述你想完成的任务，AI 会结合当前工作区上下文给出建议并执行操作。" })
-        ] }) : m.map((j) => /* @__PURE__ */ r(
+        ] }) : f.map((j) => /* @__PURE__ */ r(
           "div",
           {
             className: c("flex flex-col gap-1.5", j.role === "user" ? "items-end" : "items-start"),
@@ -9928,13 +9984,13 @@ function Zi({
                     type: "button",
                     title: "复制回复",
                     onClick: () => {
-                      var P;
-                      (P = navigator.clipboard) == null || P.writeText(typeof j.content == "string" ? j.content : ""), k(j.id), window.setTimeout(() => k((F) => F === j.id ? null : F), 1500);
+                      var _;
+                      (_ = navigator.clipboard) == null || _.writeText(typeof j.content == "string" ? j.content : ""), z(j.id), window.setTimeout(() => z((B) => B === j.id ? null : B), 1500);
                     },
                     className: "inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] transition hover:bg-muted hover:text-fg",
                     children: [
-                      I === j.id ? /* @__PURE__ */ e(ke, { size: 11, className: "text-emerald-500" }) : /* @__PURE__ */ e(nr, { size: 11 }),
-                      /* @__PURE__ */ e("span", { children: I === j.id ? "已复制" : "复制" })
+                      T === j.id ? /* @__PURE__ */ e(ke, { size: 11, className: "text-emerald-500" }) : /* @__PURE__ */ e(nr, { size: 11 }),
+                      /* @__PURE__ */ e("span", { children: T === j.id ? "已复制" : "复制" })
                     ]
                   }
                 ),
@@ -9954,11 +10010,11 @@ function Zi({
                     type: "button",
                     title: "有帮助",
                     onClick: () => {
-                      U((P) => ({ ...P, [j.id]: "up" })), y == null || y(j, "up");
+                      U((_) => ({ ..._, [j.id]: "up" })), k == null || k(j, "up");
                     },
                     className: c(
                       "inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg",
-                      M[j.id] === "up" && "text-emerald-500"
+                      L[j.id] === "up" && "text-emerald-500"
                     ),
                     children: /* @__PURE__ */ e(ys, { size: 11 })
                   }
@@ -9969,33 +10025,33 @@ function Zi({
                     type: "button",
                     title: "待改进",
                     onClick: () => {
-                      U((P) => ({ ...P, [j.id]: "down" })), y == null || y(j, "down");
+                      U((_) => ({ ..._, [j.id]: "down" })), k == null || k(j, "down");
                     },
                     className: c(
                       "inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg",
-                      M[j.id] === "down" && "text-red-500"
+                      L[j.id] === "down" && "text-red-500"
                     ),
                     children: /* @__PURE__ */ e(ws, { size: 11 })
                   }
                 )
               ] }),
-              j.steps && j.steps.length > 0 && /* @__PURE__ */ e("div", { className: "w-full space-y-1.5 rounded-xl border border-line bg-surface p-2.5 text-xs", children: j.steps.map((P) => /* @__PURE__ */ r("div", { className: "flex items-center gap-2 text-fg-secondary", children: [
-                P.status === "running" ? /* @__PURE__ */ e(Ye, { size: 13, className: "shrink-0 animate-spin text-brand" }) : P.status === "done" ? /* @__PURE__ */ e(ke, { size: 13, className: "shrink-0 text-emerald-500" }) : P.status === "error" ? /* @__PURE__ */ e(yn, { size: 13, className: "shrink-0 text-red-500" }) : /* @__PURE__ */ e("span", { className: "h-2 w-2 shrink-0 rounded-full bg-fg-dim" }),
-                /* @__PURE__ */ e("span", { className: "font-medium", children: P.label }),
-                P.detail && /* @__PURE__ */ e("span", { className: "truncate text-[11px] text-fg-dim", children: P.detail })
-              ] }, P.id)) }),
-              j.references && j.references.length > 0 && /* @__PURE__ */ e("div", { className: "flex flex-wrap gap-1.5", children: j.references.map((P) => /* @__PURE__ */ r(
+              j.steps && j.steps.length > 0 && /* @__PURE__ */ e("div", { className: "w-full space-y-1.5 rounded-xl border border-line bg-surface p-2.5 text-xs", children: j.steps.map((_) => /* @__PURE__ */ r("div", { className: "flex items-center gap-2 text-fg-secondary", children: [
+                _.status === "running" ? /* @__PURE__ */ e(Ye, { size: 13, className: "shrink-0 animate-spin text-brand" }) : _.status === "done" ? /* @__PURE__ */ e(ke, { size: 13, className: "shrink-0 text-emerald-500" }) : _.status === "error" ? /* @__PURE__ */ e(yn, { size: 13, className: "shrink-0 text-red-500" }) : /* @__PURE__ */ e("span", { className: "h-2 w-2 shrink-0 rounded-full bg-fg-dim" }),
+                /* @__PURE__ */ e("span", { className: "font-medium", children: _.label }),
+                _.detail && /* @__PURE__ */ e("span", { className: "truncate text-[11px] text-fg-dim", children: _.detail })
+              ] }, _.id)) }),
+              j.references && j.references.length > 0 && /* @__PURE__ */ e("div", { className: "flex flex-wrap gap-1.5", children: j.references.map((_) => /* @__PURE__ */ r(
                 "button",
                 {
                   type: "button",
-                  onClick: P.onClick,
+                  onClick: _.onClick,
                   className: "inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-soft/60 px-2.5 py-1 text-[11.5px] font-semibold text-brand-hover transition hover:bg-brand-soft dark:border-brand/35 dark:bg-brand/15 dark:text-indigo-200",
                   children: [
                     /* @__PURE__ */ e(er, { size: 11 }),
-                    /* @__PURE__ */ e("span", { children: P.label })
+                    /* @__PURE__ */ e("span", { children: _.label })
                   ]
                 },
-                P.id
+                _.id
               )) }),
               j.confirmation && /* @__PURE__ */ r("div", { className: "w-full rounded-xl border border-brand-border bg-brand-soft/40 p-3 dark:border-brand/35 dark:bg-brand/10", children: [
                 /* @__PURE__ */ e("div", { className: "text-xs font-bold text-fg", children: j.confirmation.title }),
@@ -10011,7 +10067,7 @@ function Zi({
                       children: j.confirmation.confirmed ? "已应用" : j.confirmation.confirmLabel ?? "确认执行"
                     }
                   ),
-                  !j.confirmation.confirmed && /* @__PURE__ */ e(X, { size: "sm", variant: "ghost", onClick: () => N == null ? void 0 : N(j), children: j.confirmation.cancelLabel ?? "取消" })
+                  !j.confirmation.confirmed && /* @__PURE__ */ e(X, { size: "sm", variant: "ghost", onClick: () => y == null ? void 0 : y(j), children: j.confirmation.cancelLabel ?? "取消" })
                 ] })
               ] })
             ]
@@ -10043,7 +10099,7 @@ function Zi({
               rows: 2,
               value: E,
               disabled: o,
-              onChange: (j) => T(j.target.value),
+              onChange: (j) => I(j.target.value),
               onKeyDown: (j) => {
                 j.key === "Enter" && !j.shiftKey && (j.preventDefault(), H());
               },
@@ -10091,33 +10147,33 @@ function qi({
   onRecharge: d,
   model: l,
   modelOptions: u = jl,
-  onModelChange: f,
+  onModelChange: m,
   prompt: p,
-  defaultPrompt: m = "",
+  defaultPrompt: f = "",
   onPromptChange: b,
   onEnhancePrompt: v,
   aspectRatio: w,
   aspectOptions: h = Nl,
   onAspectRatioChange: g,
   stylePresets: x = zl,
-  references: y,
+  references: k,
   onReferencesChange: D,
-  results: N = [],
-  onSelectResult: z,
+  results: y = [],
+  onSelectResult: N,
   onApplyResult: E,
-  onDownloadResult: T,
-  busy: L = !1,
+  onDownloadResult: I,
+  busy: M = !1,
   progress: A,
-  onGenerate: I,
-  className: k
+  onGenerate: T,
+  className: z
 }) {
   var Oe, pe;
-  const M = W(null), [U, B] = C(m), [H, _] = C(((Oe = u[0]) == null ? void 0 : Oe.value) ?? "tokeny-image-pro"), [j, P] = C(((pe = h[0]) == null ? void 0 : pe.value) ?? "1:1"), [F, Z] = C(x[0] ?? ""), [K, q] = C([]), [te, de] = C(!1), [ie, ce] = C(2), [Se, Y] = C(28), [ye, Re] = C(7.5), [De, He] = C(() => Math.floor(1e5 + Math.random() * 899999)), Te = p ?? U, mt = l ?? H, Ve = w ?? j, Ae = y ?? K, Xe = W(K);
+  const L = W(null), [U, O] = C(f), [H, $] = C(((Oe = u[0]) == null ? void 0 : Oe.value) ?? "tokeny-image-pro"), [j, _] = C(((pe = h[0]) == null ? void 0 : pe.value) ?? "1:1"), [B, Z] = C(x[0] ?? ""), [K, q] = C([]), [te, de] = C(!1), [ie, ce] = C(2), [Se, Y] = C(28), [ye, Be] = C(7.5), [De, He] = C(() => Math.floor(1e5 + Math.random() * 899999)), Te = p ?? U, mt = l ?? H, Ve = w ?? j, Ae = k ?? K, Xe = W(K);
   Xe.current = K, se(() => () => {
     Xe.current.forEach((R) => R.isBlobUrl && URL.revokeObjectURL(R.src));
   }, []);
   const Qe = (R) => {
-    p === void 0 && B(R), b == null || b(R);
+    p === void 0 && O(R), b == null || b(R);
   }, Fe = (R) => {
     if (!R || R.length === 0) return;
     const he = Math.max(0, 4 - Ae.length), we = Array.from(R).slice(0, he).map((We) => ({
@@ -10126,24 +10182,24 @@ function qi({
       label: We.name,
       isBlobUrl: !0
     })), _e = [...Ae, ...we];
-    y === void 0 && q(_e), D == null || D(_e);
+    k === void 0 && q(_e), D == null || D(_e);
   }, nt = (R) => {
     R.isBlobUrl && URL.revokeObjectURL(R.src);
     const he = Ae.filter((we) => we.id !== R.id);
-    y === void 0 && q(he), D == null || D(he);
+    k === void 0 && q(he), D == null || D(he);
   }, ft = () => {
     const R = Te.trim();
-    !R || L || o || I == null || I({
+    !R || M || o || T == null || T({
       prompt: R,
       aspectRatio: Ve,
-      style: F,
+      style: B,
       model: mt,
       count: ie,
       steps: Se,
       guidance: ye,
       seed: De
     });
-  }, ze = N.find((R) => R.selected) ?? N[0];
+  }, ze = y.find((R) => R.selected) ?? y[0];
   return /* @__PURE__ */ r(
     "section",
     {
@@ -10151,7 +10207,7 @@ function qi({
       className: c(
         t === "dark" && "dark",
         "flex h-full min-h-[640px] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-fg",
-        k
+        z
       ),
       children: [
         /* @__PURE__ */ r("header", { className: "flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3", children: [
@@ -10179,7 +10235,7 @@ function qi({
               value: mt,
               options: u,
               onValueChange: (R) => {
-                R && (l === void 0 && _(R), f == null || f(R));
+                R && (l === void 0 && $(R), m == null || m(R));
               }
             }
           ) })
@@ -10193,14 +10249,14 @@ function qi({
                   "button",
                   {
                     type: "button",
-                    disabled: L,
+                    disabled: M,
                     onClick: () => {
                       const R = v == null ? void 0 : v(Te);
                       typeof R == "string" ? Qe(R) : Te.trim() && Qe(`${Te.trim()}，柔和漫射光，高细节质感，干净构图，商业级视觉呈现`);
                     },
                     className: "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold text-brand transition hover:bg-brand-soft dark:hover:bg-brand/15",
                     children: [
-                      /* @__PURE__ */ e(Be, { size: 11 }),
+                      /* @__PURE__ */ e(Re, { size: 11 }),
                       "润色"
                     ]
                   }
@@ -10209,7 +10265,7 @@ function qi({
                   "button",
                   {
                     type: "button",
-                    disabled: L,
+                    disabled: M,
                     onClick: () => Qe(""),
                     className: "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-fg-muted transition hover:bg-muted hover:text-fg",
                     children: [
@@ -10230,7 +10286,7 @@ function qi({
                 rows: 4,
                 maxLength: 2e3,
                 value: Te,
-                disabled: L || o,
+                disabled: M || o,
                 onChange: (R) => Qe(R.target.value),
                 onKeyDown: (R) => {
                   (R.metaKey || R.ctrlKey) && R.key === "Enter" && (R.preventDefault(), ft());
@@ -10243,17 +10299,17 @@ function qi({
           x.length > 0 && /* @__PURE__ */ r("div", { children: [
             /* @__PURE__ */ r("div", { className: "mb-2 flex items-center justify-between", children: [
               /* @__PURE__ */ e("span", { className: "text-xs font-semibold text-fg-secondary", children: "视觉风格" }),
-              /* @__PURE__ */ e("span", { className: "text-[11px] text-fg-dim", children: F })
+              /* @__PURE__ */ e("span", { className: "text-[11px] text-fg-dim", children: B })
             ] }),
             /* @__PURE__ */ e("div", { className: "flex flex-wrap gap-1.5", children: x.map((R) => /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
-                disabled: L,
+                disabled: M,
                 onClick: () => Z(R),
                 className: c(
                   "rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all duration-150",
-                  F === R ? "border-brand bg-brand-soft text-brand-hover shadow-tk-xs dark:border-brand/60 dark:bg-brand/20 dark:text-indigo-200" : "border-line bg-surface text-fg-secondary hover:border-line-strong hover:bg-subtle hover:text-fg"
+                  B === R ? "border-brand bg-brand-soft text-brand-hover shadow-tk-xs dark:border-brand/60 dark:bg-brand/20 dark:text-indigo-200" : "border-line bg-surface text-fg-secondary hover:border-line-strong hover:bg-subtle hover:text-fg"
                 ),
                 children: R
               },
@@ -10271,9 +10327,9 @@ function qi({
                 "button",
                 {
                   type: "button",
-                  disabled: L,
+                  disabled: M,
                   onClick: () => {
-                    w === void 0 && P(R.value), g == null || g(R.value);
+                    w === void 0 && _(R.value), g == null || g(R.value);
                   },
                   className: c(
                     "flex flex-col items-center justify-center gap-1.5 rounded-xl border py-2.5 transition-all duration-150",
@@ -10330,10 +10386,10 @@ function qi({
                 "button",
                 {
                   type: "button",
-                  disabled: L,
+                  disabled: M,
                   onClick: () => {
                     var R;
-                    return (R = M.current) == null ? void 0 : R.click();
+                    return (R = L.current) == null ? void 0 : R.click();
                   },
                   className: "flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong bg-subtle/50 text-fg-muted transition hover:border-brand hover:bg-brand-soft/40 hover:text-brand",
                   children: [
@@ -10346,7 +10402,7 @@ function qi({
             /* @__PURE__ */ e(
               "input",
               {
-                ref: M,
+                ref: L,
                 type: "file",
                 hidden: !0,
                 multiple: !0,
@@ -10414,7 +10470,7 @@ function qi({
                     )) })
                   ] }),
                   /* @__PURE__ */ e(Xr, { label: "采样步数 (Steps)", value: Se, min: 10, max: 50, step: 2, onChange: Y }),
-                  /* @__PURE__ */ e(Xr, { label: "提示词引导 (CFG)", value: ye, min: 1, max: 15, step: 0.5, onChange: Re }),
+                  /* @__PURE__ */ e(Xr, { label: "提示词引导 (CFG)", value: ye, min: 1, max: 15, step: 0.5, onChange: Be }),
                   /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2", children: [
                     /* @__PURE__ */ e("span", { className: "text-xs font-semibold text-fg-secondary", children: "随机种子 (Seed)" }),
                     /* @__PURE__ */ r("div", { className: "flex items-center gap-1.5", children: [
@@ -10444,7 +10500,7 @@ function qi({
               }
             )
           ] }),
-          L && /* @__PURE__ */ e("div", { className: "rounded-xl border border-brand-border bg-brand-soft/40 p-3 dark:border-brand/35 dark:bg-brand/10", children: /* @__PURE__ */ e(tl, { value: A ?? 64, label: "正在渲染画面..." }) }),
+          M && /* @__PURE__ */ e("div", { className: "rounded-xl border border-brand-border bg-brand-soft/40 p-3 dark:border-brand/35 dark:bg-brand/10", children: /* @__PURE__ */ e(tl, { value: A ?? 64, label: "正在渲染画面..." }) }),
           o && /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200", children: [
             /* @__PURE__ */ r("span", { className: "flex items-center gap-1.5 font-medium", children: [
               /* @__PURE__ */ e(Ut, { size: 14 }),
@@ -10452,14 +10508,14 @@ function qi({
             ] }),
             /* @__PURE__ */ e(X, { size: "sm", variant: "primary", onClick: d, children: "立即充值" })
           ] }),
-          N.length > 0 && /* @__PURE__ */ r("div", { children: [
+          y.length > 0 && /* @__PURE__ */ r("div", { children: [
             /* @__PURE__ */ r("div", { className: "mb-2 flex items-center justify-between", children: [
               /* @__PURE__ */ e("span", { className: "text-xs font-semibold text-fg-secondary", children: "最近生成" }),
               ze && /* @__PURE__ */ r(
                 "button",
                 {
                   type: "button",
-                  onClick: () => T == null ? void 0 : T(ze),
+                  onClick: () => I == null ? void 0 : I(ze),
                   className: "inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline",
                   children: [
                     /* @__PURE__ */ e(wr, { size: 12 }),
@@ -10468,10 +10524,10 @@ function qi({
                 }
               )
             ] }),
-            /* @__PURE__ */ e("div", { className: "grid grid-cols-2 gap-2.5", children: N.map((R) => /* @__PURE__ */ r(
+            /* @__PURE__ */ e("div", { className: "grid grid-cols-2 gap-2.5", children: y.map((R) => /* @__PURE__ */ r(
               "div",
               {
-                onClick: () => z == null ? void 0 : z(R),
+                onClick: () => N == null ? void 0 : N(R),
                 className: c(
                   "group relative cursor-pointer overflow-hidden rounded-xl border bg-subtle transition-all",
                   R.selected ? "border-brand ring-2 ring-brand/25" : "border-line hover:border-line-strong"
@@ -10499,13 +10555,13 @@ function qi({
                           children: "应用"
                         }
                       ),
-                      T && /* @__PURE__ */ e(
+                      I && /* @__PURE__ */ e(
                         "button",
                         {
                           type: "button",
                           "aria-label": "下载此图",
                           onClick: (he) => {
-                            he.stopPropagation(), T(R);
+                            he.stopPropagation(), I(R);
                           },
                           className: "inline-flex h-5 w-5 items-center justify-center rounded text-fg-muted hover:bg-muted hover:text-fg",
                           children: /* @__PURE__ */ e(wr, { size: 11 })
@@ -10526,10 +10582,10 @@ function qi({
             {
               variant: "primary",
               size: "md",
-              disabled: !Te.trim() || L || o,
-              leadingIcon: L ? /* @__PURE__ */ e(Ye, { size: 14, className: "animate-spin" }) : /* @__PURE__ */ e(Gr, { size: 14 }),
+              disabled: !Te.trim() || M || o,
+              leadingIcon: M ? /* @__PURE__ */ e(Ye, { size: 14, className: "animate-spin" }) : /* @__PURE__ */ e(Gr, { size: 14 }),
               onClick: ft,
-              children: L ? "生成中..." : `生成 ${ie} 张图片`
+              children: M ? "生成中..." : `生成 ${ie} 张图片`
             }
           )
         ] })
@@ -10560,15 +10616,15 @@ class Vi extends rs {
       panelName: d,
       title: l = d ? `${d} 暂时不可用` : "当前视图遇到异常",
       description: u = "您的本地草稿与数据不会被清除，可以尝试重新加载该区域。",
-      resetLabel: f = "重新加载",
+      resetLabel: m = "重新加载",
       showDetails: p = !0,
-      extraActions: m,
+      extraActions: f,
       fallback: b,
       className: v
     } = this.props;
     if (!n) return i;
     if (b) return b({ error: n, reset: this.reset });
-    const w = typeof m == "function" ? m({ error: n, reset: this.reset }) : m;
+    const w = typeof f == "function" ? f({ error: n, reset: this.reset }) : f;
     if (o === "panel")
       return /* @__PURE__ */ r(
         "div",
@@ -10590,7 +10646,7 @@ class Vi extends rs {
                   size: "sm",
                   leadingIcon: /* @__PURE__ */ e(Ft, { className: "h-3.5 w-3.5" }),
                   onClick: this.reset,
-                  children: f
+                  children: m
                 }
               ),
               w
@@ -10615,7 +10671,7 @@ class Vi extends rs {
               title: l,
               subtitle: u,
               extra: /* @__PURE__ */ r("div", { className: "flex flex-wrap items-center justify-center gap-2", children: [
-                /* @__PURE__ */ e(X, { variant: "primary", size: "sm", leadingIcon: /* @__PURE__ */ e(Ft, { className: "h-3.5 w-3.5" }), onClick: this.reset, children: f }),
+                /* @__PURE__ */ e(X, { variant: "primary", size: "sm", leadingIcon: /* @__PURE__ */ e(Ft, { className: "h-3.5 w-3.5" }), onClick: this.reset, children: m }),
                 w,
                 p && /* @__PURE__ */ e(
                   X,
@@ -10651,11 +10707,11 @@ function Xi({
   minWidth: o = 208,
   className: d
 }) {
-  const l = W(null), [u, f] = C({ left: s, top: n, openUp: !1 });
+  const l = W(null), [u, m] = C({ left: s, top: n, openUp: !1 });
   if (Et(t, i, 85), Ht(() => {
     if (!t) return;
-    const b = 10, v = l.current, w = Math.max(o, (v == null ? void 0 : v.offsetWidth) ?? o), h = (v == null ? void 0 : v.offsetHeight) ?? Math.min(360, a.length * 32 + 16), g = Math.min(Math.max(b, s), Math.max(b, window.innerWidth - w - b)), x = n + h > window.innerHeight - b && n - h >= b, y = x ? Math.max(b, n - h) : Math.min(Math.max(b, n), Math.max(b, window.innerHeight - h - b));
-    f({ left: g, top: y, openUp: x });
+    const b = 10, v = l.current, w = Math.max(o, (v == null ? void 0 : v.offsetWidth) ?? o), h = (v == null ? void 0 : v.offsetHeight) ?? Math.min(360, a.length * 32 + 16), g = Math.min(Math.max(b, s), Math.max(b, window.innerWidth - w - b)), x = n + h > window.innerHeight - b && n - h >= b, k = x ? Math.max(b, n - h) : Math.min(Math.max(b, n), Math.max(b, window.innerHeight - h - b));
+    m({ left: g, top: k, openUp: x });
   }, [t, s, n, a.length, o]), se(() => {
     if (!t) return;
     const b = (w) => {
@@ -10666,9 +10722,9 @@ function Xi({
       window.removeEventListener("mousedown", b, !0), window.removeEventListener("resize", v), window.removeEventListener("scroll", v, !0);
     };
   }, [t, i]), !t || typeof document > "u") return null;
-  const { isDark: p, themeStyle: m } = ge(null);
+  const { isDark: p, themeStyle: f } = ge(null);
   return xe(
-    /* @__PURE__ */ e("div", { className: c(p && "dark"), style: m, children: /* @__PURE__ */ e(
+    /* @__PURE__ */ e("div", { className: c(p && "dark"), style: f, children: /* @__PURE__ */ e(
       "div",
       {
         ref: l,
@@ -10740,13 +10796,13 @@ function Qi(t, s, n = {}) {
     const l = (u) => {
       if (!u.ctrlKey && !u.metaKey) return;
       u.preventDefault(), u.stopPropagation();
-      const f = d.getBoundingClientRect(), p = u.clientX - f.left, m = u.clientY - f.top, b = d.scrollLeft, v = d.scrollTop, w = Math.max(-120, Math.min(120, u.deltaY)), h = Math.exp(-w * 45e-4);
+      const m = d.getBoundingClientRect(), p = u.clientX - m.left, f = u.clientY - m.top, b = d.scrollLeft, v = d.scrollTop, w = Math.max(-120, Math.min(120, u.deltaY)), h = Math.exp(-w * 45e-4);
       s((g) => {
         const x = jt(g * h, a, i);
         if (Math.abs(x - g) > 1e-3 && g > 0) {
-          const y = x / g;
+          const k = x / g;
           window.requestAnimationFrame(() => {
-            d.scrollLeft = Math.max(0, (b + p) * y - p), d.scrollTop = Math.max(0, (v + m) * y - m);
+            d.scrollLeft = Math.max(0, (b + p) * k - p), d.scrollTop = Math.max(0, (v + f) * k - f);
           });
         }
         return x;
@@ -10766,9 +10822,9 @@ function Ji({
   compact: l = !1,
   className: u
 }) {
-  const [f, p] = C(!1), m = W(null), b = W(null), v = Ie({
-    open: f,
-    triggerRef: m,
+  const [m, p] = C(!1), f = W(null), b = W(null), v = Ie({
+    open: m,
+    triggerRef: f,
     floatingRef: b,
     onClose: () => p(!1),
     placement: "top",
@@ -10776,8 +10832,8 @@ function Ji({
     minWidth: 168,
     offset: 8,
     estimatedHeight: 240
-  }), w = f ? ge(m.current) : { isDark: !1, themeStyle: {} };
-  Et(f, () => p(!1), 75);
+  }), w = m ? ge(f.current) : { isDark: !1, themeStyle: {} };
+  Et(m, () => p(!1), 75);
   const h = Math.round(jt(t, n, a) * 100), g = c(
     "inline-flex items-center justify-center rounded-md text-fg-secondary transition-colors hover:bg-subtle hover:text-fg disabled:cursor-not-allowed disabled:opacity-40",
     l ? "h-5 w-5" : "h-7 w-7"
@@ -10806,9 +10862,9 @@ function Ji({
         /* @__PURE__ */ r(
           "button",
           {
-            ref: m,
+            ref: f,
             type: "button",
-            "aria-expanded": f,
+            "aria-expanded": m,
             "aria-label": "缩放比例预设",
             onClick: () => p((x) => !x),
             className: c(
@@ -10820,7 +10876,7 @@ function Ji({
                 h,
                 "%"
               ] }),
-              /* @__PURE__ */ e(Ke, { className: c("h-3 w-3 text-fg-muted transition-transform", f && "rotate-180") })
+              /* @__PURE__ */ e(Ke, { className: c("h-3 w-3 text-fg-muted transition-transform", m && "rotate-180") })
             ]
           }
         ),
@@ -10841,7 +10897,7 @@ function Ji({
           o && /* @__PURE__ */ e("button", { type: "button", title: "适应宽度", "aria-label": "适应宽度", onClick: o, className: g, children: /* @__PURE__ */ e(pn, { className: "h-3.5 w-3.5" }) }),
           d && /* @__PURE__ */ e("button", { type: "button", title: "适应整页", "aria-label": "适应整页", onClick: d, className: g, children: /* @__PURE__ */ e(xn, { className: "h-3.5 w-3.5" }) })
         ] }),
-        f && typeof document < "u" && xe(
+        m && typeof document < "u" && xe(
           /* @__PURE__ */ e("div", { className: c(w.isDark && "dark"), style: w.themeStyle, children: /* @__PURE__ */ r(
             "div",
             {
@@ -10860,7 +10916,7 @@ function Ji({
               ),
               children: [
                 i.map((x) => {
-                  const y = Math.abs(x - t) < 0.02;
+                  const k = Math.abs(x - t) < 0.02;
                   return /* @__PURE__ */ r(
                     "button",
                     {
@@ -10870,7 +10926,7 @@ function Ji({
                       },
                       className: c(
                         "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-[12px] transition-colors",
-                        y ? "bg-brand-soft font-semibold text-brand" : "text-fg hover:bg-subtle"
+                        k ? "bg-brand-soft font-semibold text-brand" : "text-fg hover:bg-subtle"
                       ),
                       children: [
                         /* @__PURE__ */ r("span", { children: [
@@ -10970,63 +11026,63 @@ function ro({
   unit: d = "",
   decimals: l,
   trackStyle: u = "default",
-  disabled: f = !1,
+  disabled: m = !1,
   formatValue: p,
-  onChange: m,
+  onChange: f,
   onCommit: b,
   className: v
 }) {
-  const [w, h] = C(!1), [g, x] = C(""), y = W(null), D = W(null), N = Math.max(n, Math.min(a, Number.isFinite(s) ? s : o)), z = Math.max(1e-6, a - n), E = (N - n) / z * 100, T = n < 0 && a > 0, L = T ? (0 - n) / z * 100 : 0, A = l ?? (i < 0.1 ? 2 : i < 1 ? 1 : 0), I = p ? p(N) : `${T && N > 0 ? "+" : ""}${N.toFixed(A)}${d}`, k = (j) => {
-    const P = Math.max(n, Math.min(a, j));
-    return Number((Math.round(P / i) * i).toFixed(4));
+  const [w, h] = C(!1), [g, x] = C(""), k = W(null), D = W(null), y = Math.max(n, Math.min(a, Number.isFinite(s) ? s : o)), N = Math.max(1e-6, a - n), E = (y - n) / N * 100, I = n < 0 && a > 0, M = I ? (0 - n) / N * 100 : 0, A = l ?? (i < 0.1 ? 2 : i < 1 ? 1 : 0), T = p ? p(y) : `${I && y > 0 ? "+" : ""}${y.toFixed(A)}${d}`, z = (j) => {
+    const _ = Math.max(n, Math.min(a, j));
+    return Number((Math.round(_ / i) * i).toFixed(4));
   };
   se(() => {
-    w && y.current && (y.current.focus(), y.current.select());
+    w && k.current && (k.current.focus(), k.current.select());
   }, [w]);
-  const M = () => {
+  const L = () => {
     h(!1);
     const j = Number.parseFloat(g.replace(/[^\d.+-]/g, ""));
     if (Number.isFinite(j)) {
-      const P = k(j);
-      m(P), b == null || b(P);
+      const _ = z(j);
+      f(_), b == null || b(_);
     }
   }, U = () => {
-    if (f) return;
-    const j = k(o);
-    m(j), b == null || b(j);
-  }, B = (j) => {
-    if (f) return;
-    j.currentTarget.setPointerCapture(j.pointerId), D.current = { startX: j.clientX, startVal: N, moved: !1 };
-    const F = (K) => {
+    if (m) return;
+    const j = z(o);
+    f(j), b == null || b(j);
+  }, O = (j) => {
+    if (m) return;
+    j.currentTarget.setPointerCapture(j.pointerId), D.current = { startX: j.clientX, startVal: y, moved: !1 };
+    const B = (K) => {
       const q = D.current;
       if (!q) return;
       const te = K.clientX - q.startX;
       if (Math.abs(te) > 2 && (q.moved = !0), !q.moved) return;
-      const de = K.shiftKey ? 0.25 : 1, ie = k(q.startVal + te / 160 * z * de);
-      m(ie);
+      const de = K.shiftKey ? 0.25 : 1, ie = z(q.startVal + te / 160 * N * de);
+      f(ie);
     }, Z = () => {
       const K = D.current;
-      D.current = null, window.removeEventListener("pointermove", F), window.removeEventListener("pointerup", Z), K != null && K.moved && (b == null || b(N));
+      D.current = null, window.removeEventListener("pointermove", B), window.removeEventListener("pointerup", Z), K != null && K.moved && (b == null || b(y));
     };
-    window.addEventListener("pointermove", F), window.addEventListener("pointerup", Z);
-  }, H = Cl[u], _ = Math.abs(N - o) > i / 10;
-  return /* @__PURE__ */ r("div", { className: c("flex flex-col gap-1.5 select-none", f && "opacity-50", v), children: [
+    window.addEventListener("pointermove", B), window.addEventListener("pointerup", Z);
+  }, H = Cl[u], $ = Math.abs(y - o) > i / 10;
+  return /* @__PURE__ */ r("div", { className: c("flex flex-col gap-1.5 select-none", m && "opacity-50", v), children: [
     /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2 text-[12px]", children: [
       /* @__PURE__ */ e(
         "span",
         {
-          onPointerDown: B,
+          onPointerDown: O,
           onDoubleClick: U,
           title: "左右拖拽微调（按住 Shift 精细调节），双击恢复默认",
           className: c(
             "truncate font-medium text-fg-secondary transition-colors",
-            !f && "cursor-ew-resize hover:text-fg"
+            !m && "cursor-ew-resize hover:text-fg"
           ),
           children: t
         }
       ),
       /* @__PURE__ */ r("div", { className: "flex items-center gap-1", children: [
-        _ && !f && /* @__PURE__ */ e(
+        $ && !m && /* @__PURE__ */ e(
           "button",
           {
             type: "button",
@@ -11040,12 +11096,12 @@ function ro({
         w ? /* @__PURE__ */ e(
           "input",
           {
-            ref: y,
+            ref: k,
             value: g,
             onChange: (j) => x(j.target.value),
-            onBlur: M,
+            onBlur: L,
             onKeyDown: (j) => {
-              j.key === "Enter" && M(), j.key === "Escape" && h(!1);
+              j.key === "Enter" && L(), j.key === "Escape" && h(!1);
             },
             className: "h-5 w-16 rounded border border-brand bg-surface px-1.5 text-right font-mono text-[11px] text-fg outline-none"
           }
@@ -11053,13 +11109,13 @@ function ro({
           "button",
           {
             type: "button",
-            disabled: f,
+            disabled: m,
             onClick: () => {
-              x(String(N)), h(!0);
+              x(String(y)), h(!0);
             },
             onDoubleClick: U,
             className: "rounded px-1 py-0.5 font-mono text-[11px] tabular-nums text-fg transition-colors hover:bg-subtle",
-            children: I
+            children: T
           }
         )
       ] })
@@ -11075,14 +11131,14 @@ function ro({
               "div",
               {
                 className: "absolute top-0 bottom-0 rounded-full bg-brand",
-                style: T ? { left: `${Math.min(L, E)}%`, width: `${Math.abs(E - L)}%` } : { left: 0, width: `${E}%` }
+                style: I ? { left: `${Math.min(M, E)}%`, width: `${Math.abs(E - M)}%` } : { left: 0, width: `${E}%` }
               }
             ),
-            T && /* @__PURE__ */ e(
+            I && /* @__PURE__ */ e(
               "span",
               {
                 className: "pointer-events-none absolute top-0 bottom-0 w-px bg-fg/40",
-                style: { left: `${L}%` }
+                style: { left: `${M}%` }
               }
             )
           ]
@@ -11100,12 +11156,12 @@ function ro({
         {
           type: "range",
           "aria-label": t,
-          disabled: f,
+          disabled: m,
           min: n,
           max: a,
           step: i,
-          value: N,
-          onChange: (j) => m(Number(j.target.value)),
+          value: y,
+          onChange: (j) => f(Number(j.target.value)),
           onMouseUp: (j) => b == null ? void 0 : b(Number(j.currentTarget.value)),
           onTouchEnd: (j) => b == null ? void 0 : b(Number(j.currentTarget.value)),
           onDoubleClick: U,
@@ -11125,9 +11181,9 @@ function no({
   onNext: d,
   onClose: l,
   placeholder: u = "查找节点、文本或属性...",
-  caseSensitive: f,
+  caseSensitive: m,
   onToggleCaseSensitive: p,
-  testId: m,
+  testId: f,
   inputTestId: b,
   counterTestId: v,
   className: w
@@ -11135,8 +11191,8 @@ function no({
   const h = W(null);
   if (Et(t, l, 70), se(() => {
     t && window.requestAnimationFrame(() => {
-      var y, D;
-      (y = h.current) == null || y.focus(), (D = h.current) == null || D.select();
+      var k, D;
+      (k = h.current) == null || k.focus(), (D = h.current) == null || D.select();
     });
   }, [t]), !t) return null;
   const x = s.trim().length > 0 ? a === 0 ? "无结果" : `${Math.min(i + 1, a)} / ${a}` : "";
@@ -11144,9 +11200,9 @@ function no({
     "div",
     {
       role: "search",
-      "data-testid": m,
-      onPointerDown: (y) => y.stopPropagation(),
-      onDoubleClick: (y) => y.stopPropagation(),
+      "data-testid": f,
+      onPointerDown: (k) => k.stopPropagation(),
+      onDoubleClick: (k) => k.stopPropagation(),
       className: c(
         "inline-flex items-center gap-1 rounded-xl border border-line bg-elevated/95 px-2.5 py-1.5 shadow-tk-lg backdrop-blur-md animate-tk-menu-in",
         w
@@ -11160,9 +11216,9 @@ function no({
             type: "text",
             "data-testid": b,
             value: s,
-            onChange: (y) => n(y.target.value),
-            onKeyDown: (y) => {
-              y.nativeEvent.isComposing || (y.key === "Enter" ? (y.preventDefault(), y.shiftKey ? o() : d()) : y.key === "ArrowDown" ? (y.preventDefault(), d()) : y.key === "ArrowUp" && (y.preventDefault(), o()));
+            onChange: (k) => n(k.target.value),
+            onKeyDown: (k) => {
+              k.nativeEvent.isComposing || (k.key === "Enter" ? (k.preventDefault(), k.shiftKey ? o() : d()) : k.key === "ArrowDown" ? (k.preventDefault(), d()) : k.key === "ArrowUp" && (k.preventDefault(), o()));
             },
             placeholder: u,
             className: "w-44 bg-transparent text-[12.5px] text-fg placeholder:text-fg-muted focus:outline-none sm:w-52"
@@ -11184,11 +11240,11 @@ function no({
           {
             type: "button",
             title: "区分大小写",
-            "aria-pressed": f,
+            "aria-pressed": m,
             onClick: p,
             className: c(
               "inline-flex h-6 w-6 items-center justify-center rounded-md font-mono text-[11px] font-semibold transition-colors",
-              f ? "bg-brand-soft text-brand" : "text-fg-muted hover:bg-subtle hover:text-fg"
+              m ? "bg-brand-soft text-brand" : "text-fg-muted hover:bg-subtle hover:text-fg"
             ),
             children: "Aa"
           }
@@ -11260,10 +11316,10 @@ function so({
               className: "flex items-center justify-between gap-3 rounded-lg px-1.5 py-1 text-[12.5px] transition-colors hover:bg-subtle/70",
               children: [
                 /* @__PURE__ */ e("span", { className: "text-fg-secondary", children: l.label }),
-                /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center gap-1", children: l.keys.map((u, f) => /* @__PURE__ */ r("span", { className: "inline-flex items-center gap-1", children: [
-                  f > 0 && /* @__PURE__ */ e("span", { className: "text-[10px] text-fg-muted", children: l.separator ?? "+" }),
+                /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center gap-1", children: l.keys.map((u, m) => /* @__PURE__ */ r("span", { className: "inline-flex items-center gap-1", children: [
+                  m > 0 && /* @__PURE__ */ e("span", { className: "text-[10px] text-fg-muted", children: l.separator ?? "+" }),
                   /* @__PURE__ */ e(Ca, { children: u })
-                ] }, `${u}-${f}`)) })
+                ] }, `${u}-${m}`)) })
               ]
             },
             `${d.title}-${l.label}`
@@ -11291,7 +11347,7 @@ function ao({
         {
           type: "button",
           disabled: !i,
-          onClick: () => i && u((f) => !f),
+          onClick: () => i && u((m) => !m),
           className: c(
             "flex min-w-0 flex-1 items-center gap-1.5 text-left text-[12px] font-semibold text-fg",
             i ? "cursor-pointer" : "cursor-default"
@@ -11324,8 +11380,8 @@ function El(t, s, n) {
     var l;
     const d = [];
     for (const u of o) {
-      const f = u.children ? i(u.children) : void 0, p = !a || u.name.toLowerCase().includes(a) || (((l = u.meta) == null ? void 0 : l.toLowerCase().includes(a)) ?? !1), m = n === "all" || u.type === n;
-      (p && m || f && f.length > 0) && d.push({ ...u, children: f });
+      const m = u.children ? i(u.children) : void 0, p = !a || u.name.toLowerCase().includes(a) || (((l = u.meta) == null ? void 0 : l.toLowerCase().includes(a)) ?? !1), f = n === "all" || u.type === n;
+      (p && f || m && m.length > 0) && d.push({ ...u, children: m });
     }
     return d;
   };
@@ -11341,89 +11397,89 @@ function io({
   onContextMenu: d,
   searchable: l = !0,
   filterOptions: u,
-  emptyText: f = "暂无图层",
+  emptyText: m = "暂无图层",
   className: p
 }) {
-  const [m, b] = C(""), [v, w] = C("all"), [h, g] = C(() => {
-    const A = {}, I = (k) => {
-      var M;
-      for (const U of k)
-        (M = U.children) != null && M.length && (A[U.id] = !0, I(U.children));
+  const [f, b] = C(""), [v, w] = C("all"), [h, g] = C(() => {
+    const A = {}, T = (z) => {
+      var L;
+      for (const U of z)
+        (L = U.children) != null && L.length && (A[U.id] = !0, T(U.children));
     };
-    return I(t), A;
-  }), [x, y] = C(null), [D, N] = C(null), z = be(
-    () => El(t, m, v),
-    [t, m, v]
-  ), E = be(() => new Set(s), [s]), T = (A, I) => {
+    return T(t), A;
+  }), [x, k] = C(null), [D, y] = C(null), N = be(
+    () => El(t, f, v),
+    [t, f, v]
+  ), E = be(() => new Set(s), [s]), I = (A, T) => {
     if (A.metaKey || A.ctrlKey) {
-      const k = E.has(I) ? s.filter((M) => M !== I) : [...s, I];
-      n(k);
+      const z = E.has(T) ? s.filter((L) => L !== T) : [...s, T];
+      n(z);
     } else
-      n([I]);
-  }, L = (A, I = 0) => A.map((k) => {
+      n([T]);
+  }, M = (A, T = 0) => A.map((z) => {
     var j;
-    const M = !!((j = k.children) != null && j.length), U = h[k.id] ?? !0, B = E.has(k.id), H = k.visible === !1, _ = k.locked === !0;
+    const L = !!((j = z.children) != null && j.length), U = h[z.id] ?? !0, O = E.has(z.id), H = z.visible === !1, $ = z.locked === !0;
     return /* @__PURE__ */ r("div", { children: [
       /* @__PURE__ */ r(
         "div",
         {
           role: "treeitem",
-          "aria-selected": B,
+          "aria-selected": O,
           draggable: !!o,
-          onDragStart: () => y(k.id),
-          onDragOver: (P) => {
-            !o || !x || x === k.id || (P.preventDefault(), N(k.id));
+          onDragStart: () => k(z.id),
+          onDragOver: (_) => {
+            !o || !x || x === z.id || (_.preventDefault(), y(z.id));
           },
           onDragLeave: () => {
-            D === k.id && N(null);
+            D === z.id && y(null);
           },
-          onDrop: (P) => {
-            P.preventDefault(), o && x && x !== k.id && o(x, k.id), y(null), N(null);
+          onDrop: (_) => {
+            _.preventDefault(), o && x && x !== z.id && o(x, z.id), k(null), y(null);
           },
           onDragEnd: () => {
-            y(null), N(null);
+            k(null), y(null);
           },
-          onClick: (P) => T(P, k.id),
-          onContextMenu: (P) => d == null ? void 0 : d(P, k),
-          style: { paddingLeft: 8 + I * 14 },
+          onClick: (_) => I(_, z.id),
+          onContextMenu: (_) => d == null ? void 0 : d(_, z),
+          style: { paddingLeft: 8 + T * 14 },
           className: c(
             "group flex h-8 cursor-pointer items-center gap-1.5 rounded-lg pr-1.5 text-[12px] transition-colors select-none",
-            B ? "bg-brand-soft font-medium text-brand" : "text-fg hover:bg-subtle",
+            O ? "bg-brand-soft font-medium text-brand" : "text-fg hover:bg-subtle",
             H && "opacity-50",
-            D === k.id && "ring-1 ring-brand"
+            D === z.id && "ring-1 ring-brand"
           ),
           children: [
             o && /* @__PURE__ */ e(dn, { className: "h-3 w-3 shrink-0 text-fg-muted opacity-0 transition-opacity group-hover:opacity-70" }),
-            M ? /* @__PURE__ */ e(
+            L ? /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
                 "aria-label": U ? "折叠图层组" : "展开图层组",
-                onClick: (P) => {
-                  P.stopPropagation(), g((F) => ({ ...F, [k.id]: !U }));
+                onClick: (_) => {
+                  _.stopPropagation(), g((B) => ({ ...B, [z.id]: !U }));
                 },
                 className: "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-fg-muted hover:text-fg",
                 children: /* @__PURE__ */ e(qe, { className: c("h-3 w-3 transition-transform", U && "rotate-90") })
               }
             ) : /* @__PURE__ */ e("span", { className: "h-4 w-4 shrink-0" }),
-            k.thumbnail ? /* @__PURE__ */ e("span", { className: "inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded border border-line bg-subtle", children: k.thumbnail }) : /* @__PURE__ */ e("span", { className: "inline-flex h-4 w-4 shrink-0 items-center justify-center text-fg-muted", children: k.icon ?? (M ? U ? /* @__PURE__ */ e(wn, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ e(kn, { className: "h-3.5 w-3.5" }) : null) }),
-            /* @__PURE__ */ e("span", { className: "min-w-0 flex-1 truncate", children: k.name }),
-            k.meta && /* @__PURE__ */ e("span", { className: "hidden shrink-0 font-mono text-[10px] text-fg-muted group-hover:hidden sm:inline", children: k.meta }),
+            z.thumbnail ? /* @__PURE__ */ e("span", { className: "inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded border border-line bg-subtle", children: z.thumbnail }) : /* @__PURE__ */ e("span", { className: "inline-flex h-4 w-4 shrink-0 items-center justify-center text-fg-muted", children: z.icon ?? (L ? U ? /* @__PURE__ */ e(wn, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ e(kn, { className: "h-3.5 w-3.5" }) : null) }),
+            /* @__PURE__ */ e("span", { className: "min-w-0 flex-1 truncate", children: z.name }),
+            z.meta && /* @__PURE__ */ e("span", { className: "hidden shrink-0 font-mono text-[10px] text-fg-muted group-hover:hidden sm:inline", children: z.meta }),
             /* @__PURE__ */ r("div", { className: "flex shrink-0 items-center gap-0.5", children: [
               i && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  title: _ ? "解锁图层" : "锁定图层",
-                  "aria-label": _ ? "解锁图层" : "锁定图层",
-                  onClick: (P) => {
-                    P.stopPropagation(), i(k.id);
+                  title: $ ? "解锁图层" : "锁定图层",
+                  "aria-label": $ ? "解锁图层" : "锁定图层",
+                  onClick: (_) => {
+                    _.stopPropagation(), i(z.id);
                   },
                   className: c(
                     "inline-flex h-5 w-5 items-center justify-center rounded transition-opacity hover:bg-surface",
-                    _ ? "text-amber-500 opacity-100" : "text-fg-muted opacity-0 group-hover:opacity-100"
+                    $ ? "text-amber-500 opacity-100" : "text-fg-muted opacity-0 group-hover:opacity-100"
                   ),
-                  children: _ ? /* @__PURE__ */ e(zn, { className: "h-3 w-3" }) : /* @__PURE__ */ e(Cs, { className: "h-3 w-3" })
+                  children: $ ? /* @__PURE__ */ e(zn, { className: "h-3 w-3" }) : /* @__PURE__ */ e(Cs, { className: "h-3 w-3" })
                 }
               ),
               a && /* @__PURE__ */ e(
@@ -11432,8 +11488,8 @@ function io({
                   type: "button",
                   title: H ? "显示图层" : "隐藏图层",
                   "aria-label": H ? "显示图层" : "隐藏图层",
-                  onClick: (P) => {
-                    P.stopPropagation(), a(k.id);
+                  onClick: (_) => {
+                    _.stopPropagation(), a(z.id);
                   },
                   className: c(
                     "inline-flex h-5 w-5 items-center justify-center rounded transition-opacity hover:bg-surface",
@@ -11446,8 +11502,8 @@ function io({
           ]
         }
       ),
-      M && U && L(k.children, I + 1)
-    ] }, k.id);
+      L && U && M(z.children, T + 1)
+    ] }, z.id);
   });
   return /* @__PURE__ */ r("div", { className: c("flex flex-col rounded-xl border border-line bg-surface", p), children: [
     (l || (u == null ? void 0 : u.length)) && /* @__PURE__ */ r("div", { className: "space-y-2 border-b border-line p-2", children: [
@@ -11457,7 +11513,7 @@ function io({
           "input",
           {
             type: "text",
-            value: m,
+            value: f,
             onChange: (A) => b(A.target.value),
             placeholder: "搜索图层或节点...",
             className: "h-7 w-full rounded-lg border border-line bg-canvas pl-7 pr-2 text-[12px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
@@ -11478,7 +11534,7 @@ function io({
         A.value
       )) })
     ] }),
-    /* @__PURE__ */ e("div", { role: "tree", className: "max-h-72 space-y-0.5 overflow-y-auto p-1.5", children: z.length > 0 ? L(z) : /* @__PURE__ */ e("div", { className: "py-6 text-center text-[12px] text-fg-muted", children: f }) })
+    /* @__PURE__ */ e("div", { role: "tree", className: "max-h-72 space-y-0.5 overflow-y-auto p-1.5", children: N.length > 0 ? M(N) : /* @__PURE__ */ e("div", { className: "py-6 text-center text-[12px] text-fg-muted", children: m }) })
   ] });
 }
 function oo({
@@ -11489,22 +11545,22 @@ function oo({
   compact: i = !1,
   className: o
 }) {
-  const [d, l] = C(!1), u = W(null), f = W(null), p = Ie({
+  const [d, l] = C(!1), u = W(null), m = W(null), p = Ie({
     open: d,
     triggerRef: u,
-    floatingRef: f,
+    floatingRef: m,
     onClose: () => l(!1),
     placement: "top",
     align: "start",
     minWidth: 256,
     offset: 8,
     estimatedHeight: 280
-  }), m = d ? ge(u.current) : { isDark: !1, themeStyle: {} };
+  }), f = d ? ge(u.current) : { isDark: !1, themeStyle: {} };
   Et(d, () => l(!1), 75);
-  const b = t.find((y) => y.id === s) ?? t[0], v = t.filter((y) => y.kind === "personal"), w = t.filter((y) => y.kind === "team");
+  const b = t.find((k) => k.id === s) ?? t[0], v = t.filter((k) => k.kind === "personal"), w = t.filter((k) => k.kind === "team");
   if (!b) return null;
-  const h = b.kind === "personal", g = h ? "私有空间 · 仅自己可见" : ["团队空间", b.roleLabel, typeof b.memberCount == "number" ? `${b.memberCount}人` : ""].filter(Boolean).join(" · "), x = (y) => {
-    const D = y.id === b.id, N = y.kind === "personal";
+  const h = b.kind === "personal", g = h ? "私有空间 · 仅自己可见" : ["团队空间", b.roleLabel, typeof b.memberCount == "number" ? `${b.memberCount}人` : ""].filter(Boolean).join(" · "), x = (k) => {
+    const D = k.id === b.id, y = k.kind === "personal";
     return /* @__PURE__ */ r(
       "button",
       {
@@ -11512,7 +11568,7 @@ function oo({
         role: "option",
         "aria-selected": D,
         onClick: () => {
-          l(!1), D || n(y.id);
+          l(!1), D || n(k.id);
         },
         className: c(
           "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors",
@@ -11524,25 +11580,25 @@ function oo({
             {
               className: c(
                 "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
-                N ? "bg-subtle text-fg-secondary" : "bg-brand-soft text-brand"
+                y ? "bg-subtle text-fg-secondary" : "bg-brand-soft text-brand"
               ),
-              children: N ? /* @__PURE__ */ e(Yr, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ e(Zr, { className: "h-3.5 w-3.5" })
+              children: y ? /* @__PURE__ */ e(Yr, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ e(Zr, { className: "h-3.5 w-3.5" })
             }
           ),
           /* @__PURE__ */ r("span", { className: "min-w-0 flex-1", children: [
             /* @__PURE__ */ r("span", { className: "flex items-center gap-1.5 text-[12.5px] font-semibold", children: [
-              /* @__PURE__ */ e("span", { className: "truncate", children: y.name }),
-              N && /* @__PURE__ */ r("span", { className: "inline-flex shrink-0 items-center gap-0.5 rounded bg-subtle px-1 py-0.5 text-[10px] font-medium text-fg-muted", children: [
+              /* @__PURE__ */ e("span", { className: "truncate", children: k.name }),
+              y && /* @__PURE__ */ r("span", { className: "inline-flex shrink-0 items-center gap-0.5 rounded bg-subtle px-1 py-0.5 text-[10px] font-medium text-fg-muted", children: [
                 /* @__PURE__ */ e(zn, { className: "h-2.5 w-2.5" }),
                 "私有"
               ] })
             ] }),
-            /* @__PURE__ */ e("span", { className: "block truncate text-[11px] text-fg-muted", children: N ? "仅自己可见 · 私有工作空间" : [y.roleLabel ?? "团队成员", typeof y.memberCount == "number" ? `${y.memberCount}人` : ""].filter(Boolean).join(" · ") })
+            /* @__PURE__ */ e("span", { className: "block truncate text-[11px] text-fg-muted", children: y ? "仅自己可见 · 私有工作空间" : [k.roleLabel ?? "团队成员", typeof k.memberCount == "number" ? `${k.memberCount}人` : ""].filter(Boolean).join(" · ") })
           ] }),
           D && /* @__PURE__ */ e(ke, { className: "h-4 w-4 shrink-0 text-brand" })
         ]
       },
-      y.id
+      k.id
     );
   };
   return /* @__PURE__ */ r("div", { className: c("relative", o), children: [
@@ -11553,7 +11609,7 @@ function oo({
         type: "button",
         "aria-haspopup": "listbox",
         "aria-expanded": d,
-        onClick: () => l((y) => !y),
+        onClick: () => l((k) => !k),
         className: c(
           "flex w-full items-center gap-2.5 rounded-xl border border-line bg-surface px-2.5 py-2 text-left transition-colors hover:border-line-strong hover:bg-subtle/60",
           i && "w-auto justify-center p-1.5"
@@ -11580,10 +11636,10 @@ function oo({
       }
     ),
     d && typeof document < "u" && xe(
-      /* @__PURE__ */ e("div", { className: c(m.isDark && "dark"), style: m.themeStyle, children: /* @__PURE__ */ r(
+      /* @__PURE__ */ e("div", { className: c(f.isDark && "dark"), style: f.themeStyle, children: /* @__PURE__ */ r(
         "div",
         {
-          ref: f,
+          ref: m,
           role: "listbox",
           "aria-label": "切换个人或团队空间",
           style: {
@@ -11643,18 +11699,18 @@ function co({
   onConfigureByok: d,
   onSwitchOffline: l,
   onClose: u,
-  testId: f = "quota-prompt-card",
+  testId: m = "quota-prompt-card",
   rechargeTestId: p = "quota-recharge-cta",
-  className: m
+  className: f
 }) {
   return !t || s ? null : /* @__PURE__ */ r(
     "div",
     {
       role: "alert",
-      "data-testid": f,
+      "data-testid": m,
       className: c(
         "w-80 rounded-2xl border border-amber-500/35 bg-elevated p-4 text-[12px] shadow-tk-lg animate-tk-menu-in-up",
-        m
+        f
       ),
       children: [
         /* @__PURE__ */ r("div", { className: "flex items-start justify-between gap-2", children: [
@@ -11718,7 +11774,7 @@ function co({
             {
               variant: "soft",
               size: "sm",
-              leadingIcon: /* @__PURE__ */ e(Be, { className: "h-3.5 w-3.5" }),
+              leadingIcon: /* @__PURE__ */ e(Re, { className: "h-3.5 w-3.5" }),
               onClick: () => {
                 l(), u();
               },
@@ -11744,30 +11800,30 @@ function uo({
   onLocalSubmit: d,
   onAutoLogin: l,
   autoLoginLabel: u = "一键快速进入体验空间",
-  onBackHome: f,
+  onBackHome: m,
   themeMode: p,
-  onToggleTheme: m,
+  onToggleTheme: f,
   testId: b = "sso-login-gate",
   className: v
 }) {
-  const [w, h] = C("login"), [g, x] = C(""), [y, D] = C(""), [N, z] = C(""), [E, T] = C(!1), [L, A] = C(null), I = async (k) => {
-    if (k.preventDefault(), !(E || !d)) {
-      if (!g.trim() || !y.trim()) {
+  const [w, h] = C("login"), [g, x] = C(""), [k, D] = C(""), [y, N] = C(""), [E, I] = C(!1), [M, A] = C(null), T = async (z) => {
+    if (z.preventDefault(), !(E || !d)) {
+      if (!g.trim() || !k.trim()) {
         A("请输入完整的邮箱与密码");
         return;
       }
-      T(!0), A(null);
+      I(!0), A(null);
       try {
         await d({
           mode: w,
           email: g.trim(),
-          password: y,
-          displayName: w === "register" ? N.trim() : void 0
+          password: k,
+          displayName: w === "register" ? y.trim() : void 0
         });
-      } catch (M) {
-        A(M instanceof Error ? M.message : "认证失败，请重试");
+      } catch (L) {
+        A(L instanceof Error ? L.message : "认证失败，请重试");
       } finally {
-        T(!1);
+        I(!1);
       }
     }
   };
@@ -11786,13 +11842,13 @@ function uo({
             /* @__PURE__ */ e("span", { className: "text-[14px] font-semibold text-fg", children: t })
           ] }),
           /* @__PURE__ */ r("div", { className: "flex items-center gap-1.5", children: [
-            f && /* @__PURE__ */ e(X, { variant: "ghost", size: "sm", onClick: f, children: "返回首页" }),
-            m && /* @__PURE__ */ e(
+            m && /* @__PURE__ */ e(X, { variant: "ghost", size: "sm", onClick: m, children: "返回首页" }),
+            f && /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
                 "aria-label": "切换主题",
-                onClick: m,
+                onClick: f,
                 className: "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-fg-secondary hover:bg-subtle hover:text-fg",
                 children: p === "dark" ? /* @__PURE__ */ e(As, { className: "h-4 w-4" }) : /* @__PURE__ */ e(_s, { className: "h-4 w-4" })
               }
@@ -11803,7 +11859,7 @@ function uo({
           /* @__PURE__ */ r("div", { className: "flex flex-col justify-between gap-5", children: [
             /* @__PURE__ */ r("div", { children: [
               /* @__PURE__ */ r("span", { className: "inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand", children: [
-                /* @__PURE__ */ e(Be, { className: "h-3 w-3" }),
+                /* @__PURE__ */ e(Re, { className: "h-3 w-3" }),
                 i,
                 " 统一通行证"
               ] }),
@@ -11813,10 +11869,10 @@ function uo({
               ] }),
               /* @__PURE__ */ e("p", { className: "mt-1.5 text-[13px] leading-relaxed text-fg-secondary", children: s })
             ] }),
-            /* @__PURE__ */ e("ul", { className: "space-y-2.5", children: n.map((k) => /* @__PURE__ */ r("li", { className: "flex items-start gap-2 text-[12.5px] leading-relaxed text-fg-secondary", children: [
+            /* @__PURE__ */ e("ul", { className: "space-y-2.5", children: n.map((z) => /* @__PURE__ */ r("li", { className: "flex items-start gap-2 text-[12.5px] leading-relaxed text-fg-secondary", children: [
               /* @__PURE__ */ e(ar, { className: "mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" }),
-              /* @__PURE__ */ e("span", { children: k })
-            ] }, k)) })
+              /* @__PURE__ */ e("span", { children: z })
+            ] }, z)) })
           ] }),
           /* @__PURE__ */ e("div", { className: "rounded-xl border border-line bg-canvas p-5", children: a ? /* @__PURE__ */ r("div", { className: "space-y-4", children: [
             /* @__PURE__ */ r("div", { children: [
@@ -11843,7 +11899,7 @@ function uo({
               }
             ),
             d && /* @__PURE__ */ e("div", { className: "text-center text-[11.5px] text-fg-muted", children: "私有化部署环境可使用管理员分配的本地账号登录" })
-          ] }) : /* @__PURE__ */ r("form", { onSubmit: I, className: "space-y-3", children: [
+          ] }) : /* @__PURE__ */ r("form", { onSubmit: T, className: "space-y-3", children: [
             /* @__PURE__ */ r("div", { className: "flex items-center justify-between", children: [
               /* @__PURE__ */ e("span", { className: "text-[15px] font-semibold text-fg", children: w === "login" ? "本地账号登录" : "注册本地账号" }),
               /* @__PURE__ */ e(
@@ -11851,7 +11907,7 @@ function uo({
                 {
                   type: "button",
                   onClick: () => {
-                    h((k) => k === "login" ? "register" : "login"), A(null);
+                    h((z) => z === "login" ? "register" : "login"), A(null);
                   },
                   className: "text-[12px] font-medium text-brand hover:underline",
                   children: w === "login" ? "去注册" : "已有账号？登录"
@@ -11862,8 +11918,8 @@ function uo({
               "input",
               {
                 type: "text",
-                value: N,
-                onChange: (k) => z(k.target.value),
+                value: y,
+                onChange: (z) => N(z.target.value),
                 placeholder: "显示昵称（可选）",
                 className: "h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
               }
@@ -11873,7 +11929,7 @@ function uo({
               {
                 type: "email",
                 value: g,
-                onChange: (k) => x(k.target.value),
+                onChange: (z) => x(z.target.value),
                 placeholder: "工作邮箱",
                 className: "h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
               }
@@ -11882,13 +11938,13 @@ function uo({
               "input",
               {
                 type: "password",
-                value: y,
-                onChange: (k) => D(k.target.value),
+                value: k,
+                onChange: (z) => D(z.target.value),
                 placeholder: "密码",
                 className: "h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
               }
             ),
-            L && /* @__PURE__ */ e("p", { className: "text-[12px] text-rose-600 dark:text-rose-400", children: L }),
+            M && /* @__PURE__ */ e("p", { className: "text-[12px] text-rose-600 dark:text-rose-400", children: M }),
             /* @__PURE__ */ e(
               X,
               {
@@ -11932,35 +11988,35 @@ function mo({
   placeholder: o = "输入姓名或邮箱搜索...",
   className: d
 }) {
-  const [l, u] = C(""), [f, p] = C(a), [m, b] = C([]), [v, w] = C(!1), [h, g] = C(null), [x, y] = C({});
+  const [l, u] = C(""), [m, p] = C(a), [f, b] = C([]), [v, w] = C(!1), [h, g] = C(null), [x, k] = C({});
   se(() => {
-    const N = l.trim();
-    if (!N) {
+    const y = l.trim();
+    if (!y) {
       b([]), w(!1);
       return;
     }
-    let z = !1;
+    let N = !1;
     w(!0);
     const E = window.setTimeout(async () => {
       try {
-        const T = await t(N);
-        z || b(T);
+        const I = await t(y);
+        N || b(I);
       } finally {
-        z || w(!1);
+        N || w(!1);
       }
     }, 220);
     return () => {
-      z = !0, window.clearTimeout(E);
+      N = !0, window.clearTimeout(E);
     };
   }, [l, t]);
-  const D = async (N) => {
-    var z;
+  const D = async (y) => {
+    var N;
     if (!h) {
-      g(N.id);
+      g(y.id);
       try {
-        if (await s(N, f) !== !1) {
-          const T = ((z = n.find((L) => L.value === f)) == null ? void 0 : z.label) ?? f;
-          y((L) => ({ ...L, [N.id]: T }));
+        if (await s(y, m) !== !1) {
+          const I = ((N = n.find((M) => M.value === m)) == null ? void 0 : N.label) ?? m;
+          k((M) => ({ ...M, [y.id]: I }));
         }
       } finally {
         g(null);
@@ -11980,39 +12036,39 @@ function mo({
           {
             type: "text",
             value: l,
-            onChange: (N) => u(N.target.value),
+            onChange: (y) => u(y.target.value),
             placeholder: o,
             className: "h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-8 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
           }
         ),
         v && /* @__PURE__ */ e(Ye, { className: "absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-fg-muted" })
       ] }),
-      /* @__PURE__ */ e(Dt, { value: f, onValueChange: (N) => N && p(N), options: n, size: "md" })
+      /* @__PURE__ */ e(Dt, { value: m, onValueChange: (y) => y && p(y), options: n, size: "md" })
     ] }),
-    l.trim().length > 0 && /* @__PURE__ */ e("div", { className: "max-h-48 divide-y divide-tk-border overflow-y-auto rounded-lg border border-line bg-surface", children: m.length === 0 && !v ? /* @__PURE__ */ e("div", { className: "py-5 text-center text-[12px] text-fg-muted", children: "未找到匹配的组织成员" }) : m.map((N) => {
-      const z = x[N.id] ?? N.currentRole;
+    l.trim().length > 0 && /* @__PURE__ */ e("div", { className: "max-h-48 divide-y divide-tk-border overflow-y-auto rounded-lg border border-line bg-surface", children: f.length === 0 && !v ? /* @__PURE__ */ e("div", { className: "py-5 text-center text-[12px] text-fg-muted", children: "未找到匹配的组织成员" }) : f.map((y) => {
+      const N = x[y.id] ?? y.currentRole;
       return /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2.5 px-3 py-2", children: [
         /* @__PURE__ */ r("div", { className: "flex min-w-0 items-center gap-2.5", children: [
-          /* @__PURE__ */ e(Gt, { name: N.name, src: N.avatarUrl, size: "sm" }),
+          /* @__PURE__ */ e(Gt, { name: y.name, src: y.avatarUrl, size: "sm" }),
           /* @__PURE__ */ r("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ e("div", { className: "truncate text-[12.5px] font-medium text-fg", children: N.name }),
-            N.email && /* @__PURE__ */ e("div", { className: "truncate text-[11px] text-fg-muted", children: N.email })
+            /* @__PURE__ */ e("div", { className: "truncate text-[12.5px] font-medium text-fg", children: y.name }),
+            y.email && /* @__PURE__ */ e("div", { className: "truncate text-[11px] text-fg-muted", children: y.email })
           ] })
         ] }),
-        z ? /* @__PURE__ */ r("span", { className: "inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400", children: [
+        N ? /* @__PURE__ */ r("span", { className: "inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400", children: [
           /* @__PURE__ */ e(ke, { className: "h-3 w-3" }),
-          z
+          N
         ] }) : /* @__PURE__ */ e(
           X,
           {
             size: "sm",
             variant: "soft",
-            loading: h === N.id,
-            onClick: () => void D(N),
+            loading: h === y.id,
+            onClick: () => void D(y),
             children: "添加"
           }
         )
-      ] }, N.id);
+      ] }, y.id);
     }) })
   ] });
 }
@@ -12024,7 +12080,7 @@ function fo({
   className: i
 }) {
   var b;
-  const [o, d] = C(((b = a[0]) == null ? void 0 : b.value) ?? "member"), [l, u] = C("7"), [f, p] = C(null), m = async (v) => {
+  const [o, d] = C(((b = a[0]) == null ? void 0 : b.value) ?? "member"), [l, u] = C("7"), [m, p] = C(null), f = async (v) => {
     var w;
     try {
       await ((w = navigator.clipboard) == null ? void 0 : w.writeText(v.url));
@@ -12090,9 +12146,9 @@ function fo({
               {
                 size: "sm",
                 variant: "secondary",
-                leadingIcon: f === v.id ? /* @__PURE__ */ e(ke, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ e(nr, { className: "h-3.5 w-3.5" }),
-                onClick: () => void m(v),
-                children: f === v.id ? "已复制" : "复制"
+                leadingIcon: m === v.id ? /* @__PURE__ */ e(ke, { className: "h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ e(nr, { className: "h-3.5 w-3.5" }),
+                onClick: () => void f(v),
+                children: m === v.id ? "已复制" : "复制"
               }
             ),
             n && /* @__PURE__ */ e(
@@ -12133,8 +12189,8 @@ function bo({
   onRefresh: o,
   className: d
 }) {
-  const [l, u] = C(!1), [f, p] = C("all"), [m, b] = C(null), v = be(() => t.filter((x) => !x.read), [t]), w = v.length, h = be(() => f === "unread" ? t.filter((x) => !x.read) : f === "mention" ? t.filter((x) => x.category === "mention") : f === "approval" ? t.filter((x) => x.category === "approval") : t, [t, f]), g = () => {
-    const x = v.map((y) => y.id);
+  const [l, u] = C(!1), [m, p] = C("all"), [f, b] = C(null), v = be(() => t.filter((x) => !x.read), [t]), w = v.length, h = be(() => m === "unread" ? t.filter((x) => !x.read) : m === "mention" ? t.filter((x) => x.category === "mention") : m === "approval" ? t.filter((x) => x.category === "approval") : t, [t, m]), g = () => {
+    const x = v.map((k) => k.id);
     x.length !== 0 && (n == null || n(), a && b(x));
   };
   return /* @__PURE__ */ r("div", { className: c("inline-flex", d), children: [
@@ -12168,7 +12224,7 @@ function bo({
                 onClick: () => p(x.id),
                 className: c(
                   "rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors",
-                  f === x.id ? "bg-surface text-fg shadow-tk-xs" : "text-fg-secondary hover:text-fg"
+                  m === x.id ? "bg-surface text-fg shadow-tk-xs" : "text-fg-secondary hover:text-fg"
                 ),
                 children: [
                   x.label,
@@ -12201,10 +12257,10 @@ function bo({
               )
             ] })
           ] }),
-          m && m.length > 0 && a && /* @__PURE__ */ r("div", { className: "flex items-center justify-between rounded-xl border border-brand/25 bg-brand-soft px-3 py-2 text-[12px] text-brand", children: [
+          f && f.length > 0 && a && /* @__PURE__ */ r("div", { className: "flex items-center justify-between rounded-xl border border-brand/25 bg-brand-soft px-3 py-2 text-[12px] text-brand", children: [
             /* @__PURE__ */ r("span", { children: [
               "已将 ",
-              m.length,
+              f.length,
               " 条通知标为已读"
             ] }),
             /* @__PURE__ */ r(
@@ -12212,7 +12268,7 @@ function bo({
               {
                 type: "button",
                 onClick: () => {
-                  a(m), b(null);
+                  a(f), b(null);
                 },
                 className: "inline-flex items-center gap-1 font-semibold hover:underline",
                 children: [
@@ -12226,7 +12282,7 @@ function bo({
             /* @__PURE__ */ e(Ls, { className: "h-8 w-8 opacity-40" }),
             /* @__PURE__ */ e("p", { className: "mt-2 text-[12.5px]", children: "当前分组暂无通知" })
           ] }) : /* @__PURE__ */ e("div", { className: "space-y-2", children: h.map((x) => {
-            const y = Tl[x.category];
+            const k = Tl[x.category];
             return /* @__PURE__ */ r(
               "div",
               {
@@ -12240,7 +12296,7 @@ function bo({
                   /* @__PURE__ */ r("div", { className: "flex items-start justify-between gap-2", children: [
                     /* @__PURE__ */ r("div", { className: "flex items-center gap-1.5", children: [
                       !x.read && /* @__PURE__ */ e("span", { className: "h-2 w-2 shrink-0 rounded-full bg-brand" }),
-                      /* @__PURE__ */ e("span", { className: c("rounded px-1.5 py-0.5 text-[10.5px] font-medium", y.cls), children: y.label }),
+                      /* @__PURE__ */ e("span", { className: c("rounded px-1.5 py-0.5 text-[10.5px] font-medium", k.cls), children: k.label }),
                       /* @__PURE__ */ e("span", { className: "text-[13px] font-semibold text-fg", children: x.title })
                     ] }),
                     /* @__PURE__ */ e("span", { className: "shrink-0 text-[11px] text-fg-muted", children: x.time })
@@ -12280,9 +12336,9 @@ function po({
   onToggleStar: d,
   onOpen: l,
   menuItems: u,
-  footerExtra: f,
+  footerExtra: m,
   selected: p = !1,
-  className: m
+  className: f
 }) {
   return /* @__PURE__ */ r(
     "article",
@@ -12290,7 +12346,7 @@ function po({
       className: c(
         "group flex flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-150",
         p ? "border-brand ring-2 ring-brand-soft" : "border-line hover:border-line-strong hover:shadow-tk-md",
-        m
+        f
       ),
       children: [
         /* @__PURE__ */ r(
@@ -12302,7 +12358,7 @@ function po({
               l && "cursor-pointer"
             ),
             children: [
-              i ? /* @__PURE__ */ e("div", { className: "h-full w-full transition-transform duration-300 group-hover:scale-[1.02]", children: i }) : /* @__PURE__ */ e("div", { className: "flex h-full w-full items-center justify-center text-fg-muted", children: /* @__PURE__ */ e(Be, { className: "h-7 w-7 opacity-35" }) }),
+              i ? /* @__PURE__ */ e("div", { className: "h-full w-full transition-transform duration-300 group-hover:scale-[1.02]", children: i }) : /* @__PURE__ */ e("div", { className: "flex h-full w-full items-center justify-center text-fg-muted", children: /* @__PURE__ */ e(Re, { className: "h-7 w-7 opacity-35" }) }),
               a && /* @__PURE__ */ e("div", { className: "absolute left-2.5 top-2.5 z-10", children: a }),
               d && /* @__PURE__ */ e(
                 "button",
@@ -12360,12 +12416,12 @@ function po({
               }
             )
           ] }),
-          (n || f) && /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2 pt-1 text-[11px] text-fg-muted", children: [
+          (n || m) && /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2 pt-1 text-[11px] text-fg-muted", children: [
             /* @__PURE__ */ e("span", { className: "inline-flex items-center gap-1 truncate", children: n && /* @__PURE__ */ r(oe, { children: [
               /* @__PURE__ */ e(Cr, { className: "h-3 w-3 shrink-0" }),
               /* @__PURE__ */ e("span", { children: n })
             ] }) }),
-            f && /* @__PURE__ */ e("div", { className: "shrink-0", children: f })
+            m && /* @__PURE__ */ e("div", { className: "shrink-0", children: m })
           ] })
         ] })
       ]
@@ -12382,15 +12438,15 @@ function xo({
   emptyText: d = "没有找到匹配的模板",
   className: l
 }) {
-  const [u, f] = C(""), [p, m] = C("全部"), b = be(() => {
+  const [u, m] = C(""), [p, f] = C("全部"), b = be(() => {
     const h = /* @__PURE__ */ new Set(["全部"]);
     for (const g of t) h.add(g.category);
     return Array.from(h);
   }, [t]), v = be(() => {
     const h = u.trim().toLowerCase();
     return t.filter((g) => {
-      var x, y;
-      return p !== "全部" && g.category !== p ? !1 : h ? g.name.toLowerCase().includes(h) || g.category.toLowerCase().includes(h) || (((x = g.description) == null ? void 0 : x.toLowerCase().includes(h)) ?? !1) || (((y = g.tags) == null ? void 0 : y.some((D) => D.toLowerCase().includes(h))) ?? !1) : !0;
+      var x, k;
+      return p !== "全部" && g.category !== p ? !1 : h ? g.name.toLowerCase().includes(h) || g.category.toLowerCase().includes(h) || (((x = g.description) == null ? void 0 : x.toLowerCase().includes(h)) ?? !1) || (((k = g.tags) == null ? void 0 : k.some((D) => D.toLowerCase().includes(h))) ?? !1) : !0;
     });
   }, [t, u, p]), w = o === 2 ? "sm:grid-cols-2" : o === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3";
   return /* @__PURE__ */ r("div", { className: c("space-y-4", l), children: [
@@ -12399,7 +12455,7 @@ function xo({
         "button",
         {
           type: "button",
-          onClick: () => m(h),
+          onClick: () => f(h),
           className: c(
             "rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors",
             h === p ? "bg-brand text-white" : "bg-subtle text-fg-secondary hover:text-fg"
@@ -12415,7 +12471,7 @@ function xo({
           {
             type: "text",
             value: u,
-            onChange: (h) => f(h.target.value),
+            onChange: (h) => m(h.target.value),
             placeholder: "搜索模板名称或标签...",
             className: "h-8 w-full rounded-lg border border-line bg-surface pl-8 pr-2.5 text-[12.5px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
           }
@@ -12433,7 +12489,7 @@ function xo({
           ),
           children: [
             /* @__PURE__ */ r("div", { className: "relative aspect-[16/10] overflow-hidden border-b border-line bg-subtle/60", children: [
-              h.preview ?? /* @__PURE__ */ e("div", { className: "flex h-full w-full items-center justify-center text-fg-muted", children: /* @__PURE__ */ e(Be, { className: "h-6 w-6 opacity-35" }) }),
+              h.preview ?? /* @__PURE__ */ e("div", { className: "flex h-full w-full items-center justify-center text-fg-muted", children: /* @__PURE__ */ e(Re, { className: "h-6 w-6 opacity-35" }) }),
               h.badge && /* @__PURE__ */ e("span", { className: "absolute left-2 top-2 rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-white", children: h.badge }),
               g && /* @__PURE__ */ e("span", { className: "absolute right-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white", children: /* @__PURE__ */ e(ke, { className: "h-3 w-3" }) })
             ] }),
@@ -12489,9 +12545,9 @@ function ho({
   renderCard: i,
   className: o
 }) {
-  const [d, l] = C(null), [u, f] = C(null), [p, m] = C(null), [b, v] = C(""), w = (h) => {
+  const [d, l] = C(null), [u, m] = C(null), [p, f] = C(null), [b, v] = C(""), w = (h) => {
     const g = b.trim();
-    g && n && n(h, g), v(""), m(null);
+    g && n && n(h, g), v(""), f(null);
   };
   return /* @__PURE__ */ e("div", { className: c("flex gap-3.5 overflow-x-auto pb-2", o), children: t.map((h) => {
     const g = u === h.id && d && d.fromCol !== h.id;
@@ -12499,13 +12555,13 @@ function ho({
       "div",
       {
         onDragOver: (x) => {
-          !s || !d || (x.preventDefault(), f(h.id));
+          !s || !d || (x.preventDefault(), m(h.id));
         },
         onDragLeave: () => {
-          u === h.id && f(null);
+          u === h.id && m(null);
         },
         onDrop: (x) => {
-          x.preventDefault(), s && d && d.fromCol !== h.id && s(d.cardId, d.fromCol, h.id), l(null), f(null);
+          x.preventDefault(), s && d && d.fromCol !== h.id && s(d.cardId, d.fromCol, h.id), l(null), m(null);
         },
         className: c(
           "flex w-72 shrink-0 flex-col rounded-2xl border bg-subtle/50 p-2.5 transition-colors",
@@ -12530,7 +12586,7 @@ function ho({
                 type: "button",
                 "aria-label": `在${h.title}添加卡片`,
                 onClick: () => {
-                  m(h.id), v("");
+                  f(h.id), v("");
                 },
                 className: "inline-flex h-6 w-6 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface hover:text-fg",
                 children: /* @__PURE__ */ e(Pe, { className: "h-3.5 w-3.5" })
@@ -12544,7 +12600,7 @@ function ho({
                 draggable: !!s,
                 onDragStart: () => l({ cardId: x.id, fromCol: h.id }),
                 onDragEnd: () => {
-                  l(null), f(null);
+                  l(null), m(null);
                 },
                 onClick: () => a == null ? void 0 : a(x, h.id),
                 className: c(
@@ -12583,14 +12639,14 @@ function ho({
                   value: b,
                   onChange: (x) => v(x.target.value),
                   onKeyDown: (x) => {
-                    x.key === "Enter" && w(h.id), x.key === "Escape" && m(null);
+                    x.key === "Enter" && w(h.id), x.key === "Escape" && f(null);
                   },
                   placeholder: "输入任务标题，回车创建...",
                   className: "w-full bg-transparent text-[12.5px] text-fg placeholder:text-fg-muted focus:outline-none"
                 }
               ),
               /* @__PURE__ */ r("div", { className: "mt-2 flex items-center justify-end gap-1.5", children: [
-                /* @__PURE__ */ e(X, { size: "sm", variant: "ghost", onClick: () => m(null), children: "取消" }),
+                /* @__PURE__ */ e(X, { size: "sm", variant: "ghost", onClick: () => f(null), children: "取消" }),
                 /* @__PURE__ */ e(X, { size: "sm", variant: "primary", onClick: () => w(h.id), children: "添加" })
               ] })
             ] }),
@@ -12599,7 +12655,7 @@ function ho({
               {
                 type: "button",
                 onClick: () => {
-                  m(h.id), v("");
+                  f(h.id), v("");
                 },
                 className: "flex h-8 items-center justify-center gap-1 rounded-xl border border-dashed border-line text-[12px] text-fg-muted transition-colors hover:border-brand/40 hover:bg-surface hover:text-brand",
                 children: [
@@ -12625,9 +12681,9 @@ function go({
   showSettings: d = !1,
   settingsOpen: l = !1,
   needsSetup: u = !1,
-  onSwitchSession: f,
+  onSwitchSession: m,
   onCreateSession: p,
-  onRenameSession: m,
+  onRenameSession: f,
   onDeleteSession: b,
   onClearMessages: v,
   onToggleDock: w,
@@ -12635,20 +12691,20 @@ function go({
   onClose: g,
   className: x
 }) {
-  const { isCompact: y } = lr(), [D, N] = C(!1), [z, E] = C(null), [T, L] = C(""), A = W(null), I = !!w && !(o ?? y);
+  const { isCompact: k } = lr(), [D, y] = C(!1), [N, E] = C(null), [I, M] = C(""), A = W(null), T = !!w && !(o ?? k);
   Et(D, () => {
-    N(!1), E(null);
+    y(!1), E(null);
   }, 75), se(() => {
     if (!D) return;
-    const B = (H) => {
-      var _;
-      (_ = A.current) != null && _.contains(H.target) || (N(!1), E(null));
+    const O = (H) => {
+      var $;
+      ($ = A.current) != null && $.contains(H.target) || (y(!1), E(null));
     };
-    return window.addEventListener("mousedown", B), () => window.removeEventListener("mousedown", B);
+    return window.addEventListener("mousedown", O), () => window.removeEventListener("mousedown", O);
   }, [D]);
-  const k = s.find((B) => B.id === n) ?? s[0], M = (B) => {
-    const H = T.trim();
-    H && m && m(B, H), E(null);
+  const z = s.find((O) => O.id === n) ?? s[0], L = (O) => {
+    const H = I.trim();
+    H && f && f(O, H), E(null);
   }, U = "inline-flex h-7 w-7 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-subtle hover:text-fg disabled:cursor-not-allowed disabled:opacity-40";
   return /* @__PURE__ */ r(
     "div",
@@ -12661,7 +12717,7 @@ function go({
       children: [
         /* @__PURE__ */ r("div", { className: "flex min-w-0 items-center gap-1.5", children: [
           /* @__PURE__ */ r("span", { className: "relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand text-white", children: [
-            /* @__PURE__ */ e(Be, { className: "h-3.5 w-3.5" }),
+            /* @__PURE__ */ e(Re, { className: "h-3.5 w-3.5" }),
             a && /* @__PURE__ */ r("span", { className: "absolute -right-0.5 -top-0.5 flex h-2 w-2", children: [
               /* @__PURE__ */ e("span", { className: "absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-85" }),
               /* @__PURE__ */ e("span", { className: "relative inline-flex h-2 w-2 rounded-full bg-emerald-400" })
@@ -12672,10 +12728,10 @@ function go({
             {
               type: "button",
               "data-testid": "agent-active-session-trigger",
-              onClick: () => N((B) => !B),
+              onClick: () => y((O) => !O),
               className: "flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle",
               children: [
-                /* @__PURE__ */ e("span", { className: "truncate text-[13px] font-semibold text-fg", children: (k == null ? void 0 : k.title) || t }),
+                /* @__PURE__ */ e("span", { className: "truncate text-[13px] font-semibold text-fg", children: (z == null ? void 0 : z.title) || t }),
                 /* @__PURE__ */ e(
                   Ke,
                   {
@@ -12699,7 +12755,7 @@ function go({
               "aria-label": "新建对话",
               disabled: a,
               onClick: () => {
-                N(!1), p();
+                y(!1), p();
               },
               className: U,
               children: /* @__PURE__ */ e(Pe, { className: "h-3.5 w-3.5" })
@@ -12735,7 +12791,7 @@ function go({
               ]
             }
           ),
-          I && /* @__PURE__ */ e(
+          T && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
@@ -12743,7 +12799,7 @@ function go({
               "aria-label": i ? "切换为浮窗" : "停靠到右侧",
               onClick: w,
               className: U,
-              children: i ? /* @__PURE__ */ e(Ps, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ e(Bs, { className: "h-3.5 w-3.5" })
+              children: i ? /* @__PURE__ */ e(Ps, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ e(Rs, { className: "h-3.5 w-3.5" })
             }
           ),
           g && /* @__PURE__ */ e("button", { type: "button", title: "关闭面板", "aria-label": "关闭面板", onClick: g, className: U, children: /* @__PURE__ */ e(le, { className: "h-3.5 w-3.5" }) })
@@ -12760,55 +12816,55 @@ function go({
               {
                 type: "button",
                 onClick: () => {
-                  N(!1), p();
+                  y(!1), p();
                 },
                 className: "text-brand hover:underline",
                 children: "+ 新建"
               }
             )
           ] }),
-          /* @__PURE__ */ e("div", { className: "max-h-56 space-y-0.5 overflow-y-auto", children: s.map((B) => {
-            const H = B.id === n, _ = z === B.id;
+          /* @__PURE__ */ e("div", { className: "max-h-56 space-y-0.5 overflow-y-auto", children: s.map((O) => {
+            const H = O.id === n, $ = N === O.id;
             return /* @__PURE__ */ r(
               "div",
               {
                 onClick: () => {
-                  _ || (f(B.id), N(!1));
+                  $ || (m(O.id), y(!1));
                 },
                 className: c(
                   "group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition-colors",
                   H ? "bg-brand-soft text-brand" : "text-fg hover:bg-subtle"
                 ),
                 children: [
-                  /* @__PURE__ */ e(Rs, { className: "h-3.5 w-3.5 shrink-0 opacity-70" }),
-                  /* @__PURE__ */ e("div", { className: "min-w-0 flex-1", children: _ ? /* @__PURE__ */ e(
+                  /* @__PURE__ */ e(Bs, { className: "h-3.5 w-3.5 shrink-0 opacity-70" }),
+                  /* @__PURE__ */ e("div", { className: "min-w-0 flex-1", children: $ ? /* @__PURE__ */ e(
                     "input",
                     {
                       autoFocus: !0,
-                      value: T,
+                      value: I,
                       onClick: (j) => j.stopPropagation(),
-                      onChange: (j) => L(j.target.value),
-                      onBlur: () => M(B.id),
+                      onChange: (j) => M(j.target.value),
+                      onBlur: () => L(O.id),
                       onKeyDown: (j) => {
-                        j.key === "Enter" && M(B.id), j.key === "Escape" && E(null);
+                        j.key === "Enter" && L(O.id), j.key === "Escape" && E(null);
                       },
                       className: "h-6 w-full rounded border border-brand bg-surface px-1.5 text-[12px] text-fg outline-none"
                     }
                   ) : /* @__PURE__ */ r(oe, { children: [
-                    /* @__PURE__ */ e("div", { className: "truncate font-medium", children: B.title }),
-                    B.updatedAt && /* @__PURE__ */ r("div", { className: "flex items-center gap-1 text-[10.5px] text-fg-muted", children: [
+                    /* @__PURE__ */ e("div", { className: "truncate font-medium", children: O.title }),
+                    O.updatedAt && /* @__PURE__ */ r("div", { className: "flex items-center gap-1 text-[10.5px] text-fg-muted", children: [
                       /* @__PURE__ */ e(Cr, { className: "h-2.5 w-2.5" }),
-                      /* @__PURE__ */ e("span", { children: B.updatedAt })
+                      /* @__PURE__ */ e("span", { children: O.updatedAt })
                     ] })
                   ] }) }),
-                  !_ && /* @__PURE__ */ r("div", { className: "flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100", children: [
-                    m && /* @__PURE__ */ e(
+                  !$ && /* @__PURE__ */ r("div", { className: "flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100", children: [
+                    f && /* @__PURE__ */ e(
                       "button",
                       {
                         type: "button",
                         "aria-label": "重命名会话",
                         onClick: (j) => {
-                          j.stopPropagation(), E(B.id), L(B.title);
+                          j.stopPropagation(), E(O.id), M(O.title);
                         },
                         className: "inline-flex h-6 w-6 items-center justify-center rounded hover:bg-surface",
                         children: /* @__PURE__ */ e(hn, { className: "h-3 w-3" })
@@ -12820,7 +12876,7 @@ function go({
                         type: "button",
                         "aria-label": "删除会话",
                         onClick: (j) => {
-                          j.stopPropagation(), b(B.id);
+                          j.stopPropagation(), b(O.id);
                         },
                         className: "inline-flex h-6 w-6 items-center justify-center rounded text-rose-600 dark:text-rose-400 hover:bg-rose-500/12",
                         children: /* @__PURE__ */ e(Ot, { className: "h-3 w-3" })
@@ -12829,7 +12885,7 @@ function go({
                   ] })
                 ]
               },
-              B.id
+              O.id
             );
           }) })
         ] })
@@ -12854,7 +12910,7 @@ function vo({
   onApply: d,
   onReject: l,
   onRegenerate: u,
-  className: f
+  className: m
 }) {
   return /* @__PURE__ */ r(
     "div",
@@ -12862,7 +12918,7 @@ function vo({
       className: c(
         "space-y-2.5 rounded-2xl border p-3.5 text-[12px] transition-colors",
         i === "pending" ? "border-brand/35 bg-brand-soft/25" : "border-line bg-subtle/50",
-        f
+        m
       ),
       children: [
         /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2", children: [
@@ -12873,12 +12929,12 @@ function vo({
           s && /* @__PURE__ */ e("span", { className: "font-mono text-[10.5px] text-fg-muted", children: s })
         ] }),
         n && /* @__PURE__ */ e("p", { className: "text-[12px] leading-relaxed text-fg-secondary", children: n }),
-        /* @__PURE__ */ e("ul", { className: "max-h-40 space-y-1.5 overflow-y-auto rounded-xl border border-line bg-surface p-2.5", children: a.map((p, m) => {
+        /* @__PURE__ */ e("ul", { className: "max-h-40 space-y-1.5 overflow-y-auto rounded-xl border border-line bg-surface p-2.5", children: a.map((p, f) => {
           const b = Ml[p.op];
           return /* @__PURE__ */ r("li", { className: "flex items-start gap-2 leading-snug text-fg", children: [
             /* @__PURE__ */ e("span", { className: c("mt-px shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold", b.cls), children: b.label }),
             /* @__PURE__ */ e("span", { className: "min-w-0 flex-1 break-words text-fg-secondary", children: p.summary })
-          ] }, `${p.op}-${m}`);
+          ] }, `${p.op}-${f}`);
         }) }),
         /* @__PURE__ */ r("div", { className: "flex items-center justify-between gap-2 pt-0.5", children: [
           i === "pending" && /* @__PURE__ */ r(oe, { children: [
@@ -12928,16 +12984,16 @@ function yo({
   providerOptions: i = Al,
   className: o
 }) {
-  const [d, l] = C(t), [u, f] = C(!1), [p, m] = C(!1), [b, v] = C("idle"), w = async () => {
+  const [d, l] = C(t), [u, m] = C(!1), [p, f] = C(!1), [b, v] = C("idle"), w = async () => {
     if (!(!n || p)) {
-      m(!0), v("idle");
+      f(!0), v("idle");
       try {
         const g = await n(d);
         v(g ? "ok" : "fail");
       } catch {
         v("fail");
       } finally {
-        m(!1);
+        f(!1);
       }
     }
   };
@@ -12946,11 +13002,11 @@ function yo({
     {
       onSubmit: async (g) => {
         if (g.preventDefault(), !u) {
-          f(!0);
+          m(!0);
           try {
             await s(d);
           } finally {
-            f(!1);
+            m(!1);
           }
         }
       },
@@ -13096,50 +13152,50 @@ function wo({
   leadingIcon: d,
   size: l,
   loading: u = !1,
-  disabled: f = !1,
+  disabled: m = !1,
   clearable: p = !0,
-  inputRef: m,
+  inputRef: f,
   testId: b,
   inputTestId: v,
   submitTestId: w,
   className: h
 }) {
-  const g = ae(), x = l ?? g.size, y = _l[x], [D, N] = C(s), z = t !== void 0 ? t : D, E = (L) => {
-    t === void 0 && N(L), n == null || n(L);
+  const g = ae(), x = l ?? g.size, k = _l[x], [D, y] = C(s), N = t !== void 0 ? t : D, E = (M) => {
+    t === void 0 && y(M), n == null || n(M);
   };
   return /* @__PURE__ */ r(
     "form",
     {
       "data-testid": b,
-      onSubmit: (L) => {
-        L.preventDefault(), !(f || u) && (a == null || a(z));
+      onSubmit: (M) => {
+        M.preventDefault(), !(m || u) && (a == null || a(N));
       },
       className: c(
         "group flex w-full min-w-0 max-w-full items-center overflow-hidden border border-brand-border/80 bg-subtle shadow-tk-inset transition-all duration-150",
         "hover:border-brand/60 focus-within:border-brand focus-within:bg-surface focus-within:ring-[3px] focus-within:ring-brand/15",
-        f && "cursor-not-allowed opacity-60",
-        y.shell,
+        m && "cursor-not-allowed opacity-60",
+        k.shell,
         h
       ),
       children: [
-        /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center text-brand", children: d ?? /* @__PURE__ */ e(Be, { className: y.icon }) }),
+        /* @__PURE__ */ e("span", { className: "inline-flex shrink-0 items-center text-brand", children: d ?? /* @__PURE__ */ e(Re, { className: k.icon }) }),
         /* @__PURE__ */ e(
           "input",
           {
-            ref: m,
+            ref: f,
             type: "text",
             "data-testid": v,
-            value: z,
-            disabled: f || u,
-            onChange: (L) => E(L.target.value),
+            value: N,
+            disabled: m || u,
+            onChange: (M) => E(M.target.value),
             placeholder: i,
             className: c(
               "h-full min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-dim disabled:cursor-not-allowed",
-              y.input
+              k.input
             )
           }
         ),
-        p && z.length > 0 && !f && !u && /* @__PURE__ */ e(
+        p && N.length > 0 && !m && !u && /* @__PURE__ */ e(
           "button",
           {
             type: "button",
@@ -13147,7 +13203,7 @@ function wo({
             onClick: () => E(""),
             className: c(
               "inline-flex shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-muted hover:text-fg",
-              y.clear
+              k.clear
             ),
             children: /* @__PURE__ */ e(le, { className: "h-3 w-3" })
           }
@@ -13157,11 +13213,11 @@ function wo({
           {
             type: "submit",
             "data-testid": w,
-            disabled: f || u,
+            disabled: m || u,
             className: c(
               "inline-flex shrink-0 items-center justify-center whitespace-nowrap font-semibold text-brand-foreground transition-colors tk-btn-primary",
               "disabled:cursor-not-allowed disabled:opacity-55",
-              y.button
+              k.button
             ),
             children: u ? /* @__PURE__ */ e(Ye, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ e("span", { children: o })
           }
@@ -13205,7 +13261,7 @@ export {
   Vl as CodeBlock,
   wi as Collapse,
   ni as ColorPicker,
-  Ri as CommandPalette,
+  Bi as CommandPalette,
   Li as ConfirmDialog,
   Xi as ContextMenu,
   ql as CopyableText,
@@ -13278,7 +13334,7 @@ export {
   Ul as ThemeProvider,
   di as TimePicker,
   Ei as Timeline,
-  Bi as ToastProvider,
+  Ri as ToastProvider,
   fl as ToastViewport,
   rr as TokenyLogoMark,
   Ki as TokenyUserMenu,
