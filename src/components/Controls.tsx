@@ -168,41 +168,52 @@ export function Checkbox({
   };
 
   return (
-    <div className={cn('inline-flex items-start gap-2.5', disabled && 'opacity-50', className)}>
-      <button
-        id={id}
-        type="button"
-        role="checkbox"
-        aria-label={ariaLabel}
-        aria-checked={indeterminate ? 'mixed' : isChecked}
-        disabled={disabled}
-        onClick={handleToggle}
-        className={cn(
-          'mt-[1px] inline-flex shrink-0 items-center justify-center border transition-all duration-150',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
-          disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-          filled
-            ? 'border-brand bg-brand text-brand-foreground shadow-[0_2px_6px_-1px_rgb(var(--tkui-brand)/0.4)]'
-            : 'border-line-strong bg-surface shadow-tk-inset hover:border-brand/70',
-          sz.box,
-        )}
-      >
-        {indeterminate ? (
-          <Minus size={sz.icon} strokeWidth={3} className="animate-tk-check-pop" />
-        ) : isChecked ? (
-          <Check size={sz.icon} strokeWidth={3} className="animate-tk-check-pop" />
-        ) : null}
-      </button>
-      {(label || description) && (
-        <label
-          htmlFor={id}
-          className={cn('select-none', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}
+    <label
+      htmlFor={id}
+      className={cn(
+        'inline-flex select-none items-start gap-2',
+        disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+        className,
+      )}
+    >
+      <span className="relative mt-[1px] inline-flex shrink-0 items-center justify-center">
+        <input
+          id={id}
+          type="checkbox"
+          aria-label={ariaLabel}
+          checked={isChecked}
+          disabled={disabled}
+          onChange={handleToggle}
+          ref={(el) => {
+            if (el) el.indeterminate = indeterminate;
+          }}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            'inline-flex shrink-0 items-center justify-center border transition-all duration-150',
+            'peer-focus-visible:ring-2 peer-focus-visible:ring-brand/35',
+            filled
+              ? 'border-brand bg-brand text-brand-foreground shadow-[0_2px_6px_-1px_rgb(var(--tkui-brand)/0.4)]'
+              : 'border-line-strong bg-surface shadow-tk-inset hover:border-brand/70',
+            sz.box,
+          )}
         >
+          {indeterminate ? (
+            <Minus size={sz.icon} strokeWidth={3} className="animate-tk-check-pop" />
+          ) : isChecked ? (
+            <Check size={sz.icon} strokeWidth={3} className="animate-tk-check-pop" />
+          ) : null}
+        </span>
+      </span>
+      {(label || description) && (
+        <span>
           {label && <span className="block text-[13px] font-medium leading-tight text-fg">{label}</span>}
           {description && <span className="mt-0.5 block text-xs text-fg-muted">{description}</span>}
-        </label>
+        </span>
       )}
-    </div>
+    </label>
   );
 }
 

@@ -250,8 +250,11 @@ export function Tabs({
 
 export interface SegmentedOption {
   value: string;
-  label: ReactNode;
+  label?: ReactNode;
   icon?: ReactNode;
+  badge?: ReactNode;
+  title?: string;
+  ariaLabel?: string;
   disabled?: boolean;
 }
 
@@ -262,6 +265,7 @@ export interface SegmentedProps {
   onValueChange?: (value: string) => void;
   size?: Size;
   block?: boolean;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -284,12 +288,14 @@ export function Segmented({
   onValueChange,
   size,
   block = false,
+  ariaLabel,
   className,
 }: SegmentedProps) {
   const ctx = useTokenyTheme();
   const resolvedSize = size ?? ctx.size;
   const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? '');
   const active = value ?? inner;
+  const trackRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [thumb, setThumb] = useState<{ left: number; width: number; ready: boolean }>({
     left: 0,
@@ -299,8 +305,12 @@ export function Segmented({
 
   const measure = () => {
     const btn = btnRefs.current[active];
-    if (!btn) return;
-    setThumb({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
+    if (!btn || btn.offsetWidth === 0) return;
+    setThumb((prev) =>
+      prev.ready && prev.left === btn.offsetLeft && prev.width === btn.offsetWidth
+        ? prev
+        : { left: btn.offsetLeft, width: btn.offsetWidth, ready: true },
+    );
   };
 
   useLayoutEffect(() => {
@@ -308,9 +318,20 @@ export function Segmented({
   }, [active, options.length, resolvedSize, block]);
 
   useEffect(() => {
+    measure();
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [active]);
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measure);
+      if (trackRef.current) ro.observe(trackRef.current);
+      const btn = btnRefs.current[active];
+      if (btn) ro.observe(btn);
+    }
+    return () => {
+      window.removeEventListener('resize', measure);
+      ro?.disconnect();
+    };
+  }, [active, options.length, resolvedSize, block]);
 
   const choose = (val: string) => {
     if (value === undefined) setInner(val);
@@ -319,7 +340,9 @@ export function Segmented({
 
   return (
     <div
+      ref={trackRef}
       role="radiogroup"
+      aria-label={ariaLabel}
       className={cn(
         'relative inline-flex items-center border border-line bg-muted/90 shadow-tk-inset',
         SEG_TRACK[resolvedSize],
@@ -339,6 +362,7 @@ export function Segmented({
       )}
       {options.map((opt) => {
         const isCurrent = opt.value === active;
+        const iconOnly = Boolean(opt.icon) && !opt.label && opt.badge === undefined;
         return (
           <button
             key={opt.value}
@@ -348,24 +372,40 @@ export function Segmented({
             type="button"
             role="radio"
             aria-checked={isCurrent}
+            aria-label={opt.ariaLabel}
+            title={opt.title}
             disabled={opt.disabled}
             onClick={() => choose(opt.value)}
             className={cn(
-              'relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-all duration-150 active:scale-[0.96]',
+              'relative z-10 inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-all duration-150 active:scale-[0.96]',
               SEG_SIZES[resolvedSize],
+              iconOnly && '!px-2',
               block && 'flex-1',
               isCurrent ? 'text-fg' : 'text-fg-muted hover:text-fg',
               opt.disabled && 'cursor-not-allowed opacity-45',
             )}
           >
             {opt.icon && <span className="inline-flex shrink-0 items-center">{opt.icon}</span>}
-            <span>{opt.label}</span>
+            {opt.label !== undefined && opt.label !== null && <span>{opt.label}</span>}
+            {opt.badge !== undefined && opt.badge !== null && (
+              <span
+                className={cn(
+                  'inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums leading-4',
+                  isCurrent
+                    ? 'bg-brand-soft text-brand dark:bg-brand/25 dark:text-indigo-200'
+                    : 'bg-line/80 text-fg-muted',
+                )}
+              >
+                {opt.badge}
+              </span>
+            )}
           </button>
         );
       })}
     </div>
   );
 }
+
 
 export interface BreadcrumbItem {
   label: ReactNode;
