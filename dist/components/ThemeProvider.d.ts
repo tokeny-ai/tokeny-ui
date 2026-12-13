@@ -3,6 +3,7 @@ import { BRAND_PRESETS, type BrandTokens, type Size, type ThemeMode } from '../l
 import type { WindowWidthClass } from '../lib/useWindowSizeClass';
 interface ThemeContextValue {
     theme: ThemeMode;
+    resolvedTheme: 'light' | 'dark';
     size: Size;
     brandPreset?: keyof typeof BRAND_PRESETS;
     viewportOverride?: WindowWidthClass;
@@ -17,5 +18,5 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
     viewportOverride?: WindowWidthClass;
     syncDocument?: boolean;
 }
-export declare function ThemeProvider({ theme, size, brandPreset, brandTokens, viewportOverride, syncDocument, className, style, children, ...props }: ThemeProviderProps): import("react").JSX.Element;
+export declare function ThemeProvider({ theme: themeProp, size: sizeProp, brandPreset: brandPresetProp, brandTokens, viewportOverride: viewportOverrideProp, syncDocument, className, style, children, ...props }: ThemeProviderProps): import("react").JSX.Element;
 export {};

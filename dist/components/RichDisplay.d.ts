@@ -61,4 +61,4 @@ export interface ImagePreviewProps {
     images: ImagePreviewItem[];
     initialIndex?: number;
 }
-export declare function ImagePreview({ open, onClose, images, initialIndex, }: ImagePreviewProps): import("react").ReactPortal | null;
+export declare function ImagePreview({ open, onClose, images, initialIndex, }: ImagePreviewProps): import("react").JSX.Element | null;

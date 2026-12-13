@@ -21,7 +21,7 @@ export interface ContextMenuProps {
     className?: string;
 }
 /**
- * Coordinate-anchored context menu rendered in a Portal with automatic viewport collision clamping
- * and priority Escape-stack capture so closing it never disturbs canvas selection or outer dialogs.
+ * Coordinate-anchored context menu rendered in the native Popover Top Layer (with Portal fallback),
+ * automatic viewport collision clamping, ARIA arrow-key navigation, and priority Escape capture.
  */
-export declare function ContextMenu({ open, x, y, items, onClose, minWidth, className, }: ContextMenuProps): import("react").ReactPortal | null;
+export declare function ContextMenu({ open, x, y, items, onClose, minWidth, className, }: ContextMenuProps): import("react").JSX.Element | null;

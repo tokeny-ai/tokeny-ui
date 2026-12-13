@@ -58,11 +58,14 @@ export interface DrawerProps {
     side?: 'left' | 'right' | 'top' | 'bottom';
     size?: Size;
     maskClosable?: boolean;
+    /** 限制在最近的 relative 容器内滑出（默认 false，挂载至浏览器顶层视口）；适用于嵌入式分栏与自适应壳层 */
+    contained?: boolean;
     footer?: ReactNode;
+    bodyClassName?: string;
     testId?: string;
     children: ReactNode;
 }
-export declare function Drawer({ open, onClose, onOpenChange, title, description, extra, side, size, maskClosable, footer, testId, children, }: DrawerProps): import("react").JSX.Element | null;
+export declare function Drawer({ open, onClose, onOpenChange, title, description, extra, side, size, maskClosable, contained, footer, bodyClassName, testId, children, }: DrawerProps): import("react").JSX.Element | null;
 export declare function Popover({ trigger, title, content, placement, align, showArrow, className, }: {
     trigger: ReactNode;
     title?: ReactNode;
@@ -128,10 +131,14 @@ export declare function useToast(): ToastContextValue;
 export interface ToastViewportProps {
     items: ToastItem[];
     onDismiss: (id: string) => void;
+    onPause?: (id: string) => void;
+    onResume?: (id: string) => void;
+    /** Internal: suppress container aria-live when parent provider announces via ariaNotify */
+    suppressLiveRegion?: boolean;
     className?: string;
 }
-/** 受控 Toast 队列渲染器（适用于外部 Zustand/Redux 状态管理的宿主应用） */
-export declare function ToastViewport({ items, onDismiss, className }: ToastViewportProps): import("react").ReactPortal | null;
+/** 受控 Toast 队列渲染器（常驻无障碍通知区域 + 原生 popover="manual" Top-Layer） */
+export declare function ToastViewport({ items, onDismiss, onPause, onResume, suppressLiveRegion, className, }: ToastViewportProps): import("react").JSX.Element | null;
 export declare function ToastProvider({ children }: {
     children: ReactNode;
 }): import("react").JSX.Element;
@@ -149,5 +156,5 @@ export declare function CommandPalette({ open, onClose, items, placeholder, }: {
     onClose: () => void;
     items: CommandItem[];
     placeholder?: string;
-}): import("react").ReactPortal | null;
+}): import("react").JSX.Element | null;
 export {};

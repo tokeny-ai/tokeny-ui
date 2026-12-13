@@ -89,13 +89,15 @@ export declare function Statistic({ label, value, prefix, suffix, delta, deltaTo
     sparkline?: number[];
     className?: string;
 }): import("react").JSX.Element;
-export declare function Progress({ value, label, tone, size, variant, striped, className, }: {
+export declare function Progress({ value, label, tone, size, variant, striped, indeterminate, ariaLabel, className, }: {
     value: number;
     label?: ReactNode;
     tone?: 'brand' | 'success' | 'warning' | 'danger';
     size?: Size;
     variant?: 'line' | 'circle';
     striped?: boolean;
+    indeterminate?: boolean;
+    ariaLabel?: string;
     className?: string;
 }): import("react").JSX.Element;
 export declare function Skeleton({ className, }: {

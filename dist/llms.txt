@@ -1,0 +1,80 @@
+# @tokeny/ui (v1.0.0)
+
+> Tokeny Precision Studio unified React + Tailwind component library, built for modern web standards, pure flat Light/Dark aesthetics, multi-device AdaptiveShell, business-embedded AI primitives, and component-constrained Generative UI.
+
+## Quick Links
+- Full AST API & Props Reference: `./llms-full.txt` (or `/llms-full.txt`)
+- Machine-Readable JSON Catalog: `./manifest.json` (or `/manifest.json`)
+- Styles Entry: `import "@tokeny/ui/styles.css"` (Tailwind v3) or `@import "@tokeny/ui/v4.css"` (Tailwind v4)
+
+## Mandatory Design Rules for AI Coding Agents
+1. Pure Flat Precision Studio aesthetic: NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows on flat buttons, cards, or tags.
+2. Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`) so Light & 5-tier Obsidian Dark themes stay automatically aligned.
+3. For multi-device workspaces (mobile/embedded/tablet/desktop), prefer `AdaptiveNavigationShell` instead of hand-wiring separate sidebars, rails, and bottom bars.
+4. For modals/forms that must work on mobile and embedded narrow panes, prefer `AdaptiveSheet` (auto BottomSheet on compact, Dialog on medium/expanded).
+5. For embedded or split-pane drawers, use `<Drawer contained />` or `AdaptiveNavigationShell` (defaults to `drawerScope="container"`).
+6. For business-embedded AI, wrap pages in `<AiWorkspaceProvider>`, expose selection via `useAiContext`, register safe frontend mutations via `useAiAction` (with `requiresApproval: true` for writes), mark AI-modified fields with `AiDraftHighlight`, and render structured agent responses with `AiBlockRenderer` (never raw HTML).
+7. Honor keyboard accessibility & CJK IME safety: use built-in `@tokeny/ui` inputs, Popover/FloatingSurface overlays, and `data-slot` / `data-state` attributes for verification.
+
+## Anti-Patterns (Do NOT Emit)
+- Avoid: Hand-writing raw `<div className="fixed inset-0 bg-black/50">` modals -> Use: `Dialog`, `ConfirmDialog`, `PromptDialog`, `Drawer`, or `AdaptiveSheet`
+- Avoid: Hardcoding `#ffffff` / `#0f172a` / `bg-white` / `bg-slate-900` -> Use: Semantic tokens (`bg-surface`, `bg-canvas`, `bg-elevated`, `text-fg`, `border-line`)
+- Avoid: Rendering LLM HTML via `dangerouslySetInnerHTML` -> Use: `<AiBlockRenderer blocks={parseAiBlocks(output)} />` with built-in or custom whitelisted renderers
+- Avoid: Isolated AI chat sidebar with duplicated context props everywhere -> Use: `<AiWorkspaceProvider>` + `useAiContext` + `useAiAction` + `<AiApprovalBar />`
+- Avoid: Glossy bevel shadows or neon brand drop shadows on flat surfaces -> Use: 1px borders (`border-line`) + 5-tier tonal surface contrast (`canvas` -> `surface` -> `subtle` -> `elevated` -> `muted`)
+
+## Semantic Surface & Color Hierarchy
+- Elevation tiers (Light Porcelain / Dark 5-tier Obsidian): `bg-canvas` -> `bg-surface` -> `bg-subtle` -> `bg-elevated` -> `bg-muted`
+- Typography: `text-fg` (primary), `text-fg-secondary`, `text-fg-muted`, `text-fg-dim`
+- Borders: `border-line`, `border-line-strong`
+- Brand: `bg-brand`, `bg-brand-soft`, `text-brand`, `text-brand-text` (auto-calibrated Light/Dark foreground for all 5 presets — never hardcode `dark:text-indigo-*`), `border-brand-border`, `text-brand-foreground`
+
+## Exported Components (116)
+- **Adaptive & Mobile**: AdaptiveNavigationShell, AdaptiveSheet, BottomNavigationBar, BottomSheet, NavigationRail
+- **AI & Copilot**: AiApprovalBar, AiBlockRenderer, AiCopilotHeader, AiDraftHighlight, AiGhostInput, AiImagePanel, AiPanel, AiPromptBar, AiProposalCard, AiSelectionToolbar, AiSettingsDrawer, AiThoughtChain, AiWorkspaceProvider
+- **Data Display**: Alert, Avatar, AvatarGroup, Banner, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Collapse, DataTable, Descriptions, EmptyState, ImagePreview, Progress, Result, Skeleton, Statistic, Timeline, Tree, Upload
+- **Data Entry**: Calendar, Checkbox, CheckboxGroup, ColorPicker, DatePicker, DateRangePicker, FormField, Input, NumberInput, OtpInput, RadioGroup, Rate, Select, Slider, Switch, TagInput, Textarea, TimePicker
+- **Editor & Canvas**: EditorStatusBar, FindBar, LayerTree, PropertyRow, PropertySection, ProSlider, ShortcutsModal, StatusBarItem, ZoomControlBar
+- **Feedback & Overlay**: CommandPalette, ConfirmDialog, Dialog, Drawer, DropdownMenu, ErrorBoundary, FloatingSurface, Popconfirm, Popover, PromptDialog, ToastProvider, ToastViewport, Tooltip
+- **Foundation**: ThemeProvider
+- **General**: Badge, Button, ButtonGroup, CheckableTag, CountBadge, IconButton, Tag
+- **Layout**: CodeBlock, CopyableText, Divider, Kbd, Splitter
+- **Navigation**: Breadcrumb, ContextMenu, Pagination, Segmented, Steps, Tabs
+- **Tokeny Ecosystem**: AppSwitcher, CreditsPill, EditorShell, InviteLinkPanel, KanbanBoard, LandingHeader, MemberPicker, NotificationCenter, QuotaPromptCard, ResourceCard, SpaceSwitcher, SsoLoginGate, TemplateGallery, TokenyLogoMark, TokenyUserMenu, UserPill, WorkspaceShell
+
+## Exported Hooks (10)
+- `useAiAction`: `<TArgs extends Record<string, unknown> = Record<string, unknown>>(action: AiWorkspaceAction<TArgs>, enabled?: boolean): void` — 向当前 AiWorkspace 注册一个可被 AI Agent / 生成式卡片调用的安全前端动作。 自动使用稳定 ref 持有最新 handler 与 parameters，调用方直接传内联字面量也不会触发重复注册。
+- `useAiContext`: `(entry: AiWorkspaceContextEntry | null | undefined, enabled?: boolean): void` — 声明当前业务组件暴露给 AI 的上下文（如当前选中节点、表格勾选行、编辑段落）。 组件挂载时自动注册，字段变化时实时同步，卸载时自动清理； 自动对内联 data 对象/数组做结构稳定性对比，调用方无需手动 useMemo。
+- `useAiWorkspace`: `(): AiWorkspaceValue` — 读取 AiWorkspace 上下文（必须在 AiWorkspaceProvider 内部使用）
+- `useAiWorkspaceOptional`: `(): AiWorkspaceValue | null` — 读取可选的 AiWorkspace 上下文（在 Provider 外安全返回 null）
+- `useContainerSizeClass`: `(ref: RefObject<HTMLElement | null>, fallbackToWindow?: boolean, breakpoints?: WindowBreakpoints | undefined): WindowSizeInfo` — 容器级自适应 Hook（基于 ResizeObserver）： 专为嵌入 Tokeny 桌面端/侧栏预览或分栏容器设计，即使外层浏览器宽 1920px， 只要当前容器只有 460px 宽，也能精准识别为 `compact`。
+- `useEscapeStack`: `(active: boolean, onEscape: () => void, priority?: number): void` — Coordinates Escape-key handling across nested modals, drawers, popovers, and context menus. Higher priority (or later registration at equal priority) consumes Escape first so inner menus close without dismissing outer dialogs.
+- `useToast`: `(): ToastContextValue`
+- `useTokenyTheme`: `(): ThemeContextValue`
+- `useWheelZoom`: `(containerRef: RefObject<HTMLElement | null>, setZoom: Dispatch<SetStateAction<number>>, options?: { min?: number | undefined; max?: number | undefined; enabled?: boolean | undefined; }): void`
+- `useWindowSizeClass`: `(breakpoints?: WindowBreakpoints | undefined): WindowSizeInfo` — 响应视口尺寸变化的 Material 3 WindowSizeClass Hook。 若外层 ThemeProvider 设置了 `viewportOverride`，则优先使用覆写值（便于多端模拟器预览）。
+
+## Built-in Generative UI Catalog (`AiBlockRenderer`)
+- `stack`: Vertical/horizontal layout container (`direction?: "vertical"|"horizontal", gap?: "sm"|"md"|"lg", children: AiBlockNode[]`)
+- `grid`: Responsive 1/2/3-column grid (`columns?: 1|2|3, gap?: "sm"|"md"|"lg", children: AiBlockNode[]`)
+- `text`: Structured heading, body, and semantic badges (`heading?: string, body?: string, badges?: Array<{ label, tone? }>`)
+- `alert`: Semantic status alert banner with optional action (`tone?: Tone, title: string, description?: string, action?: ActionButton`)
+- `card`: Titled surface card with nested blocks and footer actions (`title?, description?, badge?, badgeTone?, children?, actions?`)
+- `metrics`: KPI Statistic grid with optional delta and SVG sparkline (`columns?: 1|2|3, items: Array<{ label, value, prefix?, suffix?, delta?, deltaTone?, sparkline?: number[] }>`)
+- `descriptions`: Bordered/borderless key-value detail grid (`title?, columns?: 1|2|3, bordered?, items: Array<{ label, value, span? }>`)
+- `table`: Compact flat table with badge columns and optional rowAction (`title?, columns: Array<{ key, label, align?, badge? }>, rows: Record[], rowAction?`)
+- `timeline`: Chronological milestone or execution log (`items: Array<{ title, description?, time?, tone?, active? }>`)
+- `progress`: Multi-item progress bar breakdown (`items: Array<{ label, value: number, tone?: "brand"|"success"|"warning"|"danger" }>`)
+- `proposal`: Structured diff approval card (`AiProposalCard`) (`title?, baseRevision?, impactSummary?, changes: Array<{ op, summary }>, status?, applyAction?, rejectAction?`)
+- `thought`: Collapsible reasoning & tool-call chain (`AiThoughtChain`) (`title?, status?: "thinking"|"done"|"error", durationMs?, steps: AiThoughtStep[]`)
+- `actions`: Action button row dispatching to `onAction` or `useAiAction` (`align?: "start"|"end", buttons: Array<{ label, action, payload?, variant? }>`)
+
+## Recommended Composition Recipes
+```tsx
+// 1. Multi-device App Shell + Embedded AI Context & Approval Loop
+import {
+  ThemeProvider, ToastProvider, AdaptiveNavigationShell, AdaptiveSheet,
+  AiWorkspaceProvider, AiApprovalBar, AiGhostInput, AiDraftHighlight, AiBlockRenderer,
+  useAiContext, useAiAction,
+} from "@tokeny/ui";
+```
