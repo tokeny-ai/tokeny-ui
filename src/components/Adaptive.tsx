@@ -75,7 +75,7 @@ export function BottomNavigationBar({
             >
               {item.icon}
               {item.badge !== undefined && item.badge !== null && item.badge !== 0 && (
-                <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-brand-foreground">
+                <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none !text-white">
                   {item.badge}
                 </span>
               )}
@@ -164,7 +164,7 @@ export function NavigationRail({
               >
                 {item.icon}
                 {item.badge !== undefined && item.badge !== null && item.badge !== 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-brand-foreground">
+                  <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none !text-white">
                     {item.badge}
                   </span>
                 )}
