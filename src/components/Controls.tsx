@@ -15,6 +15,8 @@ export interface SwitchProps {
   loading?: boolean;
   size?: Size;
   disabled?: boolean;
+  ariaLabel?: string;
+  testId?: string;
   className?: string;
 }
 
@@ -35,6 +37,8 @@ export function Switch({
   loading = false,
   size,
   disabled = false,
+  ariaLabel,
+  testId,
   className,
 }: SwitchProps) {
   const ctx = useTokenyTheme();
@@ -61,6 +65,8 @@ export function Switch({
         type="button"
         role="switch"
         aria-checked={active}
+        aria-label={ariaLabel}
+        data-testid={testId}
         disabled={isDisabled}
         onClick={toggle}
         className={cn(
@@ -132,6 +138,7 @@ export interface CheckboxProps {
   disabled?: boolean;
   className?: string;
   ariaLabel?: string;
+  testId?: string;
 }
 
 const CHECK_SIZES: Record<Size, { box: string; icon: number }> = {
@@ -151,6 +158,7 @@ export function Checkbox({
   disabled = false,
   className,
   ariaLabel,
+  testId,
 }: CheckboxProps) {
   const ctx = useTokenyTheme();
   const resolvedSize = size ?? ctx.size;
@@ -181,7 +189,9 @@ export function Checkbox({
           id={id}
           type="checkbox"
           aria-label={ariaLabel}
+          data-testid={testId}
           checked={isChecked}
+
           disabled={disabled}
           onChange={handleToggle}
           ref={(el) => {

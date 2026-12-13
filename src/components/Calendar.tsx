@@ -418,6 +418,7 @@ export interface DatePickerProps {
   disabledDate?: (iso: string) => boolean;
   dateMeta?: (iso: string) => CalendarDateMeta | undefined;
   weekStartsOn?: 0 | 1;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -440,6 +441,7 @@ export function DatePicker({
   disabledDate,
   dateMeta,
   weekStartsOn = 1,
+  ariaLabel,
   className,
 }: DatePickerProps) {
   const ctx = useTokenyTheme();
@@ -494,7 +496,7 @@ export function DatePicker({
       <div
         ref={triggerRef}
         className={cn(
-          'flex w-full min-w-[170px] items-center border bg-surface text-fg transition-all duration-150',
+          'flex w-full min-w-[132px] items-center border bg-surface text-fg transition-all duration-150',
           open
             ? 'border-brand ring-2 ring-brand/20'
             : error
@@ -508,9 +510,11 @@ export function DatePicker({
         <input
           id={inputId}
           type="text"
+          aria-label={ariaLabel}
           disabled={disabled}
           value={text}
           placeholder={placeholder}
+
           onFocus={() => !disabled && setOpen(true)}
           onClick={() => !disabled && setOpen(true)}
           onChange={(event) => setText(event.target.value)}

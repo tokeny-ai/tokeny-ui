@@ -78,11 +78,11 @@ export function Dialog({
     return () => document.removeEventListener('keydown', onKey);
   }, [closeOnEsc, open, onOpenChange]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!open) return null;
 
-  const portalTheme = readPortalTheme(null);
+  const portalTheme = typeof document !== 'undefined' ? readPortalTheme(null) : { isDark: false, themeStyle: {} };
 
-  return createPortal(
+  const node = (
     <div
       data-theme={portalTheme.isDark ? 'dark' : 'light'}
       style={portalTheme.themeStyle}
@@ -160,9 +160,10 @@ export function Dialog({
           </div>
         )}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(node, document.body) : node;
 }
 
 /* ---------- ConfirmDialog & PromptDialog ---------- */
@@ -332,13 +333,16 @@ export function PromptDialog({
 /* ---------- Drawer ---------- */
 export interface DrawerProps {
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   title: ReactNode;
   description?: ReactNode;
+  extra?: ReactNode;
   side?: 'left' | 'right' | 'top' | 'bottom';
   size?: Size;
   maskClosable?: boolean;
   footer?: ReactNode;
+  testId?: string;
   children: ReactNode;
 }
 
@@ -351,30 +355,38 @@ const DRAWER_WIDTH: Record<Size, string> = {
 export function Drawer({
   open,
   onClose,
+  onOpenChange,
   title,
   description,
+  extra,
   side = 'right',
   size = 'md',
   maskClosable = true,
   footer,
+  testId,
   children,
 }: DrawerProps) {
+  const close = () => {
+    onClose?.();
+    onOpenChange?.(false);
+  };
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') close();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, onClose, onOpenChange]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!open) return null;
 
-  const portalTheme = readPortalTheme(null);
+  const portalTheme = typeof document !== 'undefined' ? readPortalTheme(null) : { isDark: false, themeStyle: {} };
   const isVertical = side === 'top' || side === 'bottom';
   const verticalHeight = size === 'sm' ? 'max-h-[36vh]' : size === 'lg' ? 'max-h-[76vh]' : 'max-h-[54vh]';
 
-  return createPortal(
+  const node = (
     <div
       data-theme={portalTheme.isDark ? 'dark' : 'light'}
       style={portalTheme.themeStyle}
@@ -386,12 +398,13 @@ export function Drawer({
     >
       <div
         aria-hidden="true"
-        onClick={() => maskClosable && onClose()}
+        onClick={() => maskClosable && close()}
         className="fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] animate-tk-fade-in"
       />
       <aside
         role="dialog"
         aria-modal="true"
+        data-testid={testId}
         className={cn(
           'relative z-10 flex flex-col border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg',
           isVertical ? cn('w-full', verticalHeight) : cn('h-full w-full', DRAWER_WIDTH[size]),
@@ -402,13 +415,16 @@ export function Drawer({
         )}
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-bold text-fg">{title}</h2>
             {description && <p className="mt-0.5 text-xs text-fg-muted">{description}</p>}
           </div>
-          <IconButton label="关闭抽屉" size="sm" onClick={onClose}>
-            <X size={16} />
-          </IconButton>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {extra}
+            <IconButton label="关闭抽屉" size="sm" onClick={close}>
+              <X size={16} />
+            </IconButton>
+          </div>
         </header>
         <div className="flex-1 overflow-y-auto px-5 py-5 tk-scrollbar">{children}</div>
         {footer && (
@@ -417,10 +433,12 @@ export function Drawer({
           </footer>
         )}
       </aside>
-    </div>,
-    document.body,
+    </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(node, document.body) : node;
 }
+
 
 const MENU_PLACEMENT_ANIM: Record<FloatingPlacement, string> = {
   bottom: 'origin-top animate-tk-menu-in',
