@@ -29,11 +29,15 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size, Tone } from '../lib/types';
-import { readPortalTheme, useFloating } from '../lib/useFloating';
+import { readPortalTheme } from '../lib/useFloating';
+import { announceToScreenReader, handleRovingKeyDown, isImeComposing } from '../lib/webPlatform';
 import { Badge } from './Badge';
 import { Checkbox } from './Controls';
+import { FloatingSurface } from './FloatingSurface';
 import { Pagination, type PaginationVariant } from './Pagination';
 import { useTokenyTheme } from './ThemeProvider';
+
+const ZH_COLLATOR = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
 
 export interface TableCellMarker {
   tone?: Tone;
@@ -149,7 +153,7 @@ function highlightMatch(text: string, query: string): ReactNode {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded bg-brand/15 px-0.5 font-semibold text-brand dark:bg-brand/30 dark:text-indigo-200">
+      <mark className="rounded bg-brand/15 px-0.5 font-semibold text-brand-text dark:bg-brand/30">
         {text.slice(idx, idx + q.length)}
       </mark>
       {text.slice(idx + q.length)}
@@ -224,7 +228,7 @@ export function DataTable<T extends { id?: string | number }>({
   const [filterColKey, setFilterColKey] = useState<string | null>(null);
   const filterTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const activeFilterTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const filterFloatingRef = useRef<HTMLDivElement | null>(null);
+  const densityListRef = useRef<HTMLDivElement | null>(null);
 
   const [innerSelected, setInnerSelected] = useState<Array<string | number>>([]);
   const [innerPage, setInnerPage] = useState(1);
@@ -262,27 +266,7 @@ export function DataTable<T extends { id?: string | number }>({
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const colTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const colFloatingRef = useRef<HTMLDivElement | null>(null);
-  const colPos = useFloating({
-    open: colMenuOpen,
-    triggerRef: colTriggerRef,
-    floatingRef: colFloatingRef,
-    onClose: () => setColMenuOpen(false),
-    align: 'end',
-    minWidth: 224,
-    estimatedHeight: 280,
-  });
-
   activeFilterTriggerRef.current = filterColKey ? (filterTriggerRefs.current[filterColKey] ?? null) : null;
-  const filterPos = useFloating({
-    open: Boolean(filterColKey),
-    triggerRef: activeFilterTriggerRef,
-    floatingRef: filterFloatingRef,
-    onClose: () => setFilterColKey(null),
-    align: 'start',
-    minWidth: 180,
-    estimatedHeight: 220,
-  });
 
   const activeDensity = density ?? innerDensity;
   const setDensity = (next: TableDensity) => {
@@ -355,13 +339,13 @@ export function DataTable<T extends { id?: string | number }>({
     const sortCol = columns.find((col) => col.key === sortKey);
     if (!sortCol) return list;
 
-    return [...list].sort((a, b) => {
+    return list.toSorted((a, b) => {
       const av = valueFor(a.row, sortCol);
       const bv = valueFor(b.row, sortCol);
       const cmp =
         typeof av === 'number' && typeof bv === 'number'
           ? av - bv
-          : String(av ?? '').localeCompare(String(bv ?? ''), 'zh-CN', { numeric: true, sensitivity: 'base' });
+          : ZH_COLLATOR.compare(String(av ?? ''), String(bv ?? ''));
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [colFilters, columns, data, query, sortDir, sortKey]);
@@ -397,13 +381,17 @@ export function DataTable<T extends { id?: string | number }>({
 
   const toggleSort = (col: TableColumn<T>) => {
     if (!col.sortable) return;
+    const label = typeof col.header === 'string' || typeof col.header === 'number' ? String(col.header) : col.key;
     if (sortKey !== col.key) {
       setSortKey(col.key);
       setSortDir('asc');
+      announceToScreenReader(`已按 ${label} 升序排列`);
     } else if (sortDir === 'asc') {
       setSortDir('desc');
+      announceToScreenReader(`已按 ${label} 降序排列`);
     } else {
       setSortKey(null);
+      announceToScreenReader(`已取消 ${label} 排序`);
     }
   };
 
@@ -492,10 +480,6 @@ export function DataTable<T extends { id?: string | number }>({
 
   const pad = DENSITY_CELL[activeDensity];
   const ctlH = TOOLBAR_CONTROL_HEIGHT[resolvedSize];
-  const colPortalTheme = colMenuOpen ? readPortalTheme(colTriggerRef.current) : { isDark: false, themeStyle: {} };
-  const filterPortalTheme = filterColKey
-    ? readPortalTheme(activeFilterTriggerRef.current)
-    : { isDark: false, themeStyle: {} };
   const activeFilterCol = filterColKey ? columns.find((c) => c.key === filterColKey) : undefined;
 
   const colSpan =
@@ -555,7 +539,7 @@ export function DataTable<T extends { id?: string | number }>({
                     type="button"
                     aria-label="清空搜索"
                     onClick={() => setQuery('')}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded text-fg-dim hover:bg-muted hover:text-fg"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded text-fg-dim hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
                   >
                     <X size={12} />
                   </button>
@@ -566,7 +550,7 @@ export function DataTable<T extends { id?: string | number }>({
             {selectionEnabled && selectedKeys.length > 0 && (
               <div
                 className={cn(
-                  'inline-flex items-center gap-2 border border-brand-border bg-brand-soft/65 px-2.5 font-medium text-brand-hover dark:border-brand/35 dark:bg-brand/15 dark:text-indigo-200',
+                  'inline-flex items-center gap-2 border border-brand-border bg-brand-soft/65 px-2.5 font-medium text-brand-text dark:border-brand/35 dark:bg-brand/15',
                   ctlH,
                 )}
               >
@@ -586,8 +570,19 @@ export function DataTable<T extends { id?: string | number }>({
           <div className="flex flex-wrap items-center gap-2">
             {densitySwitch && (
               <div
+                ref={densityListRef}
                 role="tablist"
                 aria-label="表格密度"
+                onKeyDown={(e) => {
+                  if (!densityListRef.current) return;
+                  handleRovingKeyDown(e, densityListRef.current, 'button[role="tab"]:not(:disabled)', {
+                    orientation: 'horizontal',
+                    onSelectFocused: (el) => {
+                      const nextVal = el.dataset.density as TableDensity | undefined;
+                      if (nextVal) setDensity(nextVal);
+                    },
+                  });
+                }}
                 className={cn(
                   'inline-flex items-center border border-line bg-muted/85 p-[3px] shadow-tk-inset',
                   resolvedSize === 'sm'
@@ -609,16 +604,18 @@ export function DataTable<T extends { id?: string | number }>({
                     type="button"
                     role="tab"
                     aria-selected={activeDensity === val}
+                    tabIndex={activeDensity === val ? 0 : -1}
+                    data-density={val}
                     onClick={() => setDensity(val)}
                     className={cn(
-                      'inline-flex items-center justify-center font-semibold transition-all duration-150',
+                      'inline-flex items-center justify-center font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
                       resolvedSize === 'sm'
                         ? 'h-6 rounded-[6px] px-2 text-xs'
                         : resolvedSize === 'lg'
                           ? 'h-[34px] rounded-[9px] px-3 text-sm'
                           : 'h-7 rounded-[7px] px-2.5 text-xs',
                       activeDensity === val
-                        ? 'bg-surface text-fg shadow-tk-bevel dark:shadow-tk-dark-bevel'
+                        ? 'bg-surface text-fg'
                         : 'text-fg-muted hover:text-fg',
                     )}
                   >
@@ -633,32 +630,31 @@ export function DataTable<T extends { id?: string | number }>({
                 <button
                   ref={colTriggerRef}
                   type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={colMenuOpen}
                   onClick={() => setColMenuOpen((o) => !o)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 font-semibold text-fg-secondary shadow-tk-bevel transition hover:border-fg-dim hover:bg-subtle hover:text-fg dark:shadow-tk-dark-bevel',
+                    'inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 font-semibold text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
                     ctlH,
                   )}
                 >
                   <Columns3 size={14} />
                   <span>列设置</span>
                 </button>
-                {colMenuOpen &&
-                  typeof document !== 'undefined' &&
-                  createPortal(
+                <FloatingSurface
+                  open={colMenuOpen}
+                  onClose={() => setColMenuOpen(false)}
+                  triggerRef={colTriggerRef}
+                  popoverMode="auto"
+                  align="end"
+                  minWidth={224}
+                  estimatedHeight={280}
+                >
+                  {({ placement }) => (
                     <div
-                      ref={colFloatingRef}
-                      data-theme={colPortalTheme.isDark ? 'dark' : 'light'}
-                      style={{
-                        ...colPortalTheme.themeStyle,
-                        position: 'fixed',
-                        top: colPos.top,
-                        left: colPos.left,
-                        visibility: colPos.ready ? 'visible' : 'hidden',
-                      }}
                       className={cn(
-                        colPortalTheme.isDark && 'dark',
-                        'z-[9999] w-60 rounded-xl border border-line bg-elevated p-2 text-fg shadow-tk-md dark:shadow-tk-dark-md',
-                        colPos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+                        'w-60 rounded-xl border border-line bg-elevated p-2 text-fg shadow-tk-md dark:shadow-tk-dark-md',
+                        placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
                       )}
                     >
                       <div className="mb-1.5 flex items-center justify-between px-2 py-1">
@@ -701,7 +697,7 @@ export function DataTable<T extends { id?: string | number }>({
                                   disabled={idx === 0}
                                   aria-label={`上移 ${String(col.header)}`}
                                   onClick={() => moveColumn(col.key, -1)}
-                                  className="inline-flex h-5 w-5 items-center justify-center rounded text-fg-dim hover:bg-surface hover:text-fg disabled:opacity-30"
+                                  className="inline-flex h-6 w-6 items-center justify-center rounded text-fg-dim hover:bg-surface hover:text-fg disabled:opacity-30"
                                 >
                                   <ArrowUp size={11} />
                                 </button>
@@ -710,7 +706,7 @@ export function DataTable<T extends { id?: string | number }>({
                                   disabled={idx === orderedColumns.length - 1}
                                   aria-label={`下移 ${String(col.header)}`}
                                   onClick={() => moveColumn(col.key, 1)}
-                                  className="inline-flex h-5 w-5 items-center justify-center rounded text-fg-dim hover:bg-surface hover:text-fg disabled:opacity-30"
+                                  className="inline-flex h-6 w-6 items-center justify-center rounded text-fg-dim hover:bg-surface hover:text-fg disabled:opacity-30"
                                 >
                                   <ArrowDown size={11} />
                                 </button>
@@ -719,9 +715,9 @@ export function DataTable<T extends { id?: string | number }>({
                           );
                         })}
                       </div>
-                    </div>,
-                    document.body,
+                    </div>
                   )}
+                </FloatingSurface>
               </>
             )}
 
@@ -730,7 +726,7 @@ export function DataTable<T extends { id?: string | number }>({
                 type="button"
                 onClick={triggerExport}
                 className={cn(
-                  'inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 font-semibold text-fg-secondary shadow-tk-bevel transition hover:border-fg-dim hover:bg-subtle hover:text-fg dark:shadow-tk-dark-bevel',
+                  'inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 font-semibold text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
                   ctlH,
                 )}
               >
@@ -746,7 +742,7 @@ export function DataTable<T extends { id?: string | number }>({
                 title="刷新数据"
                 onClick={onRefresh}
                 className={cn(
-                  'inline-flex items-center justify-center border border-line-strong bg-surface px-2.5 text-fg-secondary shadow-tk-bevel transition hover:border-fg-dim hover:bg-subtle hover:text-fg dark:shadow-tk-dark-bevel',
+                  'inline-flex items-center justify-center border border-line-strong bg-surface px-2.5 text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
                   ctlH,
                 )}
               >
@@ -761,7 +757,7 @@ export function DataTable<T extends { id?: string | number }>({
                 title={fullscreen ? '退出全屏 (Esc)' : '全屏查看'}
                 onClick={() => setFullscreen((f) => !f)}
                 className={cn(
-                  'inline-flex items-center justify-center border border-line-strong bg-surface px-2.5 text-fg-secondary shadow-tk-bevel transition hover:border-fg-dim hover:bg-subtle hover:text-fg dark:shadow-tk-dark-bevel',
+                  'inline-flex items-center justify-center border border-line-strong bg-surface px-2.5 text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
                   ctlH,
                 )}
               >
@@ -784,7 +780,7 @@ export function DataTable<T extends { id?: string | number }>({
           {activeFilterChips.map((chip) => (
             <span
               key={`${chip.colKey}-${chip.value}`}
-              className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-soft/80 px-2.5 py-0.5 text-[11px] font-semibold text-brand-hover dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200"
+              className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-soft/80 px-2.5 py-0.5 text-[11px] font-semibold text-brand-text dark:border-brand/35 dark:bg-brand/20"
             >
               <span className="opacity-75">{chip.colLabel}:</span>
               <span>{chip.valueLabel}</span>
@@ -812,8 +808,11 @@ export function DataTable<T extends { id?: string | number }>({
       )}
 
       <div
+        tabIndex={0}
+        role="region"
+        aria-label="数据表格"
         className={cn(
-          'w-full overflow-x-auto rounded-xl border border-line bg-surface shadow-tk-xs tk-scrollbar',
+          'w-full overflow-x-auto rounded-xl border border-line bg-surface outline-none focus-visible:ring-2 focus-visible:ring-brand/25 tk-scrollbar',
           fullscreen ? 'min-h-0 flex-1 overflow-y-auto' : stickyHeader && 'max-h-[480px] overflow-y-auto',
           resizingKey && 'select-none',
         )}
@@ -827,10 +826,12 @@ export function DataTable<T extends { id?: string | number }>({
               )}
             >
               {expandable && (
-                <th className={cn('w-10 text-center', pad.th, bordered && 'border-r border-line')} />
+                <th scope="col" className={cn('w-10 text-center', pad.th, bordered && 'border-r border-line')}>
+                  <span className="sr-only">展开</span>
+                </th>
               )}
               {selectionEnabled && (
-                <th className={cn('w-11 text-center', pad.th, bordered && 'border-r border-line')}>
+                <th scope="col" className={cn('w-11 text-center', pad.th, bordered && 'border-r border-line')}>
                   <div className="flex items-center justify-center">
                     <Checkbox
                       size="sm"
@@ -850,6 +851,7 @@ export function DataTable<T extends { id?: string | number }>({
               )}
               {showIndex && (
                 <th
+                  scope="col"
                   className={cn(
                     'w-12 text-center font-mono text-[11px] text-fg-dim',
                     pad.th,
@@ -863,9 +865,17 @@ export function DataTable<T extends { id?: string | number }>({
               {visibleColumns.map((col) => {
                 const activeVals = colFilters[col.key] ?? [];
                 const widthStyle = colWidths[col.key] ?? col.width;
+                const ariaSort =
+                  col.sortable && sortKey === col.key
+                    ? sortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : undefined;
                 return (
                   <th
                     key={col.key}
+                    scope="col"
+                    aria-sort={ariaSort}
                     style={{ width: widthStyle, minWidth: col.minWidth ?? (resizable ? 88 : undefined) }}
                     className={cn(
                       'group/th relative whitespace-nowrap font-semibold',
@@ -890,21 +900,22 @@ export function DataTable<T extends { id?: string | number }>({
                       {col.sortable ? (
                         <button
                           type="button"
+                          aria-description="点击切换排序"
                           onClick={() => toggleSort(col)}
                           className={cn(
-                            'inline-flex items-center gap-1.5 font-semibold transition hover:text-fg',
+                            'inline-flex items-center gap-1.5 rounded font-semibold transition hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
                             sortKey === col.key && 'text-brand',
                           )}
                         >
                           <span>{col.header}</span>
                           {sortKey === col.key ? (
                             sortDir === 'asc' ? (
-                              <ChevronUp size={13} />
+                              <ChevronUp size={13} aria-hidden="true" />
                             ) : (
-                              <ChevronDown size={13} />
+                              <ChevronDown size={13} aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown size={12} className="opacity-55" />
+                            <ArrowUpDown size={12} aria-hidden="true" className="opacity-55" />
                           )}
                         </button>
                       ) : (
@@ -918,13 +929,15 @@ export function DataTable<T extends { id?: string | number }>({
                           }}
                           type="button"
                           aria-label={`筛选 ${String(col.header)}`}
+                          aria-haspopup="dialog"
+                          aria-expanded={filterColKey === col.key}
                           onClick={() =>
                             setFilterColKey((prev) => (prev === col.key ? null : col.key))
                           }
                           className={cn(
-                            'inline-flex h-5 min-w-[20px] items-center justify-center gap-0.5 rounded px-1 transition hover:bg-muted',
+                            'inline-flex h-6 min-w-[24px] items-center justify-center gap-0.5 rounded px-1 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
                             activeVals.length > 0
-                              ? 'bg-brand-soft text-brand dark:bg-brand/25 dark:text-indigo-200'
+                              ? 'bg-brand-soft text-brand-text dark:bg-brand/25'
                               : 'text-fg-dim hover:text-fg',
                           )}
                         >
@@ -963,6 +976,7 @@ export function DataTable<T extends { id?: string | number }>({
 
               {actions && (
                 <th
+                  scope="col"
                   style={{ width: actionsWidth, minWidth: actionsWidth }}
                   className={cn(
                     'whitespace-nowrap text-right font-semibold',
@@ -1155,6 +1169,7 @@ export function DataTable<T extends { id?: string | number }>({
                                     )
                                   }
                                   onKeyDown={(e) => {
+                                    if (isImeComposing(e)) return;
                                     if (e.key === 'Enter') commitInlineEdit();
                                     else if (e.key === 'Escape') setEditingCell(null);
                                   }}
@@ -1207,7 +1222,7 @@ export function DataTable<T extends { id?: string | number }>({
                                         index: sourceIndex,
                                       });
                                     }}
-                                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-fg-dim opacity-0 transition hover:bg-muted hover:text-brand group-hover/cell:opacity-100"
+                                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-fg-dim opacity-0 transition hover:bg-muted hover:text-brand focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 group-hover/cell:opacity-100"
                                   >
                                     <Pencil size={11} />
                                   </button>
@@ -1266,64 +1281,63 @@ export function DataTable<T extends { id?: string | number }>({
         </table>
       </div>
 
-      {/* Portal 零裁切列头多选筛选弹窗 */}
-      {filterColKey &&
-        activeFilterCol?.filters &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={filterFloatingRef}
-            data-theme={filterPortalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...filterPortalTheme.themeStyle,
-              position: 'fixed',
-              top: filterPos.top,
-              left: filterPos.left,
-              visibility: filterPos.ready ? 'visible' : 'hidden',
-            }}
-            className={cn(
-              filterPortalTheme.isDark && 'dark',
-              'z-[9999] min-w-[184px] rounded-xl border border-line bg-elevated p-2 text-fg shadow-tk-md dark:shadow-tk-dark-md',
-              filterPos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
-            )}
-          >
-            <div className="mb-1 flex items-center justify-between px-2 py-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-fg-dim">
-                按 {activeFilterCol.header} 筛选
-              </span>
-              {(colFilters[filterColKey]?.length ?? 0) > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setColFilters((prev) => ({ ...prev, [filterColKey]: [] }))
-                  }
-                  className="text-[11px] font-semibold text-brand hover:underline"
-                >
-                  重置
-                </button>
+      {/* Top-Layer 零裁切列头多选筛选弹窗 */}
+      <FloatingSurface
+        key={filterColKey ?? 'closed'}
+        open={Boolean(filterColKey && activeFilterCol?.filters)}
+        onClose={() => setFilterColKey(null)}
+        triggerRef={activeFilterTriggerRef}
+        popoverMode="auto"
+        align="start"
+        minWidth={184}
+        estimatedHeight={220}
+      >
+        {({ placement }) =>
+          filterColKey && activeFilterCol?.filters ? (
+            <div
+              className={cn(
+                'min-w-[184px] rounded-xl border border-line bg-elevated p-2 text-fg shadow-tk-md dark:shadow-tk-dark-md',
+                placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
               )}
-            </div>
-            <div className="space-y-0.5 tk-menu-stagger">
-              {activeFilterCol.filters.map((f) => {
-                const checked = (colFilters[filterColKey] ?? []).includes(f.value);
-                return (
-                  <div
-                    key={f.value}
-                    className="flex items-center rounded-lg px-2 py-1.5 hover:bg-muted"
+            >
+              <div className="mb-1 flex items-center justify-between px-2 py-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-fg-dim">
+                  按 {activeFilterCol.header} 筛选
+                </span>
+                {(colFilters[filterColKey]?.length ?? 0) > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setColFilters((prev) => ({ ...prev, [filterColKey]: [] }))
+                    }
+                    className="text-[11px] font-semibold text-brand hover:underline"
                   >
-                    <Checkbox
-                      size="sm"
-                      checked={checked}
-                      label={f.label}
-                      onChange={() => toggleColFilterValue(filterColKey, f.value)}
-                    />
-                  </div>
-                );
-              })}
+                    重置
+                  </button>
+                )}
+              </div>
+              <div className="space-y-0.5 tk-menu-stagger">
+                {activeFilterCol.filters.map((f) => {
+                  const checked = (colFilters[filterColKey] ?? []).includes(f.value);
+                  return (
+                    <div
+                      key={f.value}
+                      className="flex items-center rounded-lg px-2 py-1.5 hover:bg-muted"
+                    >
+                      <Checkbox
+                        size="sm"
+                        checked={checked}
+                        label={f.label}
+                        onChange={() => toggleColFilterValue(filterColKey, f.value)}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>,
-          document.body,
-        )}
+          ) : null
+        }
+      </FloatingSurface>
 
       {pagination && (
         <Pagination

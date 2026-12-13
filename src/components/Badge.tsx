@@ -21,7 +21,7 @@ const SOFT_TONES: Record<Tone, string> = {
   neutral:
     'border-line bg-muted/90 text-fg-secondary',
   brand:
-    'border-brand-border bg-brand-soft text-brand-hover dark:border-brand/35 dark:bg-brand/15 dark:text-indigo-200',
+    'border-brand-border bg-brand-soft text-brand-text dark:border-brand/35 dark:bg-brand/15',
   success:
     'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
   warning:
@@ -34,7 +34,7 @@ const SOFT_TONES: Record<Tone, string> = {
 
 const SOLID_TONES: Record<Tone, string> = {
   neutral: 'border-transparent bg-fg text-surface',
-  brand: 'border-transparent bg-brand text-brand-foreground shadow-tk-brand',
+  brand: 'border-transparent bg-brand text-brand-foreground',
   success: 'border-transparent bg-emerald-600 text-white',
   warning: 'border-transparent bg-amber-500 text-slate-950',
   danger: 'border-transparent bg-red-600 text-white',
@@ -117,7 +117,7 @@ export function Badge({
             onClose?.();
           }}
           aria-label="移除标签"
-          className="-mr-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full opacity-70 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/15"
+          className="-mr-1 inline-flex h-4 w-4 items-center justify-center rounded-full opacity-70 transition hover:bg-black/10 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current dark:hover:bg-white/15"
         >
           <X size={10} />
         </button>
@@ -157,7 +157,7 @@ export function CheckableTag({
         'inline-flex shrink-0 select-none items-center whitespace-nowrap rounded-lg border font-semibold leading-none transition-all duration-150 active:scale-[0.97]',
         BADGE_SIZES[resolvedSize],
         checked
-          ? 'border-brand/50 bg-brand text-brand-foreground shadow-tk-brand'
+          ? 'border-brand/50 bg-brand text-brand-foreground'
           : 'border-line bg-surface text-fg-secondary hover:border-line-strong hover:bg-subtle hover:text-fg',
         className,
       )}

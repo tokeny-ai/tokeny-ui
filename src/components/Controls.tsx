@@ -1,7 +1,8 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Check, LoaderCircle, Minus } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size } from '../lib/types';
+import { handleRovingKeyDown } from '../lib/webPlatform';
 import { useTokenyTheme } from './ThemeProvider';
 
 export interface SwitchProps {
@@ -74,8 +75,8 @@ export function Switch({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
           isDisabled ? 'cursor-not-allowed' : 'cursor-pointer',
           active
-            ? 'bg-brand shadow-[inset_0_1px_2px_rgba(0,0,0,0.16)]'
-            : 'bg-line-strong dark:bg-slate-700 shadow-tk-inset',
+            ? 'bg-brand'
+            : 'bg-line-strong dark:bg-muted',
           sz.track,
           hasInnerText && (resolvedSize === 'sm' ? 'min-w-[48px]' : resolvedSize === 'lg' ? 'min-w-[66px]' : 'min-w-[56px]'),
         )}
@@ -205,8 +206,8 @@ export function Checkbox({
             'inline-flex shrink-0 items-center justify-center border transition-all duration-150',
             'peer-focus-visible:ring-2 peer-focus-visible:ring-brand/35',
             filled
-              ? 'border-brand bg-brand text-brand-foreground shadow-[0_2px_6px_-1px_rgb(var(--tkui-brand)/0.4)]'
-              : 'border-line-strong bg-surface shadow-tk-inset hover:border-brand/70',
+              ? 'border-brand bg-brand text-brand-foreground'
+              : 'border-line-strong bg-surface hover:border-brand/70',
             sz.box,
           )}
         >
@@ -341,8 +342,11 @@ export function RadioGroup({
 }: RadioGroupProps) {
   const ctx = useTokenyTheme();
   const resolvedSize = size ?? ctx.size;
+  const groupRef = useRef<HTMLDivElement | null>(null);
   const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? '');
   const current = value ?? inner;
+  const firstEnabledValue = options.find((o) => !o.disabled)?.value;
+  const hasActiveEnabled = options.some((o) => o.value === current && !o.disabled);
 
   const pick = (v: string) => {
     if (value === undefined) setInner(v);
@@ -351,7 +355,18 @@ export function RadioGroup({
 
   return (
     <div
+      ref={groupRef}
       role="radiogroup"
+      onKeyDown={(e) => {
+        if (!groupRef.current) return;
+        handleRovingKeyDown(e, groupRef.current, 'button[role="radio"]:not(:disabled)', {
+          orientation: 'both',
+          onSelectFocused: (el) => {
+            const nextVal = el.dataset.radioValue;
+            if (nextVal !== undefined) pick(nextVal);
+          },
+        });
+      }}
       className={cn(
         'flex gap-2.5',
         orientation === 'horizontal' ? 'flex-row flex-wrap' : 'flex-col',
@@ -360,16 +375,19 @@ export function RadioGroup({
     >
       {options.map((opt) => {
         const active = current === opt.value;
+        const tabStop = !opt.disabled && (active || (!hasActiveEnabled && opt.value === firstEnabledValue));
         return (
           <button
             key={opt.value}
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={tabStop ? 0 : -1}
+            data-radio-value={opt.value}
             disabled={opt.disabled}
             onClick={() => pick(opt.value)}
             className={cn(
-              'flex items-start gap-2.5 text-left transition-all duration-150',
+              'flex items-start gap-2.5 rounded-lg text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
               opt.disabled && 'cursor-not-allowed opacity-50',
               variant === 'cards' &&
                 cn(
@@ -457,8 +475,10 @@ export function Slider({
   onChange,
   className,
 }: SliderProps) {
+  const sliderId = useId();
   const [inner, setInner] = useState(defaultValue);
   const [innerRange, setInnerRange] = useState<[number, number]>(defaultRangeValue);
+  const [focusedThumb, setFocusedThumb] = useState<'start' | 'end' | null>(null);
 
   const current = value ?? inner;
   const [startVal, endVal] = rangeValue ?? innerRange;
@@ -475,11 +495,27 @@ export function Slider({
     onRangeChange?.(ordered);
   };
 
+  const isFocusVisible = (el: HTMLInputElement) => {
+    try {
+      return el.matches(':focus-visible');
+    } catch {
+      return true;
+    }
+  };
+
   return (
     <div className={cn('w-full', disabled && 'opacity-55', className)}>
       {label !== undefined && (
         <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-fg-secondary">{label}</span>
+          {range ? (
+            <span id={sliderId} className="font-semibold text-fg-secondary">
+              {label}
+            </span>
+          ) : (
+            <label htmlFor={sliderId} className="font-semibold text-fg-secondary">
+              {label}
+            </label>
+          )}
           <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-fg">
             {range ? `${startVal}${unit} – ${endVal}${unit}` : `${current}${unit}`}
           </span>
@@ -488,7 +524,7 @@ export function Slider({
       <div className="relative flex h-6 items-center">
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-brand to-brand-hover"
+            className="h-full rounded-full bg-brand"
             style={
               range
                 ? { marginLeft: `${startPct}%`, width: `${Math.max(0, endPct - startPct)}%` }
@@ -507,8 +543,12 @@ export function Slider({
               disabled={disabled}
               value={startVal}
               aria-label="区间起点"
+              aria-labelledby={label !== undefined ? sliderId : undefined}
+              aria-valuetext={unit ? `${startVal}${unit}` : undefined}
+              onFocus={(e) => setFocusedThumb(isFocusVisible(e.currentTarget) ? 'start' : null)}
+              onBlur={() => setFocusedThumb((cur) => (cur === 'start' ? null : cur))}
               onChange={(e) => updateRange([Math.min(Number(e.target.value), endVal), endVal])}
-              className="pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0 [&::-webkit-slider-thumb]:pointer-events-auto"
+              className="tk-range-dual pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             />
             <input
               type="range"
@@ -518,13 +558,24 @@ export function Slider({
               disabled={disabled}
               value={endVal}
               aria-label="区间终点"
+              aria-labelledby={label !== undefined ? sliderId : undefined}
+              aria-valuetext={unit ? `${endVal}${unit}` : undefined}
+              onFocus={(e) => setFocusedThumb(isFocusVisible(e.currentTarget) ? 'end' : null)}
+              onBlur={() => setFocusedThumb((cur) => (cur === 'end' ? null : cur))}
               onChange={(e) => updateRange([startVal, Math.max(Number(e.target.value), startVal)])}
-              className="pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0 [&::-webkit-slider-thumb]:pointer-events-auto"
+              className="tk-range-dual pointer-events-none absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             />
-            {[startPct, endPct].map((p, idx) => (
+            {[
+              { p: startPct, key: 'start' as const },
+              { p: endPct, key: 'end' as const },
+            ].map(({ p, key }) => (
               <span
-                key={idx}
-                className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-brand bg-surface shadow-tk-sm"
+                key={key}
+                aria-hidden="true"
+                className={cn(
+                  'pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-brand bg-surface shadow-tk-sm transition-shadow',
+                  focusedThumb === key && 'ring-4 ring-brand/25',
+                )}
                 style={{ left: `${p}%` }}
               />
             ))}
@@ -532,21 +583,24 @@ export function Slider({
         ) : (
           <>
             <input
+              id={sliderId}
               type="range"
               min={min}
               max={max}
               step={step}
               disabled={disabled}
               value={current}
+              aria-valuetext={unit ? `${current}${unit}` : undefined}
               onChange={(e) => {
                 const next = Number(e.target.value);
                 if (value === undefined) setInner(next);
                 onChange?.(next);
               }}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+              className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             />
             <span
-              className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-brand bg-surface shadow-tk-sm transition-transform"
+              aria-hidden="true"
+              className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-brand bg-surface shadow-tk-sm transition-[transform,box-shadow] peer-focus-visible:scale-110 peer-focus-visible:ring-4 peer-focus-visible:ring-brand/25"
               style={{ left: `${pct}%` }}
             />
           </>
@@ -566,7 +620,7 @@ export function Slider({
                 onChange?.(m.value);
               }}
               style={{ left: `${toPct(m.value)}%` }}
-              className="absolute -translate-x-1/2 text-[10.5px] font-medium tabular-nums text-fg-muted hover:text-brand"
+              className="absolute -translate-x-1/2 rounded px-1 text-[10.5px] font-medium tabular-nums text-fg-muted hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
             >
               {m.label}
             </button>

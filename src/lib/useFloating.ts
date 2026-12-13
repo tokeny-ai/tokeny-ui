@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 export type FloatingPlacement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -138,28 +138,31 @@ export function useFloating({
     };
   }, [align, estimatedHeight, floatingRef, matchWidth, minWidth, offset, open, preferredPlacement, triggerRef]);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    if (!open || !onClose) return;
-    const handlePointerDown = (event: MouseEvent) => {
+    if (!open || !onCloseRef.current) return;
+    const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (triggerRef.current?.contains(target) || floatingRef.current?.contains(target)) {
         return;
       }
-      onClose();
+      onCloseRef.current?.();
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current?.();
       }
     };
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [floatingRef, onClose, open, triggerRef]);
+  }, [floatingRef, open, triggerRef]);
 
   return pos;
 }

@@ -10,6 +10,7 @@ import {
   Star,
 } from 'lucide-react';
 import { cn } from '../lib/cn';
+import { isImeComposing } from '../lib/webPlatform';
 import { Button } from './Button';
 import { DropdownMenu, type DropdownMenuItem } from './Overlay';
 
@@ -49,17 +50,17 @@ export function ResourceCard({
   return (
     <article
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-150',
+        'group flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors duration-150 dark:bg-elevated',
         selected
-          ? 'border-brand ring-2 ring-brand-soft'
-          : 'border-line hover:border-line-strong hover:shadow-tk-md',
+          ? 'border-brand ring-2 ring-brand/25 dark:ring-brand/35'
+          : 'border-line hover:border-line-strong',
         className,
       )}
     >
       <div
         onClick={onOpen}
         className={cn(
-          'relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-subtle/60',
+          'relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-subtle/75 tk-dot-grid dark:bg-canvas/75',
           onOpen && 'cursor-pointer',
         )}
       >
@@ -80,12 +81,13 @@ export function ResourceCard({
             type="button"
             title={starred ? '取消收藏' : '收藏'}
             aria-label={starred ? '取消收藏' : '收藏'}
+            aria-pressed={Boolean(starred)}
             onClick={(e) => {
               e.stopPropagation();
               onToggleStar();
             }}
             className={cn(
-              'absolute right-2.5 top-2.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-surface/90 backdrop-blur-sm transition-all',
+              'absolute right-2.5 top-2.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-surface/90 backdrop-blur-sm transition-all focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
               starred
                 ? 'text-amber-500 opacity-100'
                 : 'text-fg-muted opacity-0 hover:text-fg group-hover:opacity-100',
@@ -233,10 +235,10 @@ export function TemplateGallery({
                 type="button"
                 onClick={() => setCategory(cat)}
                 className={cn(
-                  'rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors',
+                  'rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors',
                   active
-                    ? 'bg-brand text-white'
-                    : 'bg-subtle text-fg-secondary hover:text-fg',
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-transparent bg-subtle text-fg-secondary hover:bg-muted hover:text-fg dark:border-line/70',
                 )}
               >
                 {cat}
@@ -250,10 +252,11 @@ export function TemplateGallery({
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
             <input
               type="text"
+              aria-label="搜索模板名称或标签"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜索模板名称或标签..."
-              className="h-8 w-full rounded-lg border border-line bg-surface pl-8 pr-2.5 text-[12.5px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
+              className="h-8 w-full rounded-lg border border-line-strong bg-surface pl-8 pr-2.5 text-[12.5px] text-fg shadow-tk-inset placeholder:text-fg-muted focus:border-brand focus:outline-none dark:bg-canvas/70"
             />
           </div>
         )}
@@ -271,13 +274,13 @@ export function TemplateGallery({
               <div
                 key={tpl.id}
                 className={cn(
-                  'group flex flex-col overflow-hidden rounded-xl border bg-surface transition-all',
+                  'group flex flex-col overflow-hidden rounded-xl border bg-surface transition-colors dark:bg-elevated',
                   isActive
-                    ? 'border-brand ring-2 ring-brand-soft'
-                    : 'border-line hover:border-line-strong hover:shadow-tk-md',
+                    ? 'border-brand ring-2 ring-brand/25 dark:ring-brand/35'
+                    : 'border-line hover:border-line-strong',
                 )}
               >
-                <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-subtle/60">
+                <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-subtle/75 tk-dot-grid dark:bg-canvas/75">
                   {tpl.preview ?? (
                     <div className="flex h-full w-full items-center justify-center text-fg-muted">
                       <Sparkles className="h-6 w-6 opacity-35" />
@@ -311,7 +314,7 @@ export function TemplateGallery({
                         {tpl.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded bg-subtle px-1.5 py-0.5 text-[10px] text-fg-muted"
+                            className="rounded border border-line/70 bg-subtle px-1.5 py-0.5 text-[10px] font-medium text-fg-secondary dark:bg-muted/85"
                           >
                             {tag}
                           </span>
@@ -382,7 +385,7 @@ const KANBAN_TAG_TONE: Record<NonNullable<KanbanCardItem['tagTone']>, string> = 
   brand: 'bg-brand-soft text-brand',
   success: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
   warning: 'bg-amber-500/12 text-amber-500',
-  danger: 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
+  danger: 'bg-red-500/12 text-red-600 dark:text-red-400',
 };
 
 export function KanbanBoard<T extends KanbanCardItem = KanbanCardItem>({
@@ -431,8 +434,8 @@ export function KanbanBoard<T extends KanbanCardItem = KanbanCardItem>({
               setOverCol(null);
             }}
             className={cn(
-              'flex w-72 shrink-0 flex-col rounded-2xl border bg-subtle/50 p-2.5 transition-colors',
-              isOver ? 'border-brand bg-brand-soft/30' : 'border-line',
+              'flex w-72 shrink-0 flex-col rounded-2xl border bg-subtle/60 p-2.5 transition-colors dark:bg-canvas/70',
+              isOver ? 'border-brand bg-brand-soft/35' : 'border-line',
             )}
           >
             <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
@@ -443,7 +446,7 @@ export function KanbanBoard<T extends KanbanCardItem = KanbanCardItem>({
 
                 />
                 <span className="truncate text-[13px] font-semibold text-fg">{col.title}</span>
-                <span className="rounded-full bg-surface px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg-muted">
+                <span className="rounded-full border border-line/60 bg-surface px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg-muted dark:bg-muted">
                   {col.items.length}
                 </span>
               </div>
@@ -474,7 +477,7 @@ export function KanbanBoard<T extends KanbanCardItem = KanbanCardItem>({
                   }}
                   onClick={() => onCardClick?.(card, col.id)}
                   className={cn(
-                    'rounded-xl border border-line bg-surface p-3 shadow-tk-xs transition-all hover:border-line-strong',
+                    'rounded-xl border border-line bg-surface p-3 transition-colors hover:border-line-strong dark:bg-elevated',
                     onMoveCard && 'cursor-grab active:cursor-grabbing',
                     onCardClick && 'cursor-pointer',
                     dragging?.cardId === card.id && 'opacity-50',
@@ -516,13 +519,14 @@ export function KanbanBoard<T extends KanbanCardItem = KanbanCardItem>({
               ))}
 
               {addingCol === col.id && (
-                <div className="rounded-xl border border-brand bg-surface p-2.5 shadow-tk-sm">
+                <div className="rounded-xl border border-brand bg-surface p-2.5">
                   <input
                     autoFocus
                     type="text"
                     value={draftTitle}
                     onChange={(e) => setDraftTitle(e.target.value)}
                     onKeyDown={(e) => {
+                      if (isImeComposing(e)) return;
                       if (e.key === 'Enter') commitAdd(col.id);
                       if (e.key === 'Escape') setAddingCol(null);
                     }}

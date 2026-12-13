@@ -8,7 +8,6 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   ChevronDown,
   ChevronRight,
@@ -30,8 +29,9 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '../lib/cn';
-import { readPortalTheme, useFloating } from '../lib/useFloating';
 import { useEscapeStack } from '../lib/useEscapeStack';
+import { handleRovingKeyDown, isImeComposing } from '../lib/webPlatform';
+import { FloatingSurface } from './FloatingSurface';
 import { Kbd } from './Layout';
 import { Dialog } from './Overlay';
 
@@ -119,20 +119,6 @@ export function ZoomControlBar({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef: menuRef,
-    onClose: () => setOpen(false),
-    placement: 'top',
-    align: 'center',
-    minWidth: 168,
-    offset: 8,
-    estimatedHeight: 240,
-  });
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
-
-  useEscapeStack(open, () => setOpen(false), 75);
 
   const pct = Math.round(clampZoom(zoom, min, max) * 100);
   const btnCls = cn(
@@ -162,11 +148,12 @@ export function ZoomControlBar({
       <button
         ref={triggerRef}
         type="button"
+        aria-haspopup="menu"
         aria-expanded={open}
         aria-label="缩放比例预设"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          'inline-flex items-center justify-center gap-1 rounded-md px-1.5 font-mono font-medium tabular-nums text-fg transition-colors hover:bg-subtle',
+          'inline-flex items-center justify-center gap-1 rounded-md px-1.5 font-mono font-medium tabular-nums text-fg transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
           compact ? 'h-5 min-w-[46px] text-[11px]' : 'h-7 min-w-[56px] text-[12px]',
         )}
       >
@@ -201,78 +188,80 @@ export function ZoomControlBar({
         </>
       )}
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div className={cn(portalTheme.isDark && 'dark')} style={portalTheme.themeStyle}>
-            <div
-              ref={menuRef}
-              style={{
-                position: 'fixed',
-                top: pos.top,
-                left: pos.left,
-                minWidth: 168,
-                zIndex: 1200,
-                visibility: pos.ready ? 'visible' : 'hidden',
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        floatingRef={menuRef}
+        placement="top"
+        align="center"
+        minWidth={168}
+        offset={8}
+        estimatedHeight={240}
+        popoverMode="auto"
+        role="menu"
+        aria-label="缩放预设"
+        onKeyDown={(e) => {
+          handleRovingKeyDown(e, menuRef.current, '[role="menuitem"]', {
+            orientation: 'vertical',
+            loop: true,
+          });
+        }}
+        className="min-w-[168px] rounded-xl border border-line bg-elevated p-1.5 text-fg shadow-tk-lg dark:shadow-tk-dark-md"
+      >
+        {presets.map((preset) => {
+          const active = Math.abs(preset - zoom) < 0.02;
+          return (
+            <button
+              key={preset}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onChange(clampZoom(preset, min, max));
+                setOpen(false);
               }}
               className={cn(
-                'rounded-xl border border-line bg-elevated p-1.5 shadow-tk-lg',
-                pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+                'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:bg-subtle focus-visible:outline-none',
+                active
+                  ? 'bg-brand-soft font-semibold text-brand'
+                  : 'text-fg hover:bg-subtle',
               )}
             >
-              {presets.map((preset) => {
-                const active = Math.abs(preset - zoom) < 0.02;
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => {
-                      onChange(clampZoom(preset, min, max));
-                      setOpen(false);
-                    }}
-                    className={cn(
-                      'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-[12px] transition-colors',
-                      active
-                        ? 'bg-brand-soft font-semibold text-brand'
-                        : 'text-fg hover:bg-subtle',
-                    )}
-                  >
-                    <span>{Math.round(preset * 100)}%</span>
-                    {preset === 1 && <span className="font-sans text-[10.5px] text-fg-muted">原始大小</span>}
-                  </button>
-                );
-              })}
-              {(onFitWidth || onFitPage) && <div className="my-1 h-px bg-line" />}
-              {onFitWidth && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onFitWidth();
-                    setOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] text-fg hover:bg-subtle"
-                >
-                  <span>适应宽度</span>
-                  <span className="font-mono text-[10px] text-fg-muted">Shift+1</span>
-                </button>
-              )}
-              {onFitPage && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onFitPage();
-                    setOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] text-fg hover:bg-subtle"
-                >
-                  <span>适应整页</span>
-                  <span className="font-mono text-[10px] text-fg-muted">Ctrl+0</span>
-                </button>
-              )}
-            </div>
-          </div>,
-          document.body,
+              <span>{Math.round(preset * 100)}%</span>
+              {preset === 1 && <span className="font-sans text-[10.5px] text-fg-muted">原始大小</span>}
+            </button>
+          );
+        })}
+        {(onFitWidth || onFitPage) && <hr aria-hidden="true" className="my-1 border-0 border-t border-line" />}
+        {onFitWidth && (
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onFitWidth();
+              setOpen(false);
+            }}
+            className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] text-fg hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none"
+          >
+            <span>适应宽度</span>
+            <span className="font-mono text-[10px] text-fg-muted">Shift+1</span>
+          </button>
         )}
+        {onFitPage && (
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onFitPage();
+              setOpen(false);
+            }}
+            className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] text-fg hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none"
+          >
+            <span>适应整页</span>
+            <span className="font-mono text-[10px] text-fg-muted">Ctrl+0</span>
+          </button>
+        )}
+      </FloatingSurface>
     </div>
   );
 }
@@ -489,6 +478,7 @@ export function ProSlider({
               onChange={(e) => setDraft(e.target.value)}
               onBlur={commitDraft}
               onKeyDown={(e) => {
+                if (isImeComposing(e)) return;
                 if (e.key === 'Enter') commitDraft();
                 if (e.key === 'Escape') setEditing(false);
               }}
@@ -638,7 +628,7 @@ export function FindBar({
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.nativeEvent.isComposing) return;
+          if (isImeComposing(e)) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             if (e.shiftKey) onPrev();
@@ -659,7 +649,7 @@ export function FindBar({
           data-testid={counterTestId}
           className={cn(
             'shrink-0 px-1 font-mono text-[11px] tabular-nums',
-            totalMatches === 0 ? 'text-rose-600 dark:text-rose-400' : 'text-fg-muted',
+            totalMatches === 0 ? 'text-red-600 dark:text-red-400' : 'text-fg-muted',
           )}
         >
           {counterText}
@@ -826,9 +816,10 @@ export function PropertySection({
         <button
           type="button"
           disabled={!collapsible}
+          aria-expanded={collapsible ? open : undefined}
           onClick={() => collapsible && setOpen((v) => !v)}
           className={cn(
-            'flex min-w-0 flex-1 items-center gap-1.5 text-left text-[12px] font-semibold text-fg',
+            'flex min-w-0 flex-1 items-center gap-1.5 rounded text-left text-[12px] font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
             collapsible ? 'cursor-pointer' : 'cursor-default',
           )}
         >

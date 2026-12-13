@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   Check,
   CheckCircle2,
   ChevronDown,
   Clock,
   Eraser,
+  Eye,
+  EyeOff,
   GitPullRequestArrow,
   KeyRound,
   LoaderCircle,
@@ -22,8 +24,9 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size } from '../lib/types';
-import { useEscapeStack } from '../lib/useEscapeStack';
+import { isImeComposing } from '../lib/webPlatform';
 import { Button } from './Button';
+import { FloatingSurface } from './FloatingSurface';
 import { Select } from './Select';
 import { useTokenyTheme } from './ThemeProvider';
 import { useWindowSizeClass } from '../lib/useWindowSizeClass';
@@ -88,21 +91,10 @@ export function AiCopilotHeader({
   const rootRef = useRef<HTMLDivElement>(null);
   const showDockToggle = Boolean(onToggleDock) && !(hideDockToggle ?? isCompact);
 
-  useEscapeStack(historyOpen, () => {
+  const closeHistory = () => {
     setHistoryOpen(false);
     setEditingId(null);
-  }, 75);
-
-  useEffect(() => {
-    if (!historyOpen) return;
-    const onDown = (event: MouseEvent) => {
-      if (rootRef.current?.contains(event.target as Node)) return;
-      setHistoryOpen(false);
-      setEditingId(null);
-    };
-    window.addEventListener('mousedown', onDown);
-    return () => window.removeEventListener('mousedown', onDown);
-  }, [historyOpen]);
+  };
 
   const active = sessions.find((s) => s.id === activeSessionId) ?? sessions[0];
   const commitRename = (id: string) => {
@@ -135,8 +127,10 @@ export function AiCopilotHeader({
         <button
           type="button"
           data-testid="agent-active-session-trigger"
+          aria-haspopup="listbox"
+          aria-expanded={historyOpen}
           onClick={() => setHistoryOpen((v) => !v)}
-          className="flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle"
+          className="flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
         >
           <span className="truncate text-[13px] font-semibold text-fg">
             {active?.title || title}
@@ -217,102 +211,114 @@ export function AiCopilotHeader({
         )}
       </div>
 
-      {historyOpen && (
-        <div className="absolute left-3 right-3 top-12 z-30 rounded-xl border border-line bg-elevated p-1.5 shadow-tk-lg animate-tk-menu-in">
-          <div className="flex items-center justify-between px-2 py-1 text-[10.5px] font-semibold text-fg-muted">
-            <span>历史会话（{sessions.length}）</span>
-            <button
-              type="button"
-              onClick={() => {
-                setHistoryOpen(false);
-                onCreateSession();
-              }}
-              className="text-brand hover:underline"
-            >
-              + 新建
-            </button>
-          </div>
-          <div className="max-h-56 space-y-0.5 overflow-y-auto">
-            {sessions.map((s) => {
-              const isActive = s.id === activeSessionId;
-              const isEditing = editingId === s.id;
-              return (
-                <div
-                  key={s.id}
-                  onClick={() => {
-                    if (isEditing) return;
-                    onSwitchSession(s.id);
-                    setHistoryOpen(false);
-                  }}
-                  className={cn(
-                    'group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition-colors',
-                    isActive ? 'bg-brand-soft text-brand' : 'text-fg hover:bg-subtle',
-                  )}
-                >
-                  <MessageSquare className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                  <div className="min-w-0 flex-1">
-                    {isEditing ? (
-                      <input
-                        autoFocus
-                        value={draft}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => setDraft(e.target.value)}
-                        onBlur={() => commitRename(s.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') commitRename(s.id);
-                          if (e.key === 'Escape') setEditingId(null);
-                        }}
-                        className="h-6 w-full rounded border border-brand bg-surface px-1.5 text-[12px] text-fg outline-none"
-                      />
-                    ) : (
-                      <>
-                        <div className="truncate font-medium">{s.title}</div>
-                        {s.updatedAt && (
-                          <div className="flex items-center gap-1 text-[10.5px] text-fg-muted">
-                            <Clock className="h-2.5 w-2.5" />
-                            <span>{s.updatedAt}</span>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  {!isEditing && (
-                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                      {onRenameSession && (
-                        <button
-                          type="button"
-                          aria-label="重命名会话"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingId(s.id);
-                            setDraft(s.title);
-                          }}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded hover:bg-surface"
-                        >
-                          <Pencil className="h-3 w-3" />
-                        </button>
+      <FloatingSurface
+        open={historyOpen}
+        onClose={closeHistory}
+        triggerRef={rootRef}
+        placement="bottom"
+        align="start"
+        offset={4}
+        matchWidth
+        minWidth={240}
+        estimatedHeight={260}
+        popoverMode="auto"
+        className="rounded-xl border border-line bg-elevated p-1.5 text-fg shadow-tk-lg dark:shadow-tk-dark-md"
+      >
+        <div className="flex items-center justify-between px-2 py-1 text-[10.5px] font-semibold text-fg-muted">
+          <span>历史会话（{sessions.length}）</span>
+          <button
+            type="button"
+            onClick={() => {
+              closeHistory();
+              onCreateSession();
+            }}
+            className="text-brand hover:underline"
+          >
+            + 新建
+          </button>
+        </div>
+        <div className="max-h-56 space-y-0.5 overflow-y-auto tk-scrollbar">
+          {sessions.map((s) => {
+            const isActive = s.id === activeSessionId;
+            const isEditing = editingId === s.id;
+            return (
+              <div
+                key={s.id}
+                onClick={() => {
+                  if (isEditing) return;
+                  onSwitchSession(s.id);
+                  closeHistory();
+                }}
+                className={cn(
+                  'group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] transition-colors',
+                  isActive ? 'bg-brand-soft text-brand' : 'text-fg hover:bg-subtle',
+                )}
+              >
+                <MessageSquare className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                <div className="min-w-0 flex-1">
+                  {isEditing ? (
+                    <input
+                      autoFocus
+                      aria-label="编辑会话名称"
+                      value={draft}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onBlur={() => commitRename(s.id)}
+                      onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
+                        if (e.key === 'Enter') commitRename(s.id);
+                        if (e.key === 'Escape') setEditingId(null);
+                      }}
+                      className="h-6 w-full rounded border border-brand bg-surface px-1.5 text-[12px] text-fg outline-none"
+                    />
+                  ) : (
+                    <>
+                      <div className="truncate font-medium">{s.title}</div>
+                      {s.updatedAt && (
+                        <div className="flex items-center gap-1 text-[10.5px] text-fg-muted">
+                          <Clock className="h-2.5 w-2.5" />
+                          <span>{s.updatedAt}</span>
+                        </div>
                       )}
-                      {onDeleteSession && sessions.length > 1 && (
-                        <button
-                          type="button"
-                          aria-label="删除会话"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDeleteSession(s.id);
-                          }}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded text-rose-600 dark:text-rose-400 hover:bg-rose-500/12"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
+                    </>
                   )}
                 </div>
-              );
-            })}
-          </div>
+                {!isEditing && (
+                  <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                    {onRenameSession && (
+                      <button
+                        type="button"
+                        aria-label="重命名会话"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditingId(s.id);
+                          setDraft(s.title);
+                        }}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                    )}
+                    {onDeleteSession && sessions.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label="删除会话"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteSession(s.id);
+                        }}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-red-600 hover:bg-red-500/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/35 dark:text-red-400"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
-      )}
+      </FloatingSurface>
     </div>
   );
 }
@@ -344,7 +350,7 @@ export interface AiProposalCardProps {
 const OP_BADGE: Record<AiProposalChange['op'], { label: string; cls: string }> = {
   add: { label: '新增', cls: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' },
   update: { label: '调整', cls: 'bg-brand-soft text-brand' },
-  delete: { label: '删除', cls: 'bg-rose-500/12 text-rose-600 dark:text-rose-400' },
+  delete: { label: '删除', cls: 'bg-red-500/12 text-red-600 dark:text-red-400' },
   link: { label: '依赖', cls: 'bg-sky-500/12 text-sky-600 dark:text-sky-400' },
   milestone: { label: '里程碑', cls: 'bg-amber-500/12 text-amber-600 dark:text-amber-400' },
 };
@@ -490,6 +496,7 @@ export function AiSettingsDrawer({
   className,
 }: AiSettingsDrawerProps) {
   const [draft, setDraft] = useState<AiByokConfig>(value);
+  const [showKey, setShowKey] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'idle' | 'ok' | 'fail'>('idle');
@@ -523,7 +530,7 @@ export function AiSettingsDrawer({
     <form
       onSubmit={handleSave}
       className={cn(
-        'space-y-3.5 rounded-2xl border border-line bg-surface p-4 shadow-tk-sm',
+        'space-y-3.5 rounded-xl border border-line bg-surface p-4',
         className,
       )}
     >
@@ -569,13 +576,26 @@ export function AiSettingsDrawer({
 
         <label className="block space-y-1">
           <span className="text-[12px] font-medium text-fg-secondary">API Key（仅保存在本地环境）</span>
-          <input
-            type="password"
-            value={draft.apiKey}
-            onChange={(e) => setDraft((d) => ({ ...d, apiKey: e.target.value }))}
-            placeholder="sk-..."
-            className="h-8 w-full rounded-lg border border-line bg-canvas px-2.5 font-mono text-[12px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
-          />
+          <div className="relative">
+            <input
+              type={showKey ? 'text' : 'password'}
+              autoComplete="off"
+              spellCheck={false}
+              value={draft.apiKey}
+              onChange={(e) => setDraft((d) => ({ ...d, apiKey: e.target.value }))}
+              placeholder="sk-..."
+              className="h-8 w-full rounded-lg border border-line bg-canvas pl-2.5 pr-8 font-mono text-[12px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
+            />
+            <button
+              type="button"
+              aria-label={showKey ? '隐藏 API Key' : '显示 API Key'}
+              aria-pressed={showKey}
+              onClick={() => setShowKey((v) => !v)}
+              className="absolute right-1 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-fg-muted transition hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+            >
+              {showKey ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+            </button>
+          </div>
         </label>
 
         <label className="block space-y-1">
@@ -596,7 +616,7 @@ export function AiSettingsDrawer({
             'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px]',
             testResult === 'ok'
               ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
-              : 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
+              : 'bg-red-500/12 text-red-600 dark:text-red-400',
           )}
         >
           {testResult === 'ok' ? <Check className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
@@ -611,7 +631,6 @@ export function AiSettingsDrawer({
             size="sm"
             variant="secondary"
             loading={testing}
-            leadingIcon={!testing ? <LoaderCircle className="hidden" /> : undefined}
             onClick={() => void handleTest()}
           >
             测试连通性
@@ -746,6 +765,7 @@ export function AiPromptBar({
       <input
         ref={inputRef}
         type="text"
+        aria-label={placeholder}
         data-testid={inputTestId}
         value={currentValue}
         disabled={disabled || loading}
@@ -763,7 +783,7 @@ export function AiPromptBar({
           aria-label="清空输入"
           onClick={() => updateValue('')}
           className={cn(
-            'inline-flex shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-muted hover:text-fg',
+            'inline-flex shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
             sz.clear,
           )}
         >

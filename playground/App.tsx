@@ -217,7 +217,7 @@ function DocsApp({
                 key={item.id}
                 type="button"
                 onClick={item.onClick}
-                className={`relative flex h-full items-center px-3.5 text-[13.5px] font-medium transition-colors ${
+                className={`relative flex h-full shrink-0 items-center whitespace-nowrap px-3 text-[13.5px] font-medium transition-colors lg:px-3.5 ${
                   item.active ? 'font-semibold text-brand' : 'text-fg-secondary hover:text-fg'
                 }`}
               >
@@ -263,7 +263,7 @@ function DocsApp({
           </div>
 
           {/* Version pill */}
-          <span className="hidden h-8 items-center gap-1.5 rounded-lg border border-brand-border/80 bg-brand-soft/65 px-2.5 font-mono text-xs font-semibold text-brand-hover dark:border-brand/35 dark:bg-brand/15 dark:text-indigo-200 lg:inline-flex">
+          <span className="hidden h-8 items-center gap-1.5 rounded-lg border border-brand-border/80 bg-brand-soft/65 px-2.5 font-mono text-xs font-semibold text-brand-text dark:border-brand/35 dark:bg-brand/15 lg:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             v1.0.0
           </span>
@@ -306,7 +306,7 @@ function DocsApp({
                 onClick={() => navigate({ kind: 'overview' })}
                 className={`flex h-10 w-full items-center justify-between rounded-lg px-3.5 text-[13.5px] transition-colors ${
                   route.kind === 'overview'
-                    ? 'bg-brand-soft font-semibold text-brand dark:bg-brand/20 dark:text-indigo-200'
+                    ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
                     : 'font-medium text-fg-secondary hover:bg-muted/70 hover:text-fg'
                 }`}
               >
@@ -318,12 +318,12 @@ function DocsApp({
                 onClick={() => navigate({ kind: 'scenes' })}
                 className={`flex h-10 w-full items-center justify-between rounded-lg px-3.5 text-[13.5px] transition-colors ${
                   route.kind === 'scenes'
-                    ? 'bg-brand-soft font-semibold text-brand dark:bg-brand/20 dark:text-indigo-200'
+                    ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
                     : 'font-medium text-fg-secondary hover:bg-muted/70 hover:text-fg'
                 }`}
               >
                 <span>集成场景</span>
-                <span className="rounded bg-brand-soft px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand dark:bg-brand/25 dark:text-indigo-200">
+                <span className="rounded bg-brand-soft px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-text dark:bg-brand/25">
                   4 场景
                 </span>
               </button>
@@ -333,7 +333,7 @@ function DocsApp({
                 onClick={() => navigate({ kind: 'changelog' })}
                 className={`flex h-10 w-full items-center justify-between rounded-lg px-3.5 text-[13.5px] transition-colors ${
                   route.kind === 'changelog'
-                    ? 'bg-brand-soft font-semibold text-brand dark:bg-brand/20 dark:text-indigo-200'
+                    ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
                     : 'font-medium text-fg-secondary hover:bg-muted/70 hover:text-fg'
                 }`}
               >
@@ -363,7 +363,7 @@ function DocsApp({
                             onClick={() => navigate({ kind: 'component', id: comp.id })}
                             className={`flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-left transition-colors ${
                               active
-                                ? 'bg-brand-soft font-semibold text-brand dark:bg-brand/20 dark:text-indigo-200'
+                                ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
                                 : 'text-fg-secondary hover:bg-muted/70 hover:text-fg'
                             }`}
                           >
@@ -371,7 +371,7 @@ function DocsApp({
                               <span className="truncate text-[13.5px]">{comp.name}</span>
                               <span
                                 className={`truncate text-xs ${
-                                  active ? 'text-brand/80 dark:text-indigo-200/80' : 'text-fg-dim'
+                                  active ? 'text-brand-text/80' : 'text-fg-dim'
                                 }`}
                               >
                                 {comp.zh}
@@ -406,7 +406,7 @@ function DocsApp({
                 <div className="tk-dot-grid pointer-events-none absolute inset-0 opacity-60" />
                 <div className="relative z-10 flex flex-col gap-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-brand-border/80 bg-brand-soft/80 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-hover dark:border-brand/40 dark:bg-brand/20 dark:text-indigo-200">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-brand-border/80 bg-brand-soft/80 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-text dark:border-brand/40 dark:bg-brand/20">
                       <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                       TOKENY PRECISION STUDIO · v1.0
                     </div>
@@ -647,7 +647,8 @@ function DocsApp({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   { name: 'bg-brand', desc: '主品牌强调色', cls: 'bg-brand text-white' },
-                  { name: 'bg-brand-soft', desc: '品牌浅底高亮色', cls: 'bg-brand-soft text-brand-hover dark:bg-brand/20 dark:text-indigo-200' },
+                  { name: 'bg-brand-soft', desc: '品牌浅底高亮色', cls: 'bg-brand-soft text-brand-text dark:bg-brand/20' },
+                    { name: 'text-brand-text', desc: '双主题高对比品牌文字', cls: 'bg-surface border border-line text-brand-text' },
                   { name: 'bg-canvas', desc: '应用底布背景色', cls: 'bg-canvas text-fg border border-line' },
                   { name: 'bg-surface', desc: '卡片与表单表面', cls: 'bg-surface text-fg border border-line' },
                   { name: 'bg-subtle', desc: '表头与次级区域', cls: 'bg-subtle text-fg border border-line' },

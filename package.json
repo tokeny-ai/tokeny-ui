@@ -12,16 +12,23 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./v4.css": "./src/v4.css"
+    "./tokens.css": "./src/tokens.css",
+    "./v4.css": "./src/v4.css",
+    "./llms.txt": "./dist/llms.txt",
+    "./llms-full.txt": "./dist/llms-full.txt",
+    "./manifest.json": "./dist/manifest.json",
+    "./skill": "./ai-skill/SKILL.md"
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "ai-skill"
   ],
   "scripts": {
     "dev": "vite --config vite.config.ts",
-    "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json",
-    "build:playground": "vite build --config vite.config.ts",
+    "generate:ai": "node scripts/generate-ai-artifacts.mjs",
+    "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/generate-ai-artifacts.mjs",
+    "build:playground": "node scripts/generate-ai-artifacts.mjs && vite build --config vite.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

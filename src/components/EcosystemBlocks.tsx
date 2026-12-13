@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Bell,
   Check,
@@ -8,6 +7,8 @@ import {
   ChevronsUpDown,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   Inbox,
   KeyRound,
   Link2,
@@ -29,10 +30,14 @@ import {
   Zap,
 } from 'lucide-react';
 import { cn } from '../lib/cn';
-import { readPortalTheme, useFloating } from '../lib/useFloating';
-import { useEscapeStack } from '../lib/useEscapeStack';
+import {
+  announceToScreenReader,
+  copyTextToClipboard,
+  handleRovingKeyDown,
+} from '../lib/webPlatform';
 import { Avatar } from './DataDisplay';
 import { Button } from './Button';
+import { FloatingSurface } from './FloatingSurface';
 import { Drawer } from './Overlay';
 import { Select } from './Select';
 import { TokenyLogoMark } from './TokenyShell';
@@ -70,20 +75,6 @@ export function SpaceSwitcher({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef: menuRef,
-    onClose: () => setOpen(false),
-    placement: 'top',
-    align: 'start',
-    minWidth: 256,
-    offset: 8,
-    estimatedHeight: 280,
-  });
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
-
-  useEscapeStack(open, () => setOpen(false), 75);
 
   const active = spaces.find((s) => s.id === activeId) ?? spaces[0];
   const personal = spaces.filter((s) => s.kind === 'personal');
@@ -183,69 +174,74 @@ export function SpaceSwitcher({
         )}
       </button>
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div className={cn(portalTheme.isDark && 'dark')} style={portalTheme.themeStyle}>
-            <div
-              ref={menuRef}
-              role="listbox"
-              aria-label="切换个人或团队空间"
-              style={{
-                position: 'fixed',
-                top: pos.top,
-                left: pos.left,
-                minWidth: 256,
-                zIndex: 1200,
-                visibility: pos.ready ? 'visible' : 'hidden',
-              }}
-              className={cn(
-                'rounded-xl border border-line bg-elevated p-1.5 shadow-tk-lg',
-                pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
-              )}
-            >
-              {personal.length > 0 && (
-                <>
-                  <div className="px-2.5 pb-1 pt-1 text-[10.5px] font-semibold text-fg-muted">
-                    个人空间
-                  </div>
-                  <div className="space-y-0.5">{personal.map(renderOption)}</div>
-                  <div className="my-1.5 h-px bg-line" />
-                </>
-              )}
-              <div className="flex items-center justify-between px-2.5 pb-1 text-[10.5px] font-semibold text-fg-muted">
-                <span>团队空间</span>
-                {teams.length > 0 && <span>{teams.length}</span>}
-              </div>
-              <div className="max-h-52 space-y-0.5 overflow-y-auto">
-                {teams.length > 0 ? (
-                  teams.map(renderOption)
-                ) : (
-                  <p className="px-2.5 py-2 text-[11.5px] leading-relaxed text-fg-muted">
-                    暂无团队空间。创建团队后可邀请成员协作。
-                  </p>
-                )}
-              </div>
-              {onCreateTeam && (
-                <>
-                  <div className="my-1.5 h-px bg-line" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false);
-                      onCreateTeam();
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-brand transition-colors hover:bg-brand-soft"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>新建团队空间</span>
-                  </button>
-                </>
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        popoverMode="auto"
+        placement="top"
+        align="start"
+        minWidth={256}
+        offset={8}
+        estimatedHeight={280}
+      >
+        {({ placement }) => (
+          <div
+            ref={menuRef}
+            role="listbox"
+            aria-label="切换个人或团队空间"
+            onKeyDown={(e) => {
+              if (!menuRef.current) return;
+              handleRovingKeyDown(e, menuRef.current, 'button:not(:disabled)', {
+                orientation: 'vertical',
+              });
+            }}
+            className={cn(
+              'min-w-[256px] rounded-xl border border-line bg-elevated p-1.5 shadow-tk-lg',
+              placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+            )}
+          >
+            {personal.length > 0 && (
+              <>
+                <div className="px-2.5 pb-1 pt-1 text-[10.5px] font-semibold text-fg-muted">
+                  个人空间
+                </div>
+                <div className="space-y-0.5">{personal.map(renderOption)}</div>
+                <hr aria-hidden="true" className="my-1.5 border-0 border-t border-line" />
+              </>
+            )}
+            <div className="flex items-center justify-between px-2.5 pb-1 text-[10.5px] font-semibold text-fg-muted">
+              <span>团队空间</span>
+              {teams.length > 0 && <span>{teams.length}</span>}
+            </div>
+            <div className="max-h-52 space-y-0.5 overflow-y-auto">
+              {teams.length > 0 ? (
+                teams.map(renderOption)
+              ) : (
+                <p className="px-2.5 py-2 text-[11.5px] leading-relaxed text-fg-muted">
+                  暂无团队空间。创建团队后可邀请成员协作。
+                </p>
               )}
             </div>
-          </div>,
-          document.body,
+            {onCreateTeam && (
+              <>
+                <hr aria-hidden="true" className="my-1.5 border-0 border-t border-line" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onCreateTeam();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-brand transition-colors hover:bg-brand-soft"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>新建团队空间</span>
+                </button>
+              </>
+            )}
+          </div>
         )}
+      </FloatingSurface>
     </div>
   );
 }
@@ -415,9 +411,11 @@ export function SsoLoginGate({
   testId = 'sso-login-gate',
   className,
 }: SsoLoginGateProps) {
+  const uid = useId();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -543,30 +541,71 @@ export function SsoLoginGate({
               </div>
 
               {mode === 'register' && (
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="显示昵称（可选）"
-                  className="h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
-                />
+                <div>
+                  <label htmlFor={`${uid}-name`} className="sr-only">
+                    显示昵称
+                  </label>
+                  <input
+                    id={`${uid}-name`}
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="显示昵称（可选）"
+                    className="h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                  />
+                </div>
               )}
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="工作邮箱"
-                className="h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
-              />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="密码"
-                className="h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none"
-              />
+              <div>
+                <label htmlFor={`${uid}-email`} className="sr-only">
+                  工作邮箱
+                </label>
+                <input
+                  id={`${uid}-email`}
+                  name="email"
+                  type="email"
+                  autoComplete="username"
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="工作邮箱"
+                  className="h-9 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                />
+              </div>
+              <div className="relative">
+                <label htmlFor={`${uid}-password`} className="sr-only">
+                  密码
+                </label>
+                <input
+                  id={`${uid}-password`}
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="密码"
+                  className="h-9 w-full rounded-lg border border-line bg-surface pl-3 pr-9 text-[13px] text-fg placeholder:text-fg-muted focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-fg-muted transition hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+                >
+                  {showPassword ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                </button>
+              </div>
 
-              {error && <p className="text-[12px] text-rose-600 dark:text-rose-400">{error}</p>}
+              {error && (
+                <p role="alert" className="text-[12px] text-red-600 dark:text-red-400">
+                  {error}
+                </p>
+              )}
 
               <Button
                 type="submit"
@@ -692,6 +731,7 @@ export function MemberPicker({
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted" />
           <input
             type="text"
+            aria-label={placeholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder}
@@ -705,7 +745,7 @@ export function MemberPicker({
       </div>
 
       {query.trim().length > 0 && (
-        <div className="max-h-48 divide-y divide-tk-border overflow-y-auto rounded-lg border border-line bg-surface">
+        <div className="max-h-48 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-surface tk-scrollbar">
           {results.length === 0 && !searching ? (
             <div className="py-5 text-center text-[12px] text-fg-muted">未找到匹配的组织成员</div>
           ) : (
@@ -777,16 +817,23 @@ export function InviteLinkPanel({
 }: InviteLinkPanelProps) {
   const [role, setRole] = useState(roleOptions[0]?.value ?? 'member');
   const [days, setDays] = useState('7');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<{ id: string; status: 'copied' | 'failed' } | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const copyLink = async (item: InviteLinkItem) => {
-    try {
-      await navigator.clipboard?.writeText(item.url);
-    } catch {
-      /* fallback ignored in non-secure contexts */
-    }
-    setCopiedId(item.id);
-    window.setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 1600);
+    const ok = await copyTextToClipboard(item.url);
+    setCopyState({ id: item.id, status: ok ? 'copied' : 'failed' });
+    announceToScreenReader(ok ? '已复制邀请链接' : '复制失败，请手动复制');
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyState((cur) => (cur?.id === item.id ? null : cur));
+    }, 1800);
   };
 
   return (
@@ -853,10 +900,20 @@ export function InviteLinkPanel({
                 <Button
                   size="sm"
                   variant="secondary"
-                  leadingIcon={copiedId === item.id ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  leadingIcon={
+                    copyState?.id === item.id && copyState.status === 'copied' ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )
+                  }
                   onClick={() => void copyLink(item)}
                 >
-                  {copiedId === item.id ? '已复制' : '复制'}
+                  {copyState?.id === item.id
+                    ? copyState.status === 'copied'
+                      ? '已复制'
+                      : '复制失败'
+                    : '复制'}
                 </Button>
                 {onRevokeLink && (
                   <button
@@ -864,7 +921,7 @@ export function InviteLinkPanel({
                     title="撤销该邀请链接"
                     aria-label="撤销链接"
                     onClick={() => onRevokeLink(item.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-rose-600-soft hover:text-rose-600 dark:text-rose-400"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-red-500/12 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/35 dark:hover:text-red-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -958,7 +1015,7 @@ export function NotificationCenter({
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -1080,7 +1137,7 @@ export function NotificationCenter({
                             e.stopPropagation();
                             onToggleRead(item.id, !item.read);
                           }}
-                          className="font-medium text-brand opacity-0 transition-opacity hover:underline group-hover:opacity-100"
+                          className="font-medium text-brand opacity-0 transition-opacity hover:underline focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 group-hover:opacity-100"
                         >
                           {item.read ? '标为未读' : '标为已读'}
                         </button>

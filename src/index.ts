@@ -212,11 +212,14 @@ export {
 } from './components/AiImagePanel';
 
 export { useEscapeStack } from './lib/useEscapeStack';
+export { isImeComposing, copyTextToClipboard, announceToScreenReader } from './lib/webPlatform';
+export { FloatingSurface, type FloatingSurfaceProps } from './components/FloatingSurface';
 export {
   WINDOW_BREAKPOINTS,
   classifyWidth,
   useContainerSizeClass,
   useWindowSizeClass,
+  type WindowBreakpoints,
   type WindowSizeInfo,
   type WindowWidthClass,
 } from './lib/useWindowSizeClass';
@@ -229,7 +232,10 @@ export {
   type AdaptiveNavItem,
   type AdaptiveNavigationShellProps,
   type AdaptiveSheetProps,
+  type AdaptiveShellRenderContext,
+  type AdaptiveShellSlot,
   type BottomNavigationBarProps,
+  type BottomSheetHeight,
   type BottomSheetProps,
   type NavigationRailProps,
 } from './components/Adaptive';
@@ -312,3 +318,58 @@ export {
   type AiProposalStatus,
   type AiSettingsDrawerProps,
 } from './components/AiCopilotBlocks';
+export {
+  AiWorkspaceProvider,
+  useAiAction,
+  useAiContext,
+  useAiWorkspace,
+  useAiWorkspaceOptional,
+  type AiActionParameterProperty,
+  type AiActionParameterSchema,
+  type AiActionResult,
+  type AiPendingAction,
+  type AiToolDefinition,
+  type AiWorkspaceAction,
+  type AiWorkspaceContextEntry,
+  type AiWorkspaceProviderProps,
+  type AiWorkspaceValue,
+} from './lib/aiWorkspace';
+export {
+  AiApprovalBar,
+  AiDraftHighlight,
+  AiGhostInput,
+  AiSelectionToolbar,
+  AiThoughtChain,
+  type AiApprovalBarProps,
+  type AiDraftHighlightProps,
+  type AiGhostInputProps,
+  type AiSelectionAction,
+  type AiSelectionToolbarProps,
+  type AiThoughtChainProps,
+  type AiThoughtStep,
+} from './components/AiInline';
+export {
+  AI_BLOCK_CATALOG_SCHEMA,
+  AiBlockRenderer,
+  parseAiBlocks,
+  type AiActionsBlock,
+  type AiAlertBlock,
+  type AiBlockActionButton,
+  type AiBlockActionContext,
+  type AiBlockCustomRenderer,
+  type AiBlockNode,
+  type AiBlockRendererProps,
+  type AiBuiltInBlockNode,
+  type AiCardBlock,
+  type AiCustomBlock,
+  type AiDescriptionsBlock,
+  type AiGridBlock,
+  type AiMetricsBlock,
+  type AiProgressBlock,
+  type AiProposalBlock,
+  type AiStackBlock,
+  type AiTableBlock,
+  type AiTextBlock,
+  type AiThoughtBlock,
+  type AiTimelineBlock,
+} from './components/AiBlockRenderer';

@@ -1,5 +1,4 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ChevronDown,
@@ -14,11 +13,12 @@ import {
   Zap,
 } from 'lucide-react';
 import { cn } from '../lib/cn';
-import { readPortalTheme, useFloating } from '../lib/useFloating';
+import { handleRovingKeyDown } from '../lib/webPlatform';
 import { AdaptiveNavigationShell } from './Adaptive';
 import { Badge } from './Badge';
 import { Button, IconButton } from './Button';
 import { Avatar } from './DataDisplay';
+import { FloatingSurface } from './FloatingSurface';
 
 export function TokenyLogoMark({ size = 28, className }: { size?: number; className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -107,17 +107,6 @@ export function AppSwitcher({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    align,
-    minWidth: 276,
-    estimatedHeight: 280,
-  });
-
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
 
   return (
     <>
@@ -126,79 +115,79 @@ export function AppSwitcher({
         type="button"
         title="切换 Tokeny 产品矩阵"
         aria-label="切换 Tokeny 产品"
+        aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-muted hover:text-fg',
+          'inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
           className,
         )}
       >
         <Grid2x2 size={16} />
       </button>
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={floatingRef}
-            role="menu"
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
-            className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] w-[276px] rounded-2xl border border-line bg-elevated p-2 text-fg shadow-tk-md dark:shadow-tk-dark-md animate-tk-pop-in',
-            )}
-          >
-            <div className="px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-fg-dim">
-              Tokeny 产品矩阵
-            </div>
-            <div className="space-y-1">
-              {apps.map((app) => {
-                const isCurrent = app.id === current;
-                return (
-                  <button
-                    key={app.id}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      if (onSelect) {
-                        onSelect(app);
-                      } else if (!isCurrent && app.href) {
-                        window.open(app.href, '_blank', 'noopener,noreferrer');
-                      }
-                      setOpen(false);
-                    }}
-                    className={cn(
-                      'flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition',
-                      isCurrent
-                        ? 'bg-brand-soft/70 text-brand-hover dark:bg-brand/20 dark:text-indigo-200'
-                        : 'hover:bg-muted',
-                    )}
-                  >
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
-                        <span>{app.name}</span>
-                        {app.nameEn && <span className="text-[11px] font-normal text-fg-dim">{app.nameEn}</span>}
-                      </span>
-                      <span className="mt-0.5 block truncate text-[11px] text-fg-muted">{app.description}</span>
-                    </span>
-                    {isCurrent && (
-                      <Badge size="sm" tone="brand">
-                        当前
-                      </Badge>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>,
-          document.body,
-        )}
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        floatingRef={floatingRef}
+        placement="bottom"
+        align={align}
+        minWidth={276}
+        estimatedHeight={280}
+        popoverMode="auto"
+        role="menu"
+        aria-label="Tokeny 产品矩阵"
+        onKeyDown={(e) => {
+          handleRovingKeyDown(e, floatingRef.current, '[role="menuitem"]', {
+            orientation: 'vertical',
+            loop: true,
+          });
+        }}
+        className="w-[276px] rounded-2xl border border-line bg-elevated p-2 text-fg shadow-tk-md dark:shadow-tk-dark-md"
+      >
+        <div className="px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-fg-dim">
+          Tokeny 产品矩阵
+        </div>
+        <div className="space-y-1">
+          {apps.map((app) => {
+            const isCurrent = app.id === current;
+            return (
+              <button
+                key={app.id}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  if (onSelect) {
+                    onSelect(app);
+                  } else if (!isCurrent && app.href) {
+                    window.open(app.href, '_blank', 'noopener,noreferrer');
+                  }
+                  setOpen(false);
+                }}
+                className={cn(
+                  'flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition focus-visible:bg-muted focus-visible:outline-none',
+                  isCurrent
+                    ? 'bg-brand-soft/70 text-brand-text dark:bg-brand/20'
+                    : 'hover:bg-muted',
+                )}
+              >
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
+                    <span>{app.name}</span>
+                    {app.nameEn && <span className="text-[11px] font-normal text-fg-dim">{app.nameEn}</span>}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] text-fg-muted">{app.description}</span>
+                </span>
+                {isCurrent && (
+                  <Badge size="sm" tone="brand">
+                    当前
+                  </Badge>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </FloatingSurface>
     </>
   );
 }
@@ -229,7 +218,7 @@ export function CreditsPill({
   const label = hasBalance ? `${formatTokenyCredits(points, pointsPerCredit)} 积分` : '领取积分';
 
   const cls = cn(
-    'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold tabular-nums transition',
+    'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
     low
       ? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300'
       : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
@@ -299,15 +288,6 @@ export function TokenyUserMenu({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    align: 'end',
-    minWidth: 224,
-    estimatedHeight: 220,
-  });
 
   if (!user || isGuest) {
     return (
@@ -329,7 +309,6 @@ export function TokenyUserMenu({
 
   const displayName = user.displayName?.trim() || formatDisplayEmail(user.email, 'Tokeny 用户');
   const safeEmail = formatDisplayEmail(user.email, 'Tokeny 统一账号');
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
 
   return (
     <>
@@ -341,7 +320,7 @@ export function TokenyUserMenu({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 text-xs font-semibold text-fg transition hover:border-line-strong hover:bg-subtle',
+          'inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 text-xs font-semibold text-fg transition hover:border-line-strong hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
           className,
         )}
       >
@@ -350,96 +329,94 @@ export function TokenyUserMenu({
         <ChevronDown size={13} className={cn('text-fg-dim transition-transform duration-150', open && 'rotate-180')} />
       </button>
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={floatingRef}
-            role="menu"
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
-            className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] w-60 rounded-2xl border border-line bg-elevated p-1.5 text-fg shadow-tk-md dark:shadow-tk-dark-md',
-              pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
-            )}
-          >
-            <div className="border-b border-line px-3 py-2.5">
-              <div className="truncate text-[13px] font-semibold text-fg">{displayName}</div>
-              <div className="mt-0.5 truncate text-[11px] text-fg-muted">{safeEmail}</div>
-            </div>
-            <div className="py-1">
-              {extraItems.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    item.onClick();
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg"
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              ))}
-              {onOpenAdmin && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    onOpenAdmin();
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg"
-                >
-                  <Settings size={14} className="text-fg-muted" />
-                  <span>空间与团队管理</span>
-                </button>
-              )}
-              {membershipUrl && (
-                <a
-                  href={membershipUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Crown size={14} className="text-amber-500" />
-                    <span>Tokeny 会员与积分</span>
-                  </span>
-                  <ExternalLink size={12} className="text-fg-dim" />
-                </a>
-              )}
-            </div>
-            {onLogout && (
-              <div className="border-t border-line pt-1">
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    void onLogout();
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
-                >
-                  <LogOut size={14} />
-                  <span>退出登录</span>
-                </button>
-              </div>
-            )}
-          </div>,
-          document.body,
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        floatingRef={floatingRef}
+        placement="bottom"
+        align="end"
+        minWidth={224}
+        estimatedHeight={220}
+        popoverMode="auto"
+        role="menu"
+        aria-label="账号菜单"
+        onKeyDown={(e) => {
+          handleRovingKeyDown(e, floatingRef.current, '[role="menuitem"]', {
+            orientation: 'vertical',
+            loop: true,
+          });
+        }}
+        className="w-60 rounded-2xl border border-line bg-elevated p-1.5 text-fg shadow-tk-md dark:shadow-tk-dark-md"
+      >
+        <div className="border-b border-line px-3 py-2.5">
+          <div className="truncate text-[13px] font-semibold text-fg">{displayName}</div>
+          <div className="mt-0.5 truncate text-[11px] text-fg-muted">{safeEmail}</div>
+        </div>
+        <div className="py-1">
+          {extraItems.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                item.onClick();
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg focus-visible:bg-subtle focus-visible:outline-none"
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+          {onOpenAdmin && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onOpenAdmin();
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg focus-visible:bg-subtle focus-visible:outline-none"
+            >
+              <Settings size={14} className="text-fg-muted" />
+              <span>空间与团队管理</span>
+            </button>
+          )}
+          {membershipUrl && (
+            <a
+              href={membershipUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-fg-secondary transition hover:bg-subtle hover:text-fg focus-visible:bg-subtle focus-visible:outline-none"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Crown size={14} className="text-amber-500" />
+                <span>Tokeny 会员与积分</span>
+              </span>
+              <ExternalLink size={12} className="text-fg-dim" />
+            </a>
+          )}
+        </div>
+        {onLogout && (
+          <div className="border-t border-line pt-1">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                void onLogout();
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-red-600 transition hover:bg-red-500/10 focus-visible:bg-red-500/10 focus-visible:outline-none dark:text-red-400"
+            >
+              <LogOut size={14} />
+              <span>退出登录</span>
+            </button>
+          </div>
         )}
+      </FloatingSurface>
     </>
   );
 }
@@ -459,7 +436,7 @@ export function UserPill({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 text-xs font-semibold text-fg transition hover:border-line-strong hover:bg-subtle"
+      className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface pl-1 pr-2.5 text-xs font-semibold text-fg transition hover:border-line-strong hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
     >
       <Avatar name={name} src={avatarSrc} size="sm" className="h-6 w-6 border-0 text-[10px]" />
       <span className="max-w-[96px] truncate">{name}</span>
@@ -502,7 +479,7 @@ export function LandingHeader({
             <a
               key={`${item.href}-${idx}`}
               href={item.href}
-              className="text-[13px] font-medium text-fg-secondary transition hover:text-fg"
+              className="shrink-0 whitespace-nowrap rounded text-[13px] font-medium text-fg-secondary transition hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
             >
               {item.label}
             </a>

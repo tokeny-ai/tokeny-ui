@@ -9,14 +9,21 @@ import { useTokenyTheme } from '../components/ThemeProvider';
  */
 export type WindowWidthClass = 'compact' | 'medium' | 'expanded';
 
+export interface WindowBreakpoints {
+  medium?: number;
+  expanded?: number;
+}
+
 export const WINDOW_BREAKPOINTS = {
   medium: 600,
   expanded: 840,
 } as const;
 
-export function classifyWidth(width: number): WindowWidthClass {
-  if (width < WINDOW_BREAKPOINTS.medium) return 'compact';
-  if (width < WINDOW_BREAKPOINTS.expanded) return 'medium';
+export function classifyWidth(width: number, breakpoints?: WindowBreakpoints): WindowWidthClass {
+  const medium = breakpoints?.medium ?? WINDOW_BREAKPOINTS.medium;
+  const expanded = breakpoints?.expanded ?? WINDOW_BREAKPOINTS.expanded;
+  if (width < medium) return 'compact';
+  if (width < expanded) return 'medium';
   return 'expanded';
 }
 
@@ -28,8 +35,12 @@ export interface WindowSizeInfo {
   isExpanded: boolean;
 }
 
-function buildInfo(width: number, override?: WindowWidthClass): WindowSizeInfo {
-  const widthClass = override ?? classifyWidth(width);
+function buildInfo(
+  width: number,
+  override?: WindowWidthClass,
+  breakpoints?: WindowBreakpoints,
+): WindowSizeInfo {
+  const widthClass = override ?? classifyWidth(width, breakpoints);
   return {
     width,
     widthClass,
@@ -43,7 +54,7 @@ function buildInfo(width: number, override?: WindowWidthClass): WindowSizeInfo {
  * 响应视口尺寸变化的 Material 3 WindowSizeClass Hook。
  * 若外层 ThemeProvider 设置了 `viewportOverride`，则优先使用覆写值（便于多端模拟器预览）。
  */
-export function useWindowSizeClass(): WindowSizeInfo {
+export function useWindowSizeClass(breakpoints?: WindowBreakpoints): WindowSizeInfo {
   const { viewportOverride } = useTokenyTheme();
   const [width, setWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1280,
@@ -64,7 +75,7 @@ export function useWindowSizeClass(): WindowSizeInfo {
     };
   }, []);
 
-  return buildInfo(width, viewportOverride);
+  return buildInfo(width, viewportOverride, breakpoints);
 }
 
 /**
@@ -75,6 +86,7 @@ export function useWindowSizeClass(): WindowSizeInfo {
 export function useContainerSizeClass(
   ref: RefObject<HTMLElement | null>,
   fallbackToWindow = true,
+  breakpoints?: WindowBreakpoints,
 ): WindowSizeInfo {
   const { viewportOverride } = useTokenyTheme();
   const [width, setWidth] = useState<number>(() =>
@@ -99,5 +111,5 @@ export function useContainerSizeClass(
     return () => ro.disconnect();
   }, [ref]);
 
-  return buildInfo(width, viewportOverride);
+  return buildInfo(width, viewportOverride, breakpoints);
 }

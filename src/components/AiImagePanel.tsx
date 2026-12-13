@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
-  ChevronDown,
+  ChevronRight,
   Dices,
   Download,
   Eraser,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { ThemeMode } from '../lib/types';
+import { isImeComposing } from '../lib/webPlatform';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { Slider } from './Controls';
@@ -138,17 +139,34 @@ export function AiImagePanel({
   onGenerate,
   className,
 }: AiImagePanelProps) {
+  const promptId = useId();
+  const seedId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [innerPrompt, setInnerPrompt] = useState(defaultPrompt);
   const [innerModel, setInnerModel] = useState(modelOptions[0]?.value ?? 'tokeny-image-pro');
   const [innerAspect, setInnerAspect] = useState(aspectOptions[0]?.value ?? '1:1');
   const [style, setStyle] = useState(stylePresets[0] ?? '');
   const [innerRefs, setInnerRefs] = useState<AiImageReference[]>([]);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [count, setCount] = useState(2);
   const [steps, setSteps] = useState(28);
   const [guidance, setGuidance] = useState(7.5);
   const [seed, setSeed] = useState(() => Math.floor(100000 + Math.random() * 899999));
+  const [systemDark, setSystemDark] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (theme !== 'system' || typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [theme]);
+
+  const isDarkTheme = theme === 'dark' || (theme === 'system' && systemDark);
 
   const resolvedPrompt = prompt ?? innerPrompt;
   const resolvedModel = model ?? innerModel;
@@ -212,15 +230,15 @@ export function AiImagePanel({
     <section
       data-theme={theme}
       className={cn(
-        theme === 'dark' && 'dark',
-        'flex h-full min-h-[640px] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-fg',
+        isDarkTheme && 'dark',
+        'flex h-full min-h-[640px] flex-col overflow-hidden rounded-xl border border-line bg-surface text-fg',
         className,
       )}
     >
       {/* Header */}
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-purple-600 text-white shadow-tk-xs">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
             <WandSparkles size={15} />
           </span>
           <div className="min-w-0">
@@ -258,7 +276,9 @@ export function AiImagePanel({
         {/* Prompt */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-semibold text-fg-secondary">画面描述</span>
+            <label htmlFor={promptId} className="text-xs font-semibold text-fg-secondary">
+              画面描述
+            </label>
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -293,12 +313,14 @@ export function AiImagePanel({
             </div>
           </div>
           <textarea
+            id={promptId}
             rows={4}
             maxLength={2000}
             value={resolvedPrompt}
             disabled={busy || quotaExhausted}
             onChange={(event) => setPromptVal(event.target.value)}
             onKeyDown={(event) => {
+              if (isImeComposing(event)) return;
               if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
                 event.preventDefault();
                 submit();
@@ -328,7 +350,7 @@ export function AiImagePanel({
                     className={cn(
                       'rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all duration-150',
                       active
-                        ? 'border-brand bg-brand-soft text-brand-hover shadow-tk-xs dark:border-brand/60 dark:bg-brand/20 dark:text-indigo-200'
+                        ? 'border-brand bg-brand-soft text-brand-text dark:border-brand/60 dark:bg-brand/20'
                         : 'border-line bg-surface text-fg-secondary hover:border-line-strong hover:bg-subtle hover:text-fg',
                     )}
                   >
@@ -361,7 +383,7 @@ export function AiImagePanel({
                   className={cn(
                     'flex flex-col items-center justify-center gap-1.5 rounded-xl border py-2.5 transition-all duration-150',
                     active
-                      ? 'border-brand bg-brand-soft/80 text-brand-hover shadow-tk-xs dark:border-brand/70 dark:bg-brand/20 dark:text-indigo-200'
+                      ? 'border-brand bg-brand-soft/80 text-brand-text dark:border-brand/70 dark:bg-brand/20'
                       : 'border-line bg-surface text-fg-muted hover:border-line-strong hover:bg-subtle hover:text-fg',
                   )}
                 >
@@ -398,7 +420,7 @@ export function AiImagePanel({
                   type="button"
                   aria-label={`移除 ${refItem.label ?? '参考图'}`}
                   onClick={() => handleRemoveRef(refItem)}
-                  className="absolute right-1 top-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition group-hover:opacity-100"
+                  className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white group-hover:opacity-100"
                 >
                   <X size={11} />
                 </button>
@@ -429,83 +451,74 @@ export function AiImagePanel({
           />
         </div>
 
-        {/* Collapsible Advanced Params */}
-        <div className="overflow-hidden rounded-xl border border-line bg-subtle/45">
-          <button
-            type="button"
-            aria-expanded={advancedOpen}
-            onClick={() => setAdvancedOpen((o) => !o)}
-            className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-fg-secondary transition hover:text-fg"
-          >
+        {/* Collapsible Advanced Params (native <details> prevents hidden Tab stops) */}
+        <details className="tk-collapse-item overflow-hidden rounded-xl border border-line bg-subtle/45">
+          <summary className="flex w-full cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-fg-secondary transition hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35">
             <span className="inline-flex items-center gap-1.5">
-              <SlidersHorizontal size={13} className="text-fg-muted" />
+              <SlidersHorizontal size={13} aria-hidden="true" className="text-fg-muted" />
               高级参数
               <span className="font-normal text-fg-dim">
                 （{count} 张 · {steps} 步 · CFG {guidance}）
               </span>
             </span>
-            <ChevronDown
+            <ChevronRight
               size={14}
-              className={cn('text-fg-muted transition-transform duration-200', advancedOpen && 'rotate-180')}
+              aria-hidden="true"
+              className="tk-collapse-chevron shrink-0 text-fg-muted transition-transform duration-200"
             />
-          </button>
+          </summary>
 
-          <div
-            className={cn(
-              'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
-              advancedOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
-            )}
-          >
-            <div className="overflow-hidden">
-              <div className="space-y-3.5 border-t border-line px-3.5 py-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-fg-secondary">生成数量</span>
-                  <div className="inline-flex items-center gap-1">
-                    {[1, 2, 3, 4].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => setCount(n)}
-                        className={cn(
-                          'h-7 w-7 rounded-lg text-xs font-semibold transition',
-                          count === n
-                            ? 'bg-brand text-brand-foreground shadow-tk-xs'
-                            : 'border border-line bg-surface text-fg-secondary hover:bg-muted',
-                        )}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+          <div className="space-y-3.5 border-t border-line px-3.5 py-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-fg-secondary">生成数量</span>
+              <div className="inline-flex items-center gap-1">
+                {[1, 2, 3, 4].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={count === n}
+                    onClick={() => setCount(n)}
+                    className={cn(
+                      'h-7 w-7 rounded-lg text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
+                      count === n
+                        ? 'bg-brand text-brand-foreground shadow-tk-xs'
+                        : 'border border-line bg-surface text-fg-secondary hover:bg-muted',
+                    )}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                <Slider label="采样步数 (Steps)" value={steps} min={10} max={50} step={2} onChange={setSteps} />
-                <Slider label="提示词引导 (CFG)" value={guidance} min={1} max={15} step={0.5} onChange={setGuidance} />
+            <Slider label="采样步数 (Steps)" value={steps} min={10} max={50} step={2} onChange={setSteps} />
+            <Slider label="提示词引导 (CFG)" value={guidance} min={1} max={15} step={0.5} onChange={setGuidance} />
 
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-fg-secondary">随机种子 (Seed)</span>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      value={seed}
-                      onChange={(event) => setSeed(Number(event.target.value) || 0)}
-                      className="h-7 w-24 rounded-lg border border-line-strong bg-surface px-2 text-right font-mono text-xs text-fg outline-none focus:border-brand"
-                    />
-                    <button
-                      type="button"
-                      aria-label="随机生成种子"
-                      title="随机种子"
-                      onClick={() => setSeed(Math.floor(100000 + Math.random() * 899999))}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line-strong bg-surface text-fg-muted transition hover:text-fg"
-                    >
-                      <Dices size={13} />
-                    </button>
-                  </div>
-                </div>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={seedId} className="text-xs font-semibold text-fg-secondary">
+                随机种子 (Seed)
+              </label>
+              <div className="flex items-center gap-1.5">
+                <input
+                  id={seedId}
+                  type="number"
+                  value={seed}
+                  onChange={(event) => setSeed(Number(event.target.value) || 0)}
+                  className="h-7 w-24 rounded-lg border border-line-strong bg-surface px-2 text-right font-mono text-xs text-fg outline-none focus:border-brand"
+                />
+                <button
+                  type="button"
+                  aria-label="随机生成种子"
+                  title="随机种子"
+                  onClick={() => setSeed(Math.floor(100000 + Math.random() * 899999))}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line-strong bg-surface text-fg-muted transition hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+                >
+                  <Dices size={13} />
+                </button>
               </div>
             </div>
           </div>
-        </div>
+        </details>
 
         {/* Progress */}
         {busy && (
@@ -574,7 +587,7 @@ export function AiImagePanel({
                             event.stopPropagation();
                             onApplyResult(res);
                           }}
-                          className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[10.5px] font-semibold text-brand-hover hover:bg-brand hover:text-white dark:bg-brand/20 dark:text-indigo-200"
+                          className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[10.5px] font-semibold text-brand-text hover:bg-brand hover:text-brand-foreground dark:bg-brand/20"
                         >
                           应用
                         </button>
@@ -587,7 +600,7 @@ export function AiImagePanel({
                             event.stopPropagation();
                             onDownloadResult(res);
                           }}
-                          className="inline-flex h-5 w-5 items-center justify-center rounded text-fg-muted hover:bg-muted hover:text-fg"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded text-fg-muted hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
                         >
                           <Download size={11} />
                         </button>

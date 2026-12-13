@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import {
+  AlertCircle,
   Copy,
   FileCode2,
   FolderKanban,
+  KeyRound,
   LayoutTemplate,
   Users,
   Folder,
@@ -54,6 +56,7 @@ import {
   type AiByokConfig,
   type AiCopilotSession,
   type AiProposalStatus,
+  type BottomSheetHeight,
   type InviteLinkItem,
   type KanbanColumnData,
   type LayerItem,
@@ -62,6 +65,7 @@ import {
   type WorkspaceSpaceItem,
 } from '../src';
 import { DemoBox } from './demos';
+import { AiNativeDemoSection } from './aiNativeDemos';
 
 function CrashChild({ shouldThrow }: { shouldThrow: boolean }) {
   if (shouldThrow) {
@@ -192,7 +196,9 @@ export function EcosystemDemoSection({ id }: { id: string }) {
   const [shouldThrow, setShouldThrow] = useState(false);
   const [simViewport, setSimViewport] = useState<'phone' | 'embed' | 'tablet' | 'desktop'>('embed');
   const [simNav, setSimNav] = useState('all');
+  const [compactCreate, setCompactCreate] = useState<'fab' | 'topbar'>('fab');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetHeight, setSheetHeight] = useState<BottomSheetHeight>('auto');
   const [adaptiveSheetOpen, setAdaptiveSheetOpen] = useState(false);
 
   const toggleLayerProp = (nodes: LayerItem[], targetId: string, key: 'visible' | 'locked'): LayerItem[] =>
@@ -817,13 +823,44 @@ export function EcosystemDemoSection({ id }: { id: string }) {
       const simClasses = { phone: 'compact', embed: 'compact', tablet: 'medium', desktop: 'expanded' } as const;
       const w = simWidths[simViewport];
       const wc = simClasses[simViewport];
+      const navItems = [
+        { id: 'all', group: '工作区', label: '全部项目', shortLabel: '项目', icon: <FolderKanban className="h-4 w-4" />, badge: 6 },
+        { id: 'templates', group: '工作区', label: '模板中心', shortLabel: '模板', icon: <LayoutTemplate className="h-4 w-4" />, badge: 114 },
+        { id: 'risk', group: '工作区', label: '待评审变更', shortLabel: '评审', icon: <AlertCircle className="h-4 w-4" />, badge: 3, badgeTone: 'danger' as const },
+        { id: 'team', group: '工作区', label: '团队协作', shortLabel: '团队', icon: <Users className="h-4 w-4" /> },
+        { id: 'settings', group: '管理与工具', label: '空间设置', shortLabel: '设置', icon: <Sparkles className="h-4 w-4" /> },
+        {
+          id: 'apikeys',
+          group: '管理与工具',
+          label: 'API 密钥',
+          shortLabel: '密钥',
+          icon: <KeyRound className="h-4 w-4" />,
+          onClick: () =>
+            toast.push({
+              tone: 'info',
+              title: '动作型导航项已触发',
+              description: '打开 API 密钥弹窗，不改变当前主视图 activeId。',
+            }),
+        },
+      ];
+      const activeNavTitle = navItems.find((item) => item.id === simNav)?.label ?? '全部项目';
+
       return (
         <div className="grid grid-cols-1 gap-5">
           <DemoBox
             fullWidth
             title="Android Material 3 多尺寸自适应模拟器（Compact / Medium / Expanded）"
-            description="基于 ResizeObserver 容器级感知，一键切换 390px 手机、460px Tokeny 嵌入预览窗、720px 平板竖屏与 1020px 桌面端，观察导航形态与内嵌控件自动重排。"
-            code={`<AdaptiveNavigationShell items={nav} activeId={id} onChange={setId} onCreate={handleCreate}>...</AdaptiveNavigationShell>`}
+            description="支持分组导航、99+ 与语义色角标、超 5 项底栏自动“更多”抽屉、动作型导航回调、桌面侧栏折叠（240px ↔ 76px）及 NavigationRail 底部空间切换器。"
+            code={`<AdaptiveNavigationShell
+  collapsible
+  items={navItems}
+  activeId={activeId}
+  onChange={setActiveId}
+  onCreate={handleCreate}
+  compactCreatePlacement="${compactCreate}"
+  railFooter={<SpaceSwitcher compact spaces={spaces} activeId={activeSpace} onSelect={setActiveSpace} />}
+  sidebarFooter={({ closeDrawer }) => <SpaceSwitcher spaces={spaces} activeId={activeSpace} onSelect={(id) => { setActiveSpace(id); closeDrawer(); }} />}
+>...</AdaptiveNavigationShell>`}
           >
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -838,7 +875,18 @@ export function EcosystemDemoSection({ id }: { id: string }) {
                     { value: 'desktop', label: '桌面 1020px (Expanded)' },
                   ]}
                 />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {wc === 'compact' && (
+                    <Segmented
+                      size="sm"
+                      value={compactCreate}
+                      onValueChange={(v) => setCompactCreate(v as 'fab' | 'topbar')}
+                      options={[
+                        { value: 'fab', label: '悬浮 FAB' },
+                        { value: 'topbar', label: '顶栏新建' },
+                      ]}
+                    />
+                  )}
                   <Button size="sm" variant="secondary" onClick={() => setSheetOpen(true)}>
                     打开 BottomSheet
                   </Button>
@@ -848,14 +896,16 @@ export function EcosystemDemoSection({ id }: { id: string }) {
                 </div>
               </div>
 
-              <div className="flex justify-center overflow-x-auto rounded-2xl border border-dashed border-line-strong bg-subtle/50 p-4">
+              <div className="overflow-x-auto rounded-2xl border border-dashed border-line-strong bg-subtle/50 p-4 tk-scrollbar">
                 <div
-                  style={{ width: w, height: 520 }}
-                  className="shrink-0 overflow-hidden rounded-2xl border border-line shadow-tk-md transition-all duration-300"
+                  style={{ width: w, height: 540 }}
+                  className="mx-auto shrink-0 overflow-hidden rounded-2xl border border-line shadow-tk-md transition-all duration-300"
                 >
                   <ThemeProvider viewportOverride={wc} className="h-full w-full">
                     <AdaptiveNavigationShell
                       forceWidthClass={wc}
+                      collapsible
+                      compactCreatePlacement={compactCreate}
                       brand={
                         <div className="flex items-center gap-2">
                           <TokenyLogoMark size={22} />
@@ -863,17 +913,36 @@ export function EcosystemDemoSection({ id }: { id: string }) {
                         </div>
                       }
                       compactBrand={<TokenyLogoMark size={22} />}
-                      items={[
-                        { id: 'all', label: '全部项目', shortLabel: '项目', icon: <FolderKanban className="h-4 w-4" />, badge: 6 },
-                        { id: 'templates', label: '模板中心', shortLabel: '模板', icon: <LayoutTemplate className="h-4 w-4" />, badge: 114 },
-                        { id: 'team', label: '团队协作', shortLabel: '团队', icon: <Users className="h-4 w-4" /> },
-                        { id: 'settings', label: '空间设置', shortLabel: '设置', icon: <Sparkles className="h-4 w-4" /> },
-                      ]}
+                      items={navItems}
                       activeId={simNav}
                       onChange={setSimNav}
                       createLabel="新建图表"
                       onCreate={() => toast.push({ tone: 'brand', title: `在 ${wc} 模式下触发新建` })}
-                      topbarLeft={<span className="truncate text-sm font-semibold text-fg">全部项目</span>}
+                      railFooter={
+                        <SpaceSwitcher
+                          compact
+                          spaces={spaces}
+                          activeId={activeSpace}
+                          onSelect={(spaceId) => {
+                            setActiveSpace(spaceId);
+                            toast.push({ tone: 'info', title: '已切换当前空间' });
+                          }}
+                        />
+                      }
+                      sidebarFooter={({ closeDrawer }) => (
+                        <div className="p-2">
+                          <SpaceSwitcher
+                            spaces={spaces}
+                            activeId={activeSpace}
+                            onSelect={(spaceId) => {
+                              setActiveSpace(spaceId);
+                              closeDrawer();
+                              toast.push({ tone: 'info', title: '已切换当前空间' });
+                            }}
+                          />
+                        </div>
+                      )}
+                      topbarLeft={<span className="truncate text-sm font-semibold text-fg">{activeNavTitle}</span>}
                       topbarRight={<Badge size="sm" tone="brand">{wc.toUpperCase()}</Badge>}
                     >
                       <div className="space-y-3 p-3.5">
@@ -883,10 +952,17 @@ export function EcosystemDemoSection({ id }: { id: string }) {
                           onSubmit={(v) => toast.push({ tone: 'brand', title: `AI 生成：${v || '示例架构'}` })}
                         />
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                          {['云原生微服务拓扑', '支付核心链路图', '双活灾备方案', 'AI Agent 编排'].map((name) => (
-                            <div key={name} className="rounded-xl border border-line bg-surface p-3 shadow-tk-xs">
+                          {[
+                            '云原生微服务拓扑',
+                            '支付核心链路图',
+                            '双活灾备方案',
+                            'AI Agent 编排',
+                            '多端同步架构',
+                            '权限审批状态机',
+                          ].map((name) => (
+                            <div key={name} className="rounded-xl border border-line bg-surface p-3">
                               <div className="text-xs font-semibold text-fg">{name}</div>
-                              <div className="mt-1 text-[11px] text-fg-muted">自适应布局 · 零溢出</div>
+                              <div className="mt-1 text-[11px] text-fg-muted">自适应布局 · 底部安全留白</div>
                             </div>
                           ))}
                         </div>
@@ -899,36 +975,70 @@ export function EcosystemDemoSection({ id }: { id: string }) {
               <BottomSheet
                 open={sheetOpen}
                 onOpenChange={setSheetOpen}
+                height={sheetHeight}
                 title="新建画布类型"
-                description="支持顶部拖拽把手向下滑动关闭，适配移动端安全区。"
+                description="整条标题区皆可 1:1 跟手下拉关闭（支持快滑速度判定），并可切换三档高度预设。"
+                headerExtra={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setSheetHeight('auto');
+                      toast.push({ tone: 'neutral', title: '已重置为默认高度' });
+                    }}
+                  >
+                    重置
+                  </Button>
+                }
                 footer={
                   <Button variant="secondary" size="sm" onClick={() => setSheetOpen(false)}>
                     关闭
                   </Button>
                 }
               >
-                <div className="grid grid-cols-2 gap-2.5">
-                  {['架构流程图', '手绘草图', 'XMind 思维导图', '自由协作白板'].map((item) => (
-                    <Button
-                      key={item}
-                      variant="secondary"
-                      size="md"
-                      onClick={() => {
-                        setSheetOpen(false);
-                        toast.push({ tone: 'success', title: `已选择：${item}` });
-                      }}
-                    >
-                      {item}
-                    </Button>
-                  ))}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-subtle/60 px-3 py-2">
+                    <span className="text-xs font-medium text-fg-secondary">高度预设</span>
+                    <Segmented
+                      size="sm"
+                      value={sheetHeight}
+                      onValueChange={(v) => setSheetHeight(v as BottomSheetHeight)}
+                      options={[
+                        { value: 'auto', label: '自适应' },
+                        { value: 'half', label: '半屏' },
+                        { value: 'full', label: '全屏' },
+                      ]}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {['架构流程图', '手绘草图', 'XMind 思维导图', '自由协作白板'].map((item) => (
+                      <Button
+                        key={item}
+                        variant="secondary"
+                        size="md"
+                        onClick={() => {
+                          setSheetOpen(false);
+                          toast.push({ tone: 'success', title: `已选择：${item}` });
+                        }}
+                      >
+                        {item}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
               </BottomSheet>
 
               <AdaptiveSheet
                 open={adaptiveSheetOpen}
                 onOpenChange={setAdaptiveSheetOpen}
+                presentation={wc === 'compact' ? 'sheet' : 'dialog'}
                 title="自适应操作面板"
-                description="窄屏自动以 BottomSheet 底部滑出，宽屏自动以 Dialog 居中弹出。"
+                description="跟随模拟器视口切换：手机/嵌入态以 BottomSheet 底部滑出，平板/桌面态以 Dialog 居中弹出。"
+                headerExtra={
+                  <Badge size="sm" tone={wc === 'compact' ? 'brand' : 'info'}>
+                    {wc === 'compact' ? 'BottomSheet 形态' : 'Dialog 形态'}
+                  </Badge>
+                }
                 footer={
                   <Button variant="primary" size="sm" onClick={() => setAdaptiveSheetOpen(false)}>
                     确认
@@ -936,7 +1046,7 @@ export function EcosystemDemoSection({ id }: { id: string }) {
                 }
               >
                 <p className="text-xs leading-relaxed text-fg-secondary">
-                  无需为手机、平板和桌面端维护两套弹窗代码。组件自动根据 WindowSizeClass 决定最佳交互形态。
+                  无需为手机、平板和桌面端维护两套弹窗代码。通过默认自动感知或显式 presentation 覆写，一套组件即可统一透传 headerExtra、tone、height 与 dismissible 能力。
                 </p>
               </AdaptiveSheet>
             </div>
@@ -944,6 +1054,10 @@ export function EcosystemDemoSection({ id }: { id: string }) {
         </div>
       );
     }
+
+    case 'ai-embedded':
+    case 'ai-generative-ui':
+      return <AiNativeDemoSection id={id} />;
 
     default:
       return null;

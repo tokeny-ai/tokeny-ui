@@ -1,0 +1,1787 @@
+# @tokeny/ui — Full Component & Props Reference (v1.0.0)
+
+> Auto-generated from TypeScript AST (`src/index.ts`). Treat this file as the exact source of truth for imports, props, hooks, and Generative UI schemas.
+
+## Design Rules
+- Pure Flat Precision Studio aesthetic: NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows on flat buttons, cards, or tags.
+- Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`) so Light & 5-tier Obsidian Dark themes stay automatically aligned.
+- For multi-device workspaces (mobile/embedded/tablet/desktop), prefer `AdaptiveNavigationShell` instead of hand-wiring separate sidebars, rails, and bottom bars.
+- For modals/forms that must work on mobile and embedded narrow panes, prefer `AdaptiveSheet` (auto BottomSheet on compact, Dialog on medium/expanded).
+- For embedded or split-pane drawers, use `<Drawer contained />` or `AdaptiveNavigationShell` (defaults to `drawerScope="container"`).
+- For business-embedded AI, wrap pages in `<AiWorkspaceProvider>`, expose selection via `useAiContext`, register safe frontend mutations via `useAiAction` (with `requiresApproval: true` for writes), mark AI-modified fields with `AiDraftHighlight`, and render structured agent responses with `AiBlockRenderer` (never raw HTML).
+- Honor keyboard accessibility & CJK IME safety: use built-in `@tokeny/ui` inputs, Popover/FloatingSurface overlays, and `data-slot` / `data-state` attributes for verification.
+
+## Components
+
+### AdaptiveNavigationShell
+- Category: Adaptive & Mobile | Source: `src/components/Adaptive.tsx`
+- Props:
+  - `brand: ReactNode` *(required)*
+  - `compactBrand?: ReactNode`
+  - `items: AdaptiveNavItem[]` *(required)*
+  - `activeId: string` *(required)*
+  - `onChange: (id: string) => void` *(required)*
+  - `createLabel?: string | undefined`
+  - `onCreate?: (() => void) | undefined`
+  - `createLoading?: boolean | undefined` — 新建主按钮加载态
+  - `createDisabled?: boolean | undefined` — 新建主按钮禁用态
+  - `createSlot?: AdaptiveShellSlot` — 自定义创建区插槽（如模板下拉 Split Button），传值后替换默认新建按钮
+  - `compactCreatePlacement?: "fab" | "topbar" | "none" | undefined` — 移动端创建入口位置：fab 右下悬浮（默认）/ topbar 顶栏按钮 / none 隐藏
+  - `breakpoints?: WindowBreakpoints | undefined` — 自定义容器尺寸断点（默认 medium: 600, expanded: 840；对齐 Tailwind lg 可设 expanded: 1024）
+  - `collapsible?: boolean | undefined` — 允许桌面端在 240px 侧栏与 76px 导航轨之间收起/展开
+  - `collapsed?: boolean | undefined` — 受控桌面侧栏收起态
+  - `defaultCollapsed?: boolean | undefined` — 非受控桌面侧栏初始收起态
+  - `onCollapsedChange?: ((collapsed: boolean) => void) | undefined`
+  - `drawerOpen?: boolean | undefined` — 受控侧滑抽屉开关（compact / medium 模式）
+  - `onDrawerOpenChange?: ((open: boolean) => void) | undefined`
+  - `drawerScope?: "container" | "viewport" | undefined` — 侧滑导航抽屉定位范围：container 贴合壳层容器内部滑出（默认，适配嵌入式分栏与全屏移动端）/ viewport 浏览器顶层视口
+  - `topbarLeft?: ReactNode`
+  - `topbarRight?: ReactNode`
+  - `sidebarExtra?: AdaptiveShellSlot` — 侧栏额外内容（如分组树、文件夹列表），支持 render prop 获取 closeDrawer
+  - `sidebarFooter?: AdaptiveShellSlot` — 完整侧栏与抽屉底部（如 SpaceSwitcher），支持 render prop 获取 closeDrawer
+  - `railFooter?: ReactNode` — 76px 导航轨底部插槽（如 SpaceSwitcher compact），用于 medium 与桌面收起态
+  - `forceWidthClass?: WindowWidthClass | undefined` — 强制指定布局模式（默认按容器 ResizeObserver 自动判断）
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+
+### AdaptiveSheet
+- Category: Adaptive & Mobile | Source: `src/components/Adaptive.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onOpenChange: (open: boolean) => void` *(required)*
+  - `title?: ReactNode`
+  - `description?: ReactNode`
+  - `headerExtra?: ReactNode`
+  - `size?: DialogSize | undefined`
+  - `tone?: "danger" | "default" | "warning" | undefined`
+  - `presentation?: "auto" | "sheet" | "dialog" | undefined` — 呈现形态：auto 按视口切换 / sheet 强制底部抽屉 / dialog 强制居中弹窗
+  - `height?: BottomSheetHeight | undefined` — BottomSheet 模式下的高度预设
+  - `dismissible?: boolean | undefined` — 是否允许遮罩/Esc/下拉关闭（默认 true）
+  - `footer?: ReactNode`
+  - `children: ReactNode` *(required)*
+  - `bodyClassName?: string | undefined`
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### BottomNavigationBar
+- Category: Adaptive & Mobile | Source: `src/components/Adaptive.tsx`
+- Props:
+  - `items: AdaptiveNavItem[]` *(required)*
+  - `activeId: string` *(required)*
+  - `onChange: (id: string) => void` *(required)*
+  - `maxVisible?: number | undefined` — 底部栏最多展示入口数（含“更多”溢出按钮，默认 5）
+  - `onOverflowClick?: (() => void) | undefined` — 超出 maxVisible 时自动展示“更多”按钮并触发此回调（通常用于打开侧滑抽屉）
+  - `overflowLabel?: string | undefined`
+  - `className?: string | undefined`
+
+### BottomSheet
+- Category: Adaptive & Mobile | Source: `src/components/Adaptive.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onOpenChange: (open: boolean) => void` *(required)*
+  - `title?: ReactNode`
+  - `description?: ReactNode`
+  - `headerExtra?: ReactNode` — 标题栏右侧扩展操作（如筛选面板的“重置”按钮）
+  - `footer?: ReactNode`
+  - `children: ReactNode` *(required)*
+  - `height?: BottomSheetHeight | undefined` — 高度预设：auto 内容自适应 / half 半屏 56dvh / full 近似全屏 88dvh
+  - `dismissible?: boolean | undefined` — 允许顶部把手/标题区下拉关闭与遮罩/Esc 关闭（默认 true）
+  - `bodyClassName?: string | undefined`
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### NavigationRail
+- Category: Adaptive & Mobile | Source: `src/components/Adaptive.tsx`
+- Props:
+  - `items: AdaptiveNavItem[]` *(required)*
+  - `activeId: string` *(required)*
+  - `onChange: (id: string) => void` *(required)*
+  - `header?: ReactNode`
+  - `fab?: ReactNode`
+  - `footer?: ReactNode`
+  - `className?: string | undefined`
+
+### AiApprovalBar
+- Category: AI & Copilot | Source: `src/components/AiInline.tsx`
+- Props:
+  - `items?: AiPendingAction[] | undefined` — 可选受控待审批列表；缺省时自动订阅 AiWorkspaceProvider.pendingActions
+  - `recentExecutions?: AiPendingAction[] | undefined` — 可选最近已执行记录（用于展示一键撤回按钮）；缺省时自动订阅 AiWorkspaceProvider
+  - `onApprove?: ((id: string) => void | Promise<void>) | undefined`
+  - `onReject?: ((id: string) => void) | undefined`
+  - `onApproveAll?: (() => void | Promise<void>) | undefined`
+  - `onRejectAll?: (() => void) | undefined`
+  - `onUndo?: ((id: string) => void | Promise<void>) | undefined`
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### AiBlockRenderer
+- Category: AI & Copilot | Source: `src/components/AiBlockRenderer.tsx`
+- Props:
+  - `blocks: AiBlockNode | AiBlockNode[]` *(required)* — 结构化 UI 块数组（或单块）；支持直接传入流式解析中的部分块
+  - `customRenderers?: Record<string, AiBlockCustomRenderer> | undefined` — 业务自定义块渲染器（按 block.type 扩展产品专属卡片，如架构图预览/甘特迷你图）
+  - `onAction?: ((action: string, payload?: Record<string, unknown> | undefined, node?: AiBlockNode | undefined) => void) | undefined` — 统一动作回调（按钮点击、表格行点击、Proposal 应用/拒绝）
+  - `autoDispatchWorkspaceActions?: boolean | undefined` — 若处于 AiWorkspaceProvider 内且动作名已通过 useAiAction 注册，是否自动派发（默认 true）
+  - `streaming?: boolean | undefined` — 流式输出中时在末尾展示克制的扁平骨架占位
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### AiCopilotHeader
+- Category: AI & Copilot | Source: `src/components/AiCopilotBlocks.tsx`
+- Props:
+  - `title?: string | undefined`
+  - `sessions: AiCopilotSession[]` *(required)*
+  - `activeSessionId: string` *(required)*
+  - `streaming?: boolean | undefined`
+  - `docked?: boolean | undefined`
+  - `hideDockToggle?: boolean | undefined` — 隐藏「停靠右侧 / 浮窗」切换按钮；缺省在移动端（compact）自动隐藏
+  - `showSettings?: boolean | undefined`
+  - `settingsOpen?: boolean | undefined`
+  - `needsSetup?: boolean | undefined`
+  - `onSwitchSession: (id: string) => void` *(required)*
+  - `onCreateSession: () => void` *(required)*
+  - `onRenameSession?: ((id: string, nextTitle: string) => void) | undefined`
+  - `onDeleteSession?: ((id: string) => void) | undefined`
+  - `onClearMessages?: (() => void) | undefined`
+  - `onToggleDock?: (() => void) | undefined`
+  - `onToggleSettings?: (() => void) | undefined`
+  - `onClose?: (() => void) | undefined`
+  - `className?: string | undefined`
+
+### AiDraftHighlight
+- Category: AI & Copilot | Source: `src/components/AiInline.tsx`
+- Props:
+  - `active: boolean` *(required)* — 是否处于 AI 草稿待确认态
+  - `label?: string | undefined` — 来源说明（默认 "AI 建议"）
+  - `previousSummary?: string | undefined` — 可选修改前原值摘要，便于对照审阅
+  - `onAccept?: (() => void) | undefined`
+  - `onReject?: (() => void) | undefined`
+  - `acceptLabel?: string | undefined`
+  - `rejectLabel?: string | undefined`
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### AiGhostInput
+- Category: AI & Copilot | Source: `src/components/AiInline.tsx`
+- Props:
+  - `value: string` *(required)*
+  - `onChange: (value: string) => void` *(required)*
+  - `suggestion?: string | undefined` — 跟随在输入文本后方的幽灵补全建议（按 Tab 采纳，Esc 忽略）
+  - `onAcceptSuggestion?: ((merged: string) => void) | undefined`
+  - `onSubmit?: ((value: string) => void) | undefined`
+  - `onAiTrigger?: ((value: string) => void) | undefined` — 点击右侧 AI 图标触发自定义生成/润色
+  - `aiLabel?: string | undefined`
+  - `placeholder?: string | undefined`
+  - `loading?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### AiImagePanel
+- Category: AI & Copilot | Source: `src/components/AiImagePanel.tsx`
+- Summary: 精致 AI 绘画面板： - 提示词编辑 + 一键润色/清空 - 多图参考图上传（自动释放 Blob URL） - 带真实等比矩形框的可视化比例选择器 - 风格预设 + 可平滑折叠的高级参数（张数 / 步数 / 引导系数 / 随机种子） - 最近生成结果画廊（选中 / 应用到画布 / 下载 / 复用提示词）
+- Props:
+  - `theme?: ThemeMode | undefined`
+  - `title?: string | undefined`
+  - `subtitle?: string | undefined`
+  - `points?: number | undefined`
+  - `costPerRun?: number | undefined`
+  - `quotaExhausted?: boolean | undefined`
+  - `onRecharge?: (() => void) | undefined`
+  - `model?: string | undefined`
+  - `modelOptions?: SelectOption[] | undefined`
+  - `onModelChange?: ((model: string) => void) | undefined`
+  - `prompt?: string | undefined`
+  - `defaultPrompt?: string | undefined`
+  - `onPromptChange?: ((value: string) => void) | undefined`
+  - `onEnhancePrompt?: ((current: string) => string | void) | undefined`
+  - `aspectRatio?: string | undefined`
+  - `aspectOptions?: AiImageAspectOption[] | undefined`
+  - `onAspectRatioChange?: ((value: string) => void) | undefined`
+  - `stylePresets?: string[] | undefined`
+  - `references?: AiImageReference[] | undefined`
+  - `onReferencesChange?: ((refs: AiImageReference[]) => void) | undefined`
+  - `results?: AiImageResult[] | undefined`
+  - `onSelectResult?: ((result: AiImageResult) => void) | undefined`
+  - `onApplyResult?: ((result: AiImageResult) => void) | undefined`
+  - `onDownloadResult?: ((result: AiImageResult) => void) | undefined`
+  - `busy?: boolean | undefined`
+  - `progress?: number | undefined`
+  - `onGenerate?: ((payload: AiImageGeneratePayload) => void) | undefined`
+  - `className?: string | undefined`
+
+### AiPanel
+- Category: AI & Copilot | Source: `src/components/AiPanel.tsx`
+- Props:
+  - `theme?: ThemeMode | undefined`
+  - `title?: string | undefined`
+  - `subtitle?: string | undefined`
+  - `status?: "offline" | "ready" | "thinking" | undefined`
+  - `points?: number | undefined`
+  - `quotaExhausted?: boolean | undefined`
+  - `onRecharge?: (() => void) | undefined`
+  - `contextItems?: { label: string; value: string; }[] | undefined`
+  - `model?: string | undefined`
+  - `modelOptions?: SelectOption[] | undefined`
+  - `onModelChange?: ((model: string) => void) | undefined`
+  - `messages?: AiMessage[] | undefined`
+  - `prompts?: string[] | undefined`
+  - `busy?: boolean | undefined`
+  - `onSend?: ((text: string) => void) | undefined`
+  - `onStop?: (() => void) | undefined`
+  - `onClear?: (() => void) | undefined`
+  - `onRegenerate?: ((message: AiMessage) => void) | undefined`
+  - `onFeedback?: ((message: AiMessage, rating: "up" | "down") => void) | undefined`
+  - `onConfirm?: ((message: AiMessage) => void) | undefined`
+  - `onReject?: ((message: AiMessage) => void) | undefined`
+  - `onBlockAction?: ((action: string, payload?: Record<string, unknown> | undefined, node?: AiBlockNode | undefined) => void) | undefined` — 生成式 UI 块内按钮/表格行点击回调
+  - `blockCustomRenderers?: Record<string, AiBlockCustomRenderer> | undefined` — 扩展 AiBlockRenderer 自定义业务块渲染器
+  - `className?: string | undefined`
+
+### AiPromptBar
+- Category: AI & Copilot | Source: `src/components/AiCopilotBlocks.tsx`
+- Summary: 统一 AI 一句话快速生成栏： - 严格对齐全库 32 / 36 / 42px 三档高度阶梯，与同排 Button / Input / Select 像素级齐平 - 右侧内嵌动作按钮保持上/右/下严密等距（3px / 4px），消除空隙失衡
+- Props:
+  - `value?: string | undefined` — 受控输入值
+  - `defaultValue?: string | undefined` — 非受控默认值
+  - `onChange?: ((value: string) => void) | undefined`
+  - `onSubmit?: ((value: string) => void) | undefined`
+  - `placeholder?: string | undefined`
+  - `actionLabel?: ReactNode`
+  - `leadingIcon?: ReactNode`
+  - `size?: Size | undefined`
+  - `loading?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `clearable?: boolean | undefined`
+  - `inputRef?: RefObject<HTMLInputElement | null> | undefined`
+  - `testId?: string | undefined`
+  - `inputTestId?: string | undefined`
+  - `submitTestId?: string | undefined`
+  - `className?: string | undefined`
+
+### AiProposalCard
+- Category: AI & Copilot | Source: `src/components/AiCopilotBlocks.tsx`
+- Props:
+  - `title?: string | undefined`
+  - `baseRevision?: string | undefined`
+  - `impactSummary?: string | undefined`
+  - `changes: AiProposalChange[]` *(required)*
+  - `status: AiProposalStatus` *(required)*
+  - `busy?: "apply" | "reject" | null | undefined`
+  - `onApply?: (() => void) | undefined`
+  - `onReject?: (() => void) | undefined`
+  - `onRegenerate?: (() => void) | undefined`
+  - `className?: string | undefined`
+
+### AiSelectionToolbar
+- Category: AI & Copilot | Source: `src/components/AiInline.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onClose: () => void` *(required)*
+  - `anchorRef: RefObject<HTMLElement | null>` *(required)*
+  - `actions: AiSelectionAction[]` *(required)*
+  - `onAsk?: ((instruction: string) => void) | undefined` — 可选快捷输入（如“让 AI 改写为更正式语气”）
+  - `askPlaceholder?: string | undefined`
+  - `placement?: "top" | "bottom" | undefined`
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### AiSettingsDrawer
+- Category: AI & Copilot | Source: `src/components/AiCopilotBlocks.tsx`
+- Props:
+  - `value: AiByokConfig` *(required)*
+  - `onSave: (config: AiByokConfig) => void | Promise<void>` *(required)*
+  - `onTestConnection?: ((config: AiByokConfig) => Promise<boolean>) | undefined`
+  - `onClose?: (() => void) | undefined`
+  - `providerOptions?: { value: string; label: string; }[] | undefined`
+  - `className?: string | undefined`
+
+### AiThoughtChain
+- Category: AI & Copilot | Source: `src/components/AiInline.tsx`
+- Props:
+  - `title?: string | undefined`
+  - `status?: "error" | "thinking" | "done" | undefined`
+  - `steps: AiThoughtStep[]` *(required)*
+  - `durationMs?: number | undefined` — 总耗时（毫秒），可选
+  - `defaultOpen?: boolean | undefined`
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### AiWorkspaceProvider
+- Category: AI & Copilot | Source: `src/lib/aiWorkspace.tsx`
+- Props:
+  - `children: ReactNode` *(required)*
+  - `initialContexts?: AiWorkspaceContextEntry[] | undefined` — 初始静态上下文（可选）
+  - `onActionSettled?: ((record: AiPendingAction) => void) | undefined` — 动作执行完成回调（可用于埋点或向后端回传 tool_result）
+
+### Alert
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `tone?: Tone | undefined`
+  - `title: ReactNode` *(required)*
+  - `description?: ReactNode`
+  - `action?: ReactNode`
+  - `closable?: boolean | undefined`
+  - `onClose?: (() => void) | undefined`
+  - `banner?: boolean | undefined`
+  - `className?: string | undefined`
+
+### Avatar
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `name: string` *(required)*
+  - `src?: string | undefined`
+  - `size?: Size | undefined`
+  - `status?: "online" | "busy" | "offline" | undefined`
+  - `className?: string | undefined`
+
+### AvatarGroup
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `people: { name: string; src?: string | undefined; }[]` *(required)*
+  - `max?: number | undefined`
+  - `size?: Size | undefined`
+
+### Banner
+- Category: Data Display | Source: `src/components/RichDisplay.tsx`
+- Props:
+  - `tone?: "danger" | "brand" | "success" | "warning" | "info" | undefined`
+  - `icon?: ReactNode`
+  - `children: ReactNode` *(required)*
+  - `action?: ReactNode`
+  - `closable?: boolean | undefined`
+  - `onClose?: (() => void) | undefined`
+  - `className?: string | undefined`
+
+### Card
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+  - `interactive?: boolean | undefined`
+  - `variant?: CardVariant | undefined`
+  - `loading?: boolean | undefined`
+
+### CardContent
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+
+### CardDescription
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLParagraphElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLParagraphElement> | undefined`
+
+### CardFooter
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+
+### CardHeader
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+
+### CardTitle
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLHeadingElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLHeadingElement> | undefined`
+
+### Collapse
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `items: CollapseItemData[]` *(required)*
+  - `defaultActiveKeys?: string[] | undefined`
+  - `accordion?: boolean | undefined`
+  - `className?: string | undefined`
+
+### DataTable
+- Category: Data Display | Source: `src/components/DataTable.tsx`
+- Props:
+  - `columns: TableColumn<T>[]` *(required)*
+  - `data: T[]` *(required)*
+  - `rowKey?: ((row: T, index: number) => string | number) | undefined`
+  - `size?: Size | undefined`
+  - `loading?: boolean | undefined`
+  - `searchable?: boolean | undefined`
+  - `searchPlaceholder?: string | undefined`
+  - `highlightSearch?: boolean | undefined`
+  - `columnSettings?: boolean | undefined`
+  - `densitySwitch?: boolean | undefined`
+  - `density?: TableDensity | undefined`
+  - `onDensityChange?: ((density: TableDensity) => void) | undefined`
+  - `resizable?: boolean | undefined`
+  - `exportable?: boolean | { filename?: string | undefined; } | undefined`
+  - `onExport?: ((rows: T[], visibleColumns: TableColumn<T>[]) => void) | undefined`
+  - `fullscreenable?: boolean | undefined`
+  - `onRefresh?: (() => void) | undefined`
+  - `showIndex?: boolean | undefined`
+  - `indexHeader?: ReactNode`
+  - `striped?: boolean | undefined`
+  - `bordered?: boolean | undefined`
+  - `stickyHeader?: boolean | undefined`
+  - `toolbar?: ReactNode`
+  - `batchActions?: ((selectedRows: T[], clear: () => void) => ReactNode) | undefined`
+  - `empty?: ReactNode`
+  - `rowSelection?: boolean | DataTableRowSelection<T> | undefined`
+  - `pagination?: DataTablePaginationConfig | undefined`
+  - `actions?: ((row: T, index: number) => ReactNode) | undefined`
+  - `actionsHeader?: ReactNode`
+  - `actionsWidth?: string | number | undefined`
+  - `stickyActions?: boolean | undefined`
+  - `expandable?: { expandedRowRender: (row: T, index: number) => ReactNode; defaultExpandedRowKeys?: (string | number)[] | undefined; } | undefined`
+  - `summary?: ((visibleRows: T[]) => ReactNode) | undefined`
+  - `onCellEdit?: ((row: T, columnKey: string, value: string, index: number) => void) | undefined`
+  - `onRowClick?: ((row: T) => void) | undefined`
+  - `onRowDoubleClick?: ((row: T) => void) | undefined`
+  - `rowClassName?: ((row: T, index: number) => string | undefined) | undefined`
+  - `className?: string | undefined`
+
+### Descriptions
+- Category: Data Display | Source: `src/components/RichDisplay.tsx`
+- Props:
+  - `title?: ReactNode`
+  - `extra?: ReactNode`
+  - `items: DescriptionItem[]` *(required)*
+  - `columns?: 3 | 2 | 1 | undefined`
+  - `bordered?: boolean | undefined`
+  - `className?: string | undefined`
+
+### EmptyState
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `icon?: ReactNode`
+  - `title: ReactNode` *(required)*
+  - `description?: ReactNode`
+  - `action?: ReactNode`
+  - `className?: string | undefined`
+
+### ImagePreview
+- Category: Data Display | Source: `src/components/RichDisplay.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onClose: () => void` *(required)*
+  - `images: ImagePreviewItem[]` *(required)*
+  - `initialIndex?: number | undefined`
+
+### Progress
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `value: number` *(required)*
+  - `label?: ReactNode`
+  - `tone?: "danger" | "brand" | "success" | "warning" | undefined`
+  - `size?: Size | undefined`
+  - `variant?: "line" | "circle" | undefined`
+  - `striped?: boolean | undefined`
+  - `indeterminate?: boolean | undefined`
+  - `ariaLabel?: string | undefined`
+  - `className?: string | undefined`
+
+### Result
+- Category: Data Display | Source: `src/components/RichDisplay.tsx`
+- Props:
+  - `status?: ResultStatus | undefined`
+  - `title: ReactNode` *(required)*
+  - `subtitle?: ReactNode`
+  - `icon?: ReactNode`
+  - `extra?: ReactNode`
+  - `children?: ReactNode`
+  - `className?: string | undefined`
+
+### Skeleton
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `className?: string | undefined`
+
+### Statistic
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `label: ReactNode` *(required)*
+  - `value: ReactNode` *(required)*
+  - `prefix?: ReactNode`
+  - `suffix?: ReactNode`
+  - `delta?: ReactNode`
+  - `deltaTone?: "danger" | "neutral" | "success" | undefined`
+  - `icon?: ReactNode`
+  - `sparkline?: number[] | undefined`
+  - `className?: string | undefined`
+
+### Timeline
+- Category: Data Display | Source: `src/components/RichDisplay.tsx`
+- Props:
+  - `items: TimelineItem[]` *(required)*
+  - `className?: string | undefined`
+
+### Tree
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `data: TreeNode[]` *(required)*
+  - `checkable?: boolean | undefined`
+  - `searchable?: boolean | undefined`
+  - `searchPlaceholder?: string | undefined`
+  - `defaultExpandedKeys?: string[] | undefined`
+  - `selectedKey?: string | undefined`
+  - `onSelect?: ((node: TreeNode) => void) | undefined`
+  - `checkedKeys?: string[] | undefined`
+  - `onCheck?: ((keys: string[]) => void) | undefined`
+  - `className?: string | undefined`
+
+### Upload
+- Category: Data Display | Source: `src/components/DataDisplay.tsx`
+- Props:
+  - `multiple?: boolean | undefined`
+  - `accept?: string | undefined`
+  - `maxSizeMB?: number | undefined`
+  - `maxCount?: number | undefined`
+  - `disabled?: boolean | undefined`
+  - `listType?: "text" | "picture" | undefined`
+  - `hint?: ReactNode`
+  - `onChange?: ((files: UploadFileItem[]) => void) | undefined`
+  - `onError?: ((reason: string) => void) | undefined`
+  - `className?: string | undefined`
+
+### Calendar
+- Category: Data Entry | Source: `src/components/Calendar.tsx`
+- Summary: 精致日历核心： - 点击头部年份切换到 12 年面板（带翻十年按钮） - 点击头部月份切换到 12 月面板 - 独立支持范围首尾高亮 + 悬停预览 + 节假日/补班角标 dateMeta
+- Props:
+  - `value?: string | null | undefined`
+  - `rangeStart?: string | null | undefined`
+  - `rangeEnd?: string | null | undefined`
+  - `hoverDate?: string | null | undefined`
+  - `onHoverDate?: ((iso: string | null) => void) | undefined`
+  - `onSelect: (iso: string) => void` *(required)*
+  - `monthCursor?: Date | undefined`
+  - `onMonthCursorChange?: ((next: Date) => void) | undefined`
+  - `minDate?: string | undefined`
+  - `maxDate?: string | undefined`
+  - `disabledDate?: ((iso: string) => boolean) | undefined`
+  - `dateMeta?: ((iso: string) => CalendarDateMeta | undefined) | undefined`
+  - `weekStartsOn?: 0 | 1 | undefined`
+  - `className?: string | undefined`
+
+### Checkbox
+- Category: Data Entry | Source: `src/components/Controls.tsx`
+- Props:
+  - `checked?: boolean | undefined`
+  - `defaultChecked?: boolean | undefined`
+  - `indeterminate?: boolean | undefined`
+  - `onChange?: ((checked: boolean) => void) | undefined`
+  - `label?: ReactNode`
+  - `description?: ReactNode`
+  - `size?: Size | undefined`
+  - `disabled?: boolean | undefined`
+  - `className?: string | undefined`
+  - `ariaLabel?: string | undefined`
+  - `testId?: string | undefined`
+
+### CheckboxGroup
+- Category: Data Entry | Source: `src/components/Controls.tsx`
+- Props:
+  - `options: CheckboxGroupOption[]` *(required)*
+  - `value?: string[] | undefined`
+  - `defaultValue?: string[] | undefined`
+  - `onChange?: ((values: string[]) => void) | undefined`
+  - `orientation?: "horizontal" | "vertical" | undefined`
+  - `showSelectAll?: boolean | undefined`
+  - `selectAllLabel?: ReactNode`
+  - `size?: Size | undefined`
+  - `className?: string | undefined`
+
+### ColorPicker
+- Category: Data Entry | Source: `src/components/RichInputs.tsx`
+- Props:
+  - `label?: ReactNode`
+  - `value?: string | undefined`
+  - `defaultValue?: string | undefined`
+  - `onChange?: ((hex: string) => void) | undefined`
+  - `swatches?: string[] | undefined`
+  - `showInput?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `disabled?: boolean | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `className?: string | undefined`
+
+### DatePicker
+- Category: Data Entry | Source: `src/components/Calendar.tsx`
+- Summary: 日期选择器：支持直接输入日期（如 2026-12-12 或 2026/12/12）+ Portal 精致日历浮层。
+- Props:
+  - `label?: ReactNode`
+  - `value?: string | null | undefined`
+  - `defaultValue?: string | null | undefined`
+  - `onChange?: ((value: string | null) => void) | undefined`
+  - `placeholder?: string | undefined`
+  - `size?: Size | undefined`
+  - `clearable?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `minDate?: string | undefined`
+  - `maxDate?: string | undefined`
+  - `disabledDate?: ((iso: string) => boolean) | undefined`
+  - `dateMeta?: ((iso: string) => CalendarDateMeta | undefined) | undefined`
+  - `weekStartsOn?: 0 | 1 | undefined`
+  - `ariaLabel?: string | undefined`
+  - `className?: string | undefined`
+
+### DateRangePicker
+- Category: Data Entry | Source: `src/components/Calendar.tsx`
+- Summary: 日期范围选择器：支持直接输入起止日期 + 快捷预设 + 双月/悬停范围预览 + Portal 防裁切。
+- Props:
+  - `label?: ReactNode`
+  - `value?: [string | null, string | null] | undefined`
+  - `defaultValue?: [string | null, string | null] | undefined`
+  - `onChange?: ((range: [string | null, string | null]) => void) | undefined`
+  - `startPlaceholder?: string | undefined`
+  - `endPlaceholder?: string | undefined`
+  - `size?: Size | undefined`
+  - `clearable?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `minDate?: string | undefined`
+  - `maxDate?: string | undefined`
+  - `disabledDate?: ((iso: string) => boolean) | undefined`
+  - `dateMeta?: ((iso: string) => CalendarDateMeta | undefined) | undefined`
+  - `presets?: CalendarPreset[] | undefined`
+  - `weekStartsOn?: 0 | 1 | undefined`
+  - `className?: string | undefined`
+
+### FormField
+- Category: Data Entry | Source: `src/components/FormField.tsx`
+- Summary: 表单字段容器：使用 flex-col + 固定顶部标签基线。 在多列 Grid/Flex 行中请配合 items-start（本组件自带 self-start）， 确保底部 hint / error 出现时只向下延伸，绝不向上挤压输入框位置。
+- Props:
+  - `label?: ReactNode`
+  - `htmlFor?: string | undefined`
+  - `required?: boolean | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `messageId?: string | undefined`
+  - `className?: string | undefined`
+  - `children: ReactNode` *(required)*
+
+### Input
+- Category: Data Entry | Source: `src/components/Input.tsx`
+- Props:
+  - `label?: ReactNode`
+  - `required?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `status?: InputStatus | undefined`
+  - `leadingIcon?: ReactNode`
+  - `trailingIcon?: ReactNode`
+  - `addonBefore?: ReactNode`
+  - `addonAfter?: ReactNode`
+  - `clearable?: boolean | undefined`
+  - `passwordToggle?: boolean | undefined`
+  - `showCount?: boolean | undefined`
+  - `onClear?: (() => void) | undefined`
+  - `wrapperClassName?: string | undefined`
+  - `disabled?: boolean | undefined`
+  - `value?: string | number | readonly string[] | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLInputElement, HTMLInputElement> | undefined`
+  - `onClick?: MouseEventHandler<HTMLInputElement> | undefined`
+  - `placeholder?: string | undefined`
+
+### NumberInput
+- Category: Data Entry | Source: `src/components/Input.tsx`
+- Props:
+  - `label?: ReactNode`
+  - `value?: number | undefined`
+  - `defaultValue?: number | undefined`
+  - `min?: number | undefined`
+  - `max?: number | undefined`
+  - `step?: number | undefined`
+  - `precision?: number | undefined`
+  - `size?: Size | undefined`
+  - `disabled?: boolean | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `prefix?: ReactNode`
+  - `suffix?: ReactNode`
+  - `onChange?: ((value: number) => void) | undefined`
+  - `className?: string | undefined`
+
+### OtpInput
+- Category: Data Entry | Source: `src/components/RichInputs.tsx`
+- Props:
+  - `length?: number | undefined`
+  - `value?: string | undefined`
+  - `defaultValue?: string | undefined`
+  - `onChange?: ((code: string) => void) | undefined`
+  - `onComplete?: ((code: string) => void) | undefined`
+  - `masked?: boolean | undefined`
+  - `error?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `className?: string | undefined`
+
+### RadioGroup
+- Category: Data Entry | Source: `src/components/Controls.tsx`
+- Props:
+  - `options: RadioOption[]` *(required)*
+  - `value?: string | undefined`
+  - `defaultValue?: string | undefined`
+  - `onChange?: ((value: string) => void) | undefined`
+  - `orientation?: "horizontal" | "vertical" | undefined`
+  - `variant?: "default" | "cards" | undefined`
+  - `size?: Size | undefined`
+  - `className?: string | undefined`
+
+### Rate
+- Category: Data Entry | Source: `src/components/RichInputs.tsx`
+- Props:
+  - `value?: number | undefined`
+  - `defaultValue?: number | undefined`
+  - `count?: number | undefined`
+  - `allowHalf?: boolean | undefined`
+  - `readonly?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `tooltips?: string[] | undefined`
+  - `onChange?: ((value: number) => void) | undefined`
+  - `className?: string | undefined`
+
+### Select
+- Category: Data Entry | Source: `src/components/Select.tsx`
+- Summary: Portal 下拉选择器： - 支持单选与 multiple 多选（Tag 展示 + maxTagCount 折叠 + 勾选复选框） - 支持 searchable 过滤、creatable 新建选项、loading 态、footer 底部操作槽 - 弹层挂载在 document.body (z-[9999])，在 Dialog / Drawer / Table 内永不被裁切
+- Props:
+  - `id?: string | undefined`
+  - `label?: ReactNode`
+  - `required?: boolean | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `options?: SelectOption[] | undefined`
+  - `groups?: SelectGroup[] | undefined`
+  - `value?: string | null | undefined` — 单选受控值
+  - `defaultValue?: string | null | undefined`
+  - `onValueChange?: ((value: string | null, option?: SelectOption | undefined) => void) | undefined`
+  - `multiple?: boolean | undefined` — 多选模式
+  - `values?: string[] | undefined`
+  - `defaultValues?: string[] | undefined`
+  - `onValuesChange?: ((values: string[], options: SelectOption[]) => void) | undefined`
+  - `maxTagCount?: number | undefined`
+  - `placeholder?: string | undefined` — 交互增强
+  - `searchable?: boolean | undefined`
+  - `clearable?: boolean | undefined`
+  - `creatable?: boolean | undefined`
+  - `onCreateOption?: ((label: string) => void) | undefined`
+  - `loading?: boolean | undefined`
+  - `menuTitle?: ReactNode` — 菜单顶部说明标题
+  - `footer?: ReactNode | ((close: () => void) => ReactNode)` — 菜单底部操作区，支持直接传入节点或接收 close 回调
+  - `disabled?: boolean | undefined`
+  - `size?: Size | "xs" | undefined` — 支持 xs(26px 紧凑工具栏) 与标准 sm/md/lg
+  - `variant?: "ghost" | "default" | "pill" | undefined`
+  - `leadingIcon?: ReactNode`
+  - `align?: "start" | "end" | undefined`
+  - `minMenuWidth?: number | undefined`
+  - `emptyText?: string | undefined`
+  - `name?: string | undefined`
+  - `title?: string | undefined`
+  - `data-testid?: string | undefined`
+  - `className?: string | undefined`
+  - `wrapperClassName?: string | undefined`
+
+### Slider
+- Category: Data Entry | Source: `src/components/Controls.tsx`
+- Props:
+  - `label?: ReactNode`
+  - `value?: number | undefined`
+  - `defaultValue?: number | undefined`
+  - `range?: boolean | undefined` — 区间模式
+  - `rangeValue?: [number, number] | undefined`
+  - `defaultRangeValue?: [number, number] | undefined`
+  - `onRangeChange?: ((range: [number, number]) => void) | undefined`
+  - `min?: number | undefined`
+  - `max?: number | undefined`
+  - `step?: number | undefined`
+  - `unit?: string | undefined`
+  - `marks?: SliderMark[] | undefined`
+  - `disabled?: boolean | undefined`
+  - `onChange?: ((value: number) => void) | undefined`
+  - `className?: string | undefined`
+
+### Switch
+- Category: Data Entry | Source: `src/components/Controls.tsx`
+- Props:
+  - `checked?: boolean | undefined`
+  - `defaultChecked?: boolean | undefined`
+  - `onChange?: ((checked: boolean) => void) | undefined`
+  - `label?: ReactNode`
+  - `description?: ReactNode`
+  - `checkedChildren?: ReactNode`
+  - `uncheckedChildren?: ReactNode`
+  - `loading?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `disabled?: boolean | undefined`
+  - `ariaLabel?: string | undefined`
+  - `testId?: string | undefined`
+  - `className?: string | undefined`
+
+### TagInput
+- Category: Data Entry | Source: `src/components/RichInputs.tsx`
+- Props:
+  - `label?: ReactNode`
+  - `value?: string[] | undefined`
+  - `defaultValue?: string[] | undefined`
+  - `onChange?: ((tags: string[]) => void) | undefined`
+  - `placeholder?: string | undefined`
+  - `maxTags?: number | undefined`
+  - `allowDuplicates?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `className?: string | undefined`
+
+### Textarea
+- Category: Data Entry | Source: `src/components/Input.tsx`
+- Props:
+  - `label?: ReactNode`
+  - `required?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `autoSize?: boolean | { minRows?: number | undefined; maxRows?: number | undefined; } | undefined`
+  - `showCount?: boolean | undefined`
+  - `clearable?: boolean | undefined`
+  - `onClear?: (() => void) | undefined`
+  - `wrapperClassName?: string | undefined`
+  - `disabled?: boolean | undefined`
+  - `placeholder?: string | undefined`
+  - `value?: string | number | readonly string[] | undefined`
+  - `onChange?: ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement> | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onClick?: MouseEventHandler<HTMLTextAreaElement> | undefined`
+
+### TimePicker
+- Category: Data Entry | Source: `src/components/Calendar.tsx`
+- Props:
+  - `label?: ReactNode`
+  - `value?: string | null | undefined`
+  - `defaultValue?: string | null | undefined`
+  - `onChange?: ((value: string | null) => void) | undefined`
+  - `minuteStep?: number | undefined`
+  - `size?: Size | undefined`
+  - `clearable?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `hint?: ReactNode`
+  - `error?: ReactNode`
+  - `placeholder?: string | undefined`
+  - `className?: string | undefined`
+
+### EditorStatusBar
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `left?: ReactNode`
+  - `center?: ReactNode`
+  - `right?: ReactNode`
+  - `className?: string | undefined`
+
+### FindBar
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `query: string` *(required)*
+  - `onQueryChange: (next: string) => void` *(required)*
+  - `totalMatches: number` *(required)*
+  - `activeIndex: number` *(required)*
+  - `onPrev: () => void` *(required)*
+  - `onNext: () => void` *(required)*
+  - `onClose: () => void` *(required)*
+  - `placeholder?: string | undefined`
+  - `caseSensitive?: boolean | undefined`
+  - `onToggleCaseSensitive?: (() => void) | undefined`
+  - `testId?: string | undefined`
+  - `inputTestId?: string | undefined`
+  - `counterTestId?: string | undefined`
+  - `className?: string | undefined`
+
+### LayerTree
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `items: LayerItem[]` *(required)*
+  - `selectedIds: string[]` *(required)*
+  - `onSelect: (ids: string[]) => void` *(required)*
+  - `onToggleVisible?: ((id: string) => void) | undefined`
+  - `onToggleLock?: ((id: string) => void) | undefined`
+  - `onReorder?: ((dragId: string, targetId: string) => void) | undefined`
+  - `onContextMenu?: ((event: MouseEvent<Element, MouseEvent>, item: LayerItem) => void) | undefined`
+  - `searchable?: boolean | undefined`
+  - `filterOptions?: { value: string; label: string; }[] | undefined`
+  - `emptyText?: string | undefined`
+  - `className?: string | undefined`
+
+### PropertyRow
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `label: string` *(required)*
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+
+### PropertySection
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `title: string` *(required)*
+  - `icon?: ReactNode`
+  - `extra?: ReactNode`
+  - `defaultOpen?: boolean | undefined`
+  - `collapsible?: boolean | undefined`
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+
+### ProSlider
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `label: string` *(required)*
+  - `value: number` *(required)*
+  - `min: number` *(required)*
+  - `max: number` *(required)*
+  - `step?: number | undefined`
+  - `defaultValue?: number | undefined`
+  - `unit?: string | undefined`
+  - `decimals?: number | undefined`
+  - `trackStyle?: ProSliderTrackStyle | undefined`
+  - `disabled?: boolean | undefined`
+  - `formatValue?: ((v: number) => string) | undefined`
+  - `onChange: (value: number) => void` *(required)*
+  - `onCommit?: ((value: number) => void) | undefined`
+  - `className?: string | undefined`
+
+### ShortcutsModal
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onClose: () => void` *(required)*
+  - `title?: string | undefined`
+  - `description?: string | undefined`
+  - `categories: ShortcutCategory[]` *(required)*
+  - `headerExtra?: ReactNode`
+
+### StatusBarItem
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `icon?: ReactNode`
+  - `children: ReactNode` *(required)*
+  - `active?: boolean | undefined`
+  - `onClick?: (() => void) | undefined`
+  - `title?: string | undefined`
+  - `className?: string | undefined`
+
+### ZoomControlBar
+- Category: Editor & Canvas | Source: `src/components/EditorPrimitives.tsx`
+- Props:
+  - `zoom: number` *(required)*
+  - `onChange: (nextZoom: number) => void` *(required)*
+  - `min?: number | undefined`
+  - `max?: number | undefined`
+  - `presets?: number[] | undefined`
+  - `onFitWidth?: (() => void) | undefined`
+  - `onFitPage?: (() => void) | undefined`
+  - `compact?: boolean | undefined`
+  - `className?: string | undefined`
+
+### CommandPalette
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onClose: () => void` *(required)*
+  - `items: CommandItem[]` *(required)*
+  - `placeholder?: string | undefined`
+
+### ConfirmDialog
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `open?: boolean | undefined`
+  - `title: ReactNode` *(required)*
+  - `message: ReactNode` *(required)*
+  - `confirmLabel?: string | undefined`
+  - `cancelLabel?: string | undefined`
+  - `danger?: boolean | undefined`
+  - `onConfirm: () => void | Promise<void>` *(required)*
+  - `onClose: () => void` *(required)*
+  - `testId?: string | undefined`
+
+### Dialog
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onOpenChange: (open: boolean) => void` *(required)*
+  - `title?: ReactNode`
+  - `description?: ReactNode`
+  - `headerExtra?: ReactNode`
+  - `hideHeader?: boolean | undefined`
+  - `size?: DialogSize | undefined`
+  - `tone?: "danger" | "default" | "warning" | undefined`
+  - `closeOnBackdrop?: boolean | undefined`
+  - `closeOnEsc?: boolean | undefined`
+  - `mobileSheet?: boolean | undefined` — 移动端/窄嵌入屏 (<600px) 自动变为 Android BottomSheet 底部滑出形态（默认 true）
+  - `footer?: ReactNode`
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+  - `bodyClassName?: string | undefined`
+  - `testId?: string | undefined`
+
+### Drawer
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `onClose?: (() => void) | undefined`
+  - `onOpenChange?: ((open: boolean) => void) | undefined`
+  - `title: ReactNode` *(required)*
+  - `description?: ReactNode`
+  - `extra?: ReactNode`
+  - `side?: "left" | "right" | "top" | "bottom" | undefined`
+  - `size?: Size | undefined`
+  - `maskClosable?: boolean | undefined`
+  - `contained?: boolean | undefined` — 限制在最近的 relative 容器内滑出（默认 false，挂载至浏览器顶层视口）；适用于嵌入式分栏与自适应壳层
+  - `footer?: ReactNode`
+  - `bodyClassName?: string | undefined`
+  - `testId?: string | undefined`
+  - `children: ReactNode` *(required)*
+
+### DropdownMenu
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `trigger: ReactNode` *(required)*
+  - `items: DropdownMenuItem[]` *(required)*
+  - `align?: "start" | "end" | undefined`
+
+### ErrorBoundary
+- Category: Feedback & Overlay | Source: `src/components/ErrorBoundary.tsx`
+
+### FloatingSurface
+- Category: Feedback & Overlay | Source: `src/components/FloatingSurface.tsx`
+- Summary: Unified Top-Layer floating overlay primitive: - Renders inside the native Popover API Top Layer (`popover="auto" | "manual" | "hint"`) so overlays stay in `<ThemeProvider>`'s DOM subtree (inheriting `--tkui-*` and `.dark` natively) while escaping all `overflow: hidden` / `z-index` stacking contexts. - Uses CSS Anchor Positioning (`anchor-name` + `position-anchor` + `position-area` + `position-try-fallbacks`) where supported, falling back smoothly to `useFloating()` coordinates otherwise. - Gracefully degrades to `createPortal(..., document.body)` on legacy engines without Popover API.
+- Props:
+  - `open: boolean` *(required)*
+  - `onClose?: (() => void) | undefined`
+  - `triggerRef: RefObject<HTMLElement | null>` *(required)*
+  - `floatingRef?: RefObject<HTMLDivElement | null> | undefined`
+  - `placement?: FloatingPlacement | undefined`
+  - `align?: "center" | "start" | "end" | undefined`
+  - `offset?: number | undefined`
+  - `matchWidth?: boolean | undefined`
+  - `minWidth?: number | undefined`
+  - `estimatedHeight?: number | undefined`
+  - `popoverMode?: "hint" | "auto" | "manual" | undefined` — Popover Top-Layer mode: 'auto' for toggle menus/popovers, 'hint' for tooltips, 'manual' for input-driven pickers
+  - `preferJsPositioning?: boolean | undefined` — Force JS positioning (e.g. when directional arrow placement needs exact JS placement state)
+  - `children: ReactNode | ((ctx: { placement: FloatingPlacement; maxHeight: number; anchorMode: "css" | "js"; }) => ReactNode)` *(required)*
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+
+### Popconfirm
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `title: ReactNode` *(required)*
+  - `description?: ReactNode`
+  - `confirmText?: string | undefined`
+  - `cancelText?: string | undefined`
+  - `tone?: "danger" | "brand" | "warning" | undefined`
+  - `onConfirm?: (() => void) | undefined`
+  - `onCancel?: (() => void) | undefined`
+  - `placement?: FloatingPlacement | undefined`
+  - `align?: "center" | "start" | "end" | undefined`
+  - `children: ReactNode` *(required)*
+
+### Popover
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `trigger: ReactNode` *(required)*
+  - `title?: ReactNode`
+  - `content: ReactNode` *(required)*
+  - `placement?: FloatingPlacement | undefined`
+  - `align?: "center" | "start" | "end" | undefined`
+  - `showArrow?: boolean | undefined`
+  - `className?: string | undefined`
+
+### PromptDialog
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `open?: boolean | undefined`
+  - `title: ReactNode` *(required)*
+  - `label: string` *(required)*
+  - `initialValue?: string | undefined`
+  - `placeholder?: string | undefined`
+  - `confirmLabel?: string | undefined`
+  - `cancelLabel?: string | undefined`
+  - `maxLength?: number | undefined`
+  - `onSubmit: (value: string) => void | Promise<void>` *(required)*
+  - `onClose: () => void` *(required)*
+  - `testId?: string | undefined`
+
+### ToastProvider
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `children: ReactNode` *(required)*
+
+### ToastViewport
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Summary: 受控 Toast 队列渲染器（常驻无障碍通知区域 + 原生 popover="manual" Top-Layer）
+- Props:
+  - `items: ToastItem[]` *(required)*
+  - `onDismiss: (id: string) => void` *(required)*
+  - `onPause?: ((id: string) => void) | undefined`
+  - `onResume?: ((id: string) => void) | undefined`
+  - `suppressLiveRegion?: boolean | undefined` — Internal: suppress container aria-live when parent provider announces via ariaNotify
+  - `className?: string | undefined`
+
+### Tooltip
+- Category: Feedback & Overlay | Source: `src/components/Overlay.tsx`
+- Props:
+  - `label: ReactNode` *(required)*
+  - `shortcut?: string | undefined`
+  - `placement?: FloatingPlacement | undefined`
+  - `children: ReactNode` *(required)*
+
+### ThemeProvider
+- Category: Foundation | Source: `src/components/ThemeProvider.tsx`
+- Props:
+  - `theme?: ThemeMode | undefined`
+  - `size?: Size | undefined`
+  - `brandPreset?: "indigo" | "amber" | "teal" | "violet" | "rose" | undefined`
+  - `brandTokens?: Partial<BrandTokens> | undefined`
+  - `viewportOverride?: WindowWidthClass | undefined` — 可选覆写响应式尺寸阶梯（compact/medium/expanded），用于嵌入预览或多端模拟器
+  - `syncDocument?: boolean | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+
+### Badge
+- Category: General | Source: `src/components/Badge.tsx`
+- Props:
+  - `tone?: Tone | undefined`
+  - `variant?: BadgeVariant | undefined`
+  - `size?: Size | undefined`
+  - `dot?: boolean | undefined`
+  - `pulse?: boolean | undefined`
+  - `icon?: ReactNode`
+  - `closable?: boolean | undefined`
+  - `onClose?: (() => void) | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLSpanElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLSpanElement> | undefined`
+
+### Button
+- Category: General | Source: `src/components/Button.tsx`
+- Props:
+  - `variant?: ButtonVariant | undefined`
+  - `size?: Size | undefined`
+  - `shape?: ButtonShape | undefined`
+  - `loading?: boolean | undefined`
+  - `loadingText?: string | undefined`
+  - `block?: boolean | undefined`
+  - `leadingIcon?: ReactNode`
+  - `trailingIcon?: ReactNode`
+  - `disabled?: boolean | undefined`
+  - `value?: string | number | readonly string[] | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLButtonElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLButtonElement> | undefined`
+
+### ButtonGroup
+- Category: General | Source: `src/components/Button.tsx`
+- Props:
+  - `attached?: boolean | undefined`
+  - `size?: Size | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+
+### CheckableTag
+- Category: General | Source: `src/components/Badge.tsx`
+- Props:
+  - `checked: boolean` *(required)*
+  - `onChange?: ((checked: boolean) => void) | undefined`
+  - `size?: Size | undefined`
+  - `showCheckIcon?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `value?: string | number | readonly string[] | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onClick?: MouseEventHandler<HTMLButtonElement> | undefined`
+
+### CountBadge
+- Category: General | Source: `src/components/Badge.tsx`
+- Props:
+  - `count?: number | undefined`
+  - `maxCount?: number | undefined`
+  - `dot?: boolean | undefined`
+  - `showZero?: boolean | undefined`
+  - `tone?: Tone | undefined`
+  - `children?: ReactNode`
+  - `className?: string | undefined`
+
+### IconButton
+- Category: General | Source: `src/components/Button.tsx`
+- Props:
+  - `label: string` *(required)*
+  - `variant?: "primary" | "secondary" | "soft" | "ghost" | "danger" | "outline" | undefined`
+  - `size?: Size | undefined`
+  - `shape?: ButtonShape | undefined`
+  - `loading?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `value?: string | number | readonly string[] | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLButtonElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLButtonElement> | undefined`
+
+### Tag
+- Category: General | Source: `src/components/Badge.tsx`
+- Props:
+  - `tone?: Tone | undefined`
+  - `variant?: BadgeVariant | undefined`
+  - `size?: Size | undefined`
+  - `dot?: boolean | undefined`
+  - `pulse?: boolean | undefined`
+  - `icon?: ReactNode`
+  - `closable?: boolean | undefined`
+  - `onClose?: (() => void) | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLSpanElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLSpanElement> | undefined`
+
+### CodeBlock
+- Category: Layout | Source: `src/components/Layout.tsx`
+- Props:
+  - `code: string` *(required)*
+  - `language?: string | undefined`
+  - `filename?: string | undefined`
+  - `showLineNumbers?: boolean | undefined`
+  - `highlightLines?: number[] | undefined`
+  - `className?: string | undefined`
+
+### CopyableText
+- Category: Layout | Source: `src/components/Layout.tsx`
+- Props:
+  - `text: string` *(required)*
+  - `displayText?: ReactNode`
+  - `mono?: boolean | undefined`
+  - `className?: string | undefined`
+
+### Divider
+- Category: Layout | Source: `src/components/Layout.tsx`
+- Props:
+  - `orientation?: "horizontal" | "vertical" | undefined`
+  - `dashed?: boolean | undefined`
+  - `gradient?: boolean | undefined`
+  - `label?: ReactNode`
+  - `labelAlign?: "left" | "center" | "right" | undefined`
+  - `defaultValue?: string | number | readonly string[] | undefined`
+  - `className?: string | undefined`
+  - `id?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `title?: string | undefined`
+  - `children?: ReactNode`
+  - `onChange?: ChangeEventHandler<HTMLDivElement, Element> | undefined`
+  - `onClick?: MouseEventHandler<HTMLDivElement> | undefined`
+
+### Kbd
+- Category: Layout | Source: `src/components/Layout.tsx`
+- Props:
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+
+### Splitter
+- Category: Layout | Source: `src/components/Layout.tsx`
+- Props:
+  - `direction?: "horizontal" | "vertical" | undefined`
+  - `defaultRatio?: number | undefined`
+  - `minRatio?: number | undefined`
+  - `maxRatio?: number | undefined`
+  - `primary: ReactNode` *(required)*
+  - `secondary: ReactNode` *(required)*
+  - `onRatioChange?: ((ratio: number) => void) | undefined`
+  - `className?: string | undefined`
+
+### Breadcrumb
+- Category: Navigation | Source: `src/components/Navigation.tsx`
+- Props:
+  - `items: BreadcrumbItem[]` *(required)*
+  - `separator?: ReactNode`
+  - `maxItems?: number | undefined`
+  - `size?: Size | undefined`
+  - `className?: string | undefined`
+
+### ContextMenu
+- Category: Navigation | Source: `src/components/ContextMenu.tsx`
+- Summary: Coordinate-anchored context menu rendered in the native Popover Top Layer (with Portal fallback), automatic viewport collision clamping, ARIA arrow-key navigation, and priority Escape capture.
+- Props:
+  - `open: boolean` *(required)*
+  - `x: number` *(required)*
+  - `y: number` *(required)*
+  - `items: ContextMenuItem[]` *(required)*
+  - `onClose: () => void` *(required)*
+  - `minWidth?: number | undefined`
+  - `className?: string | undefined`
+
+### Pagination
+- Category: Navigation | Source: `src/components/Pagination.tsx`
+- Props:
+  - `page: number` *(required)*
+  - `pageCount: number` *(required)*
+  - `onPageChange: (page: number) => void` *(required)*
+  - `variant?: PaginationVariant | undefined`
+  - `size?: Size | undefined`
+  - `showTotal?: boolean | undefined`
+  - `total?: number | undefined`
+  - `totalRender?: ((total: number, range: [number, number]) => ReactNode) | undefined`
+  - `pageSize?: number | undefined`
+  - `pageSizeOptions?: number[] | undefined`
+  - `onPageSizeChange?: ((pageSize: number) => void) | undefined`
+  - `showQuickJumper?: boolean | undefined`
+  - `showFirstLast?: boolean | undefined`
+  - `disabled?: boolean | undefined`
+  - `align?: "center" | "start" | "end" | "between" | undefined`
+  - `className?: string | undefined`
+
+### Segmented
+- Category: Navigation | Source: `src/components/Navigation.tsx`
+- Props:
+  - `options: SegmentedOption[]` *(required)*
+  - `value?: string | undefined`
+  - `defaultValue?: string | undefined`
+  - `onValueChange?: ((value: string) => void) | undefined`
+  - `size?: Size | undefined`
+  - `block?: boolean | undefined`
+  - `ariaLabel?: string | undefined`
+  - `className?: string | undefined`
+
+### Steps
+- Category: Navigation | Source: `src/components/Navigation.tsx`
+- Props:
+  - `items: StepItem[]` *(required)*
+  - `current: number` *(required)*
+  - `size?: Size | undefined`
+  - `orientation?: "horizontal" | "vertical" | undefined`
+  - `onStepClick?: ((index: number) => void) | undefined`
+  - `className?: string | undefined`
+
+### Tabs
+- Category: Navigation | Source: `src/components/Navigation.tsx`
+- Summary: Tabs：实时测量当前选中 Tab 坐标，驱动平滑滑动指示条（line）或立体滑块（pills）， 新增 card 卡片模式、可关闭页签、可新增按钮与 extra 右侧扩展槽。
+- Props:
+  - `items: TabItem[]` *(required)*
+  - `value?: string | undefined`
+  - `defaultValue?: string | undefined`
+  - `onValueChange?: ((id: string) => void) | undefined`
+  - `variant?: "pills" | "line" | "card" | undefined`
+  - `size?: Size | undefined`
+  - `extra?: ReactNode`
+  - `addable?: boolean | undefined`
+  - `onAdd?: (() => void) | undefined`
+  - `onClose?: ((id: string) => void) | undefined`
+  - `className?: string | undefined`
+
+### AppSwitcher
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Props:
+  - `current?: string | undefined`
+  - `apps?: TokenyAppItem[] | undefined`
+  - `align?: "start" | "end" | undefined`
+  - `className?: string | undefined`
+  - `onSelect?: ((app: TokenyAppItem) => void) | undefined`
+
+### CreditsPill
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Props:
+  - `points?: number | null | undefined`
+  - `pointsPerCredit?: number | undefined` — 若为 1 则按原始值展示；默认 1（若传入账本 points 可传 100 换算为 credits）
+  - `lowThreshold?: number | undefined`
+  - `href?: string | undefined`
+  - `onClick?: (() => void) | undefined`
+  - `testId?: string | undefined`
+  - `className?: string | undefined`
+
+### EditorShell
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Props:
+  - `documentTitle: ReactNode` *(required)*
+  - `onBack?: (() => void) | undefined`
+  - `toolbar?: ReactNode`
+  - `aiOpen?: boolean | undefined`
+  - `onToggleAi?: (() => void) | undefined`
+  - `aiPanel?: ReactNode`
+  - `points?: number | undefined`
+  - `userName?: string | undefined`
+  - `statusLeft?: ReactNode`
+  - `statusRight?: ReactNode`
+  - `canvasDark?: boolean | undefined`
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+
+### InviteLinkPanel
+- Category: Tokeny Ecosystem | Source: `src/components/EcosystemBlocks.tsx`
+- Props:
+  - `links: InviteLinkItem[]` *(required)*
+  - `onCreateLink?: ((options: { role: string; expiresInDays: number; }) => void) | undefined`
+  - `onRevokeLink?: ((id: string) => void) | undefined`
+  - `roleOptions?: { value: string; label: string; }[] | undefined`
+  - `className?: string | undefined`
+
+### KanbanBoard
+- Category: Tokeny Ecosystem | Source: `src/components/WorkspaceBlocks.tsx`
+- Props:
+  - `columns: KanbanColumnData<T>[]` *(required)*
+  - `onMoveCard?: ((cardId: string, fromColumnId: string, toColumnId: string) => void) | undefined`
+  - `onAddCard?: ((columnId: string, title: string) => void) | undefined`
+  - `onCardClick?: ((card: T, columnId: string) => void) | undefined`
+  - `renderCard?: ((card: T, columnId: string) => ReactNode) | undefined`
+  - `className?: string | undefined`
+
+### LandingHeader
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Props:
+  - `productName: string` *(required)*
+  - `productNameEn?: string | undefined`
+  - `currentApp?: string | undefined`
+  - `nav?: { label: string; href: string; }[] | undefined`
+  - `onLogin?: (() => void) | undefined`
+  - `onPrimaryAction?: (() => void) | undefined`
+  - `primaryLabel?: string | undefined`
+
+### MemberPicker
+- Category: Tokeny Ecosystem | Source: `src/components/EcosystemBlocks.tsx`
+- Props:
+  - `onSearch: (query: string) => MemberCandidate[] | Promise<MemberCandidate[]>` *(required)*
+  - `onAdd: (member: MemberCandidate, role: string) => boolean | void | Promise<boolean | void>` *(required)*
+  - `roleOptions?: { value: string; label: string; }[] | undefined`
+  - `defaultRole?: string | undefined`
+  - `title?: string | undefined`
+  - `placeholder?: string | undefined`
+  - `className?: string | undefined`
+
+### NotificationCenter
+- Category: Tokeny Ecosystem | Source: `src/components/EcosystemBlocks.tsx`
+- Props:
+  - `items: NotificationItem[]` *(required)*
+  - `onToggleRead?: ((id: string, read: boolean) => void) | undefined`
+  - `onMarkAllRead?: (() => void) | undefined`
+  - `onUndoMarkAllRead?: ((ids: string[]) => void) | undefined`
+  - `onItemClick?: ((item: NotificationItem) => void) | undefined`
+  - `onRefresh?: (() => void) | undefined`
+  - `className?: string | undefined`
+
+### QuotaPromptCard
+- Category: Tokeny Ecosystem | Source: `src/components/EcosystemBlocks.tsx`
+- Props:
+  - `open: boolean` *(required)*
+  - `communityEdition?: boolean | undefined` — CE zero-commercial-noise invariant: when true, the card never renders.
+  - `title?: string | undefined`
+  - `message: string` *(required)*
+  - `rechargeUrl?: string | undefined`
+  - `onRecharge?: (() => void) | undefined`
+  - `onConfigureByok?: (() => void) | undefined`
+  - `onSwitchOffline?: (() => void) | undefined`
+  - `onClose: () => void` *(required)*
+  - `testId?: string | undefined`
+  - `rechargeTestId?: string | undefined`
+  - `className?: string | undefined`
+
+### ResourceCard
+- Category: Tokeny Ecosystem | Source: `src/components/WorkspaceBlocks.tsx`
+- Props:
+  - `title: string` *(required)*
+  - `subtitle?: string | undefined`
+  - `updatedAt?: string | undefined`
+  - `badge?: ReactNode`
+  - `thumbnail?: ReactNode`
+  - `starred?: boolean | undefined`
+  - `onToggleStar?: (() => void) | undefined`
+  - `onOpen?: (() => void) | undefined`
+  - `menuItems?: DropdownMenuItem[] | undefined`
+  - `footerExtra?: ReactNode`
+  - `selected?: boolean | undefined`
+  - `className?: string | undefined`
+
+### SpaceSwitcher
+- Category: Tokeny Ecosystem | Source: `src/components/EcosystemBlocks.tsx`
+- Props:
+  - `spaces: WorkspaceSpaceItem[]` *(required)*
+  - `activeId: string` *(required)*
+  - `onSelect: (id: string) => void` *(required)*
+  - `onCreateTeam?: (() => void) | undefined`
+  - `compact?: boolean | undefined`
+  - `className?: string | undefined`
+
+### SsoLoginGate
+- Category: Tokeny Ecosystem | Source: `src/components/EcosystemBlocks.tsx`
+- Props:
+  - `productName: string` *(required)*
+  - `tagline?: string | undefined`
+  - `benefits?: string[] | undefined`
+  - `ssoEnabled?: boolean | undefined`
+  - `providerName?: string | undefined`
+  - `onSsoLogin?: (() => void) | undefined`
+  - `onLocalSubmit?: ((payload: { mode: "login" | "register"; email: string; password: string; displayName?: string | undefined; }) => void | Promise<void>) |...`
+  - `onAutoLogin?: (() => void | Promise<void>) | undefined`
+  - `autoLoginLabel?: string | undefined`
+  - `onBackHome?: (() => void) | undefined`
+  - `themeMode?: "light" | "dark" | undefined`
+  - `onToggleTheme?: (() => void) | undefined`
+  - `testId?: string | undefined`
+  - `className?: string | undefined`
+
+### TemplateGallery
+- Category: Tokeny Ecosystem | Source: `src/components/WorkspaceBlocks.tsx`
+- Props:
+  - `templates: TemplateGalleryItem[]` *(required)*
+  - `activeId?: string | undefined`
+  - `onSelect: (template: TemplateGalleryItem) => void` *(required)*
+  - `onPreview?: ((template: TemplateGalleryItem) => void) | undefined`
+  - `searchable?: boolean | undefined`
+  - `columns?: 3 | 2 | 4 | undefined`
+  - `emptyText?: string | undefined`
+  - `className?: string | undefined`
+
+### TokenyLogoMark
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Props:
+  - `size?: number | undefined`
+  - `className?: string | undefined`
+
+### TokenyUserMenu
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Summary: 全矩阵统一账号下拉菜单（自动脱敏 *@sso.tokeny.local，支持访客登录态与企业管理入口）
+- Props:
+  - `user?: { displayName?: string | null | undefined; email?: string | null | undefined; avatarUrl?: string | null | undefined; role?: string | null...`
+  - `isGuest?: boolean | undefined`
+  - `loginHref?: string | undefined`
+  - `membershipUrl?: string | undefined`
+  - `onLogin?: (() => void) | undefined`
+  - `onOpenAdmin?: (() => void) | undefined`
+  - `onLogout?: (() => void | Promise<void>) | undefined`
+  - `extraItems?: { key: string; label: string; icon?: ReactNode; onClick: () => void; }[] | undefined`
+  - `testId?: string | undefined`
+  - `className?: string | undefined`
+
+### UserPill
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Props:
+  - `name: string` *(required)*
+  - `email?: string | undefined`
+  - `avatarSrc?: string | undefined`
+  - `onClick?: (() => void) | undefined`
+
+### WorkspaceShell
+- Category: Tokeny Ecosystem | Source: `src/components/TokenyShell.tsx`
+- Props:
+  - `productName: string` *(required)*
+  - `currentApp?: string | undefined`
+  - `createLabel?: string | undefined`
+  - `onCreate?: (() => void) | undefined`
+  - `nav: WorkspaceNavItem[]` *(required)*
+  - `activeNavId: string` *(required)*
+  - `onNavChange?: ((id: string) => void) | undefined`
+  - `topbarLeft?: ReactNode`
+  - `topbarRight?: ReactNode`
+  - `railFooter?: ReactNode`
+  - `children: ReactNode` *(required)*
+  - `className?: string | undefined`
+
+## Hooks
+- `useAiAction<TArgs extends Record<string, unknown> = Record<string, unknown>>(action: AiWorkspaceAction<TArgs>, enabled?: boolean): void` (`src/lib/aiWorkspace.tsx`) — 向当前 AiWorkspace 注册一个可被 AI Agent / 生成式卡片调用的安全前端动作。 自动使用稳定 ref 持有最新 handler 与 parameters，调用方直接传内联字面量也不会触发重复注册。
+- `useAiContext(entry: AiWorkspaceContextEntry | null | undefined, enabled?: boolean): void` (`src/lib/aiWorkspace.tsx`) — 声明当前业务组件暴露给 AI 的上下文（如当前选中节点、表格勾选行、编辑段落）。 组件挂载时自动注册，字段变化时实时同步，卸载时自动清理； 自动对内联 data 对象/数组做结构稳定性对比，调用方无需手动 useMemo。
+- `useAiWorkspace(): AiWorkspaceValue` (`src/lib/aiWorkspace.tsx`) — 读取 AiWorkspace 上下文（必须在 AiWorkspaceProvider 内部使用）
+- `useAiWorkspaceOptional(): AiWorkspaceValue | null` (`src/lib/aiWorkspace.tsx`) — 读取可选的 AiWorkspace 上下文（在 Provider 外安全返回 null）
+- `useContainerSizeClass(ref: RefObject<HTMLElement | null>, fallbackToWindow?: boolean, breakpoints?: WindowBreakpoints | undefined): WindowSizeInfo` (`src/lib/useWindowSizeClass.ts`) — 容器级自适应 Hook（基于 ResizeObserver）： 专为嵌入 Tokeny 桌面端/侧栏预览或分栏容器设计，即使外层浏览器宽 1920px， 只要当前容器只有 460px 宽，也能精准识别为 `compact`。
+- `useEscapeStack(active: boolean, onEscape: () => void, priority?: number): void` (`src/lib/useEscapeStack.ts`) — Coordinates Escape-key handling across nested modals, drawers, popovers, and context menus. Higher priority (or later registration at equal priority) consumes Escape first so inner menus close without dismissing outer dialogs.
+- `useToast(): ToastContextValue` (`src/components/Overlay.tsx`)
+- `useTokenyTheme(): ThemeContextValue` (`src/components/ThemeProvider.tsx`)
+- `useWheelZoom(containerRef: RefObject<HTMLElement | null>, setZoom: Dispatch<SetStateAction<number>>, options?: { min?: number | undefined; max?: number | undefined; enabled?: boolean | undefined; }): void` (`src/components/EditorPrimitives.tsx`)
+- `useWindowSizeClass(breakpoints?: WindowBreakpoints | undefined): WindowSizeInfo` (`src/lib/useWindowSizeClass.ts`) — 响应视口尺寸变化的 Material 3 WindowSizeClass Hook。 若外层 ThemeProvider 设置了 `viewportOverride`，则优先使用覆写值（便于多端模拟器预览）。
+
+## Utilities & Constants
+- `announceToScreenReader(message: string, priority?: "normal" | "high"): void` (`src/lib/webPlatform.ts`)
+- `clampZoom(zoom: number, min?: number, max?: number): number` (`src/components/EditorPrimitives.tsx`)
+- `classifyWidth(width: number, breakpoints?: WindowBreakpoints | undefined): WindowWidthClass` (`src/lib/useWindowSizeClass.ts`)
+- `cn(...inputs: ClassValue[]): string` (`src/lib/cn.ts`)
+- `copyTextToClipboard(text: string): Promise<boolean>` (`src/lib/webPlatform.ts`)
+- `formatDisplayDate(iso: string | null | undefined): string` (`src/components/Calendar.tsx`)
+- `formatDisplayEmail(email?: string | null | undefined, fallback?: string): string` (`src/components/TokenyShell.tsx`)
+- `formatIsoDate(date: Date): string` (`src/components/Calendar.tsx`)
+- `formatTokenyCredits(points: number | null | undefined, pointsPerCredit?: number | undefined): string` (`src/components/TokenyShell.tsx`)
+- `isImeComposing(event: { isComposing?: boolean | undefined; keyCode?: number | undefined; nativeEvent?: KeyboardEvent | undefined; }): boolean` (`src/lib/webPlatform.ts`)
+- `parseAiBlocks(input: unknown): AiBlockNode[]` (`src/components/AiBlockRenderer.tsx`)
+- `parseFlexibleDate(raw: string): string | null` (`src/components/Calendar.tsx`)
+- `stepZoom(current: number, dir: 1 | -1, steps?: number[]): number` (`src/components/EditorPrimitives.tsx`)
+- `AI_BLOCK_CATALOG_SCHEMA` (`src/components/AiBlockRenderer.tsx`)
+- `BRAND_PRESETS` (`src/lib/types.ts`)
+- `CONTROL_HEIGHT` (`src/lib/types.ts`)
+- `DEFAULT_POINTS_PER_CREDIT` (`src/components/TokenyShell.tsx`)
+- `DEFAULT_ZOOM_PRESETS` (`src/components/EditorPrimitives.tsx`)
+- `DEFAULT_ZOOM_STEPS` (`src/components/EditorPrimitives.tsx`)
+- `TOKENY_ECOSYSTEM_APPS` (`src/components/TokenyShell.tsx`)
+- `TOKENY_MEMBERSHIP_URL` (`src/components/TokenyShell.tsx`)
+- `TOKENY_SITE_URL` (`src/components/TokenyShell.tsx`)
+- `TOKENY_SSO_URL` (`src/components/TokenyShell.tsx`)
+- `WINDOW_BREAKPOINTS` (`src/lib/useWindowSizeClass.ts`)
+
+## Generative UI Block Catalog (`AiBlockRenderer`)
+- `stack`: Vertical/horizontal layout container — `direction?: "vertical"|"horizontal", gap?: "sm"|"md"|"lg", children: AiBlockNode[]`
+- `grid`: Responsive 1/2/3-column grid — `columns?: 1|2|3, gap?: "sm"|"md"|"lg", children: AiBlockNode[]`
+- `text`: Structured heading, body, and semantic badges — `heading?: string, body?: string, badges?: Array<{ label, tone? }>`
+- `alert`: Semantic status alert banner with optional action — `tone?: Tone, title: string, description?: string, action?: ActionButton`
+- `card`: Titled surface card with nested blocks and footer actions — `title?, description?, badge?, badgeTone?, children?, actions?`
+- `metrics`: KPI Statistic grid with optional delta and SVG sparkline — `columns?: 1|2|3, items: Array<{ label, value, prefix?, suffix?, delta?, deltaTone?, sparkline?: number[] }>`
+- `descriptions`: Bordered/borderless key-value detail grid — `title?, columns?: 1|2|3, bordered?, items: Array<{ label, value, span? }>`
+- `table`: Compact flat table with badge columns and optional rowAction — `title?, columns: Array<{ key, label, align?, badge? }>, rows: Record[], rowAction?`
+- `timeline`: Chronological milestone or execution log — `items: Array<{ title, description?, time?, tone?, active? }>`
+- `progress`: Multi-item progress bar breakdown — `items: Array<{ label, value: number, tone?: "brand"|"success"|"warning"|"danger" }>`
+- `proposal`: Structured diff approval card (`AiProposalCard`) — `title?, baseRevision?, impactSummary?, changes: Array<{ op, summary }>, status?, applyAction?, rejectAction?`
+- `thought`: Collapsible reasoning & tool-call chain (`AiThoughtChain`) — `title?, status?: "thinking"|"done"|"error", durationMs?, steps: AiThoughtStep[]`
+- `actions`: Action button row dispatching to `onAction` or `useAiAction` — `align?: "start"|"end", buttons: Array<{ label, action, payload?, variant? }>`
+
+## Semantic CSS Tokens (`src/tokens.css`)
+### Light Theme (`:root`, `[data-theme="light"]`)
+- `--tkui-brand: 79 70 229`
+- `--tkui-brand-hover: 67 56 202`
+- `--tkui-brand-deep: 55 48 163`
+- `--tkui-brand-soft: 238 242 255`
+- `--tkui-brand-border: 199 210 254`
+- `--tkui-brand-text: 67 56 202`
+- `--tkui-brand-fg: 255 255 255`
+- `--tkui-canvas: 246 246 243`
+- `--tkui-surface: 255 255 255`
+- `--tkui-elevated: 255 255 255`
+- `--tkui-subtle: 249 249 247`
+- `--tkui-muted: 241 242 246`
+- `--tkui-border: 226 228 233`
+- `--tkui-border-strong: 200 205 216`
+- `--tkui-fg: 15 20 32`
+- `--tkui-fg-secondary: 52 62 82`
+- `--tkui-fg-muted: 102 112 133`
+- `--tkui-fg-dim: 148 158 175`
+- `--tkui-scrollbar-thumb: rgb(130 140 156)`
+- `--tkui-scrollbar-thumb-hover: rgb(96 107 126)`
+- `--tkui-scrollbar-track: transparent`
+- `--tkui-shadow-xs: none`
+- `--tkui-shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)`
+- `--tkui-shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05)`
+- `--tkui-shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.22), 0 6px 16px -4px rgba(15, 23, 42, 0.08)`
+- `--tkui-shadow-brand: none`
+- `--tkui-shadow-brand-hover: none`
+- `--tkui-shadow-bevel: none`
+- `--tkui-shadow-inset: none`
+### Dark Theme (`.dark`, `[data-theme="dark"]`)
+- `--tkui-brand: 99 102 241`
+- `--tkui-brand-hover: 120 126 248`
+- `--tkui-brand-deep: 79 70 229`
+- `--tkui-brand-soft: 36 43 92`
+- `--tkui-brand-border: 76 88 172`
+- `--tkui-brand-text: 165 180 252`
+- `--tkui-brand-fg: 255 255 255`
+- `--tkui-canvas: 10 12 18`
+- `--tkui-surface: 18 22 33`
+- `--tkui-subtle: 26 32 46`
+- `--tkui-elevated: 30 37 54`
+- `--tkui-muted: 40 49 71`
+- `--tkui-border: 48 59 84`
+- `--tkui-border-strong: 72 87 120`
+- `--tkui-fg: 244 246 251`
+- `--tkui-fg-secondary: 203 213 229`
+- `--tkui-fg-muted: 148 163 188`
+- `--tkui-fg-dim: 112 126 154`
+- `--tkui-scrollbar-thumb: rgb(124 140 168)`
+- `--tkui-scrollbar-thumb-hover: rgb(162 178 206)`
+- `--tkui-scrollbar-track: transparent`
+- `--tkui-shadow-xs: none`
+- `--tkui-shadow-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.35)`
+- `--tkui-shadow-md: 0 12px 32px -6px rgba(0, 0, 0, 0.52)`
+- `--tkui-shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.68)`
+- `--tkui-shadow-brand: none`
+- `--tkui-shadow-brand-hover: none`
+- `--tkui-shadow-bevel: none`
+- `--tkui-shadow-inset: none`

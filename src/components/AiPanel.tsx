@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AlertCircle,
   ArrowUp,
@@ -12,10 +12,22 @@ import {
   ThumbsDown,
   ThumbsUp,
   Trash2,
+  X,
   Zap,
 } from 'lucide-react';
 import { cn } from '../lib/cn';
+import { useAiWorkspaceOptional } from '../lib/aiWorkspace';
 import type { ThemeMode } from '../lib/types';
+import {
+  announceToScreenReader,
+  copyTextToClipboard,
+  isImeComposing,
+} from '../lib/webPlatform';
+import {
+  AiBlockRenderer,
+  type AiBlockCustomRenderer,
+  type AiBlockNode,
+} from './AiBlockRenderer';
 import { Badge } from './Badge';
 import { Button, IconButton } from './Button';
 import { Select, type SelectOption } from './Select';
@@ -50,6 +62,8 @@ export interface AiMessage {
   steps?: AiToolStep[];
   references?: AiReference[];
   confirmation?: AiConfirmation;
+  /** 可选生成式 UI 结构化块（通过 AiBlockRenderer 安全渲染原生业务卡片） */
+  blocks?: AiBlockNode[];
 }
 
 export interface AiPanelProps {
@@ -74,6 +88,10 @@ export interface AiPanelProps {
   onFeedback?: (message: AiMessage, rating: 'up' | 'down') => void;
   onConfirm?: (message: AiMessage) => void;
   onReject?: (message: AiMessage) => void;
+  /** 生成式 UI 块内按钮/表格行点击回调 */
+  onBlockAction?: (action: string, payload?: Record<string, unknown>, node?: AiBlockNode) => void;
+  /** 扩展 AiBlockRenderer 自定义业务块渲染器 */
+  blockCustomRenderers?: Record<string, AiBlockCustomRenderer>;
   className?: string;
 }
 
@@ -105,13 +123,50 @@ export function AiPanel({
   onFeedback,
   onConfirm,
   onReject,
+  onBlockAction,
+  blockCustomRenderers,
   className,
 }: AiPanelProps) {
+  const workspace = useAiWorkspaceOptional();
   const [input, setInput] = useState('');
   const [innerModel, setInnerModel] = useState(modelOptions[0]?.value ?? 'tokeny-pro');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<{ id: string; status: 'copied' | 'failed' } | null>(null);
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'up' | 'down'>>({});
+  const [systemDark, setSystemDark] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false,
+  );
+  const copyTimerRef = useRef<number | null>(null);
   const resolvedModel = model ?? innerModel;
+
+  useEffect(() => {
+    if (theme !== 'system' || typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [theme]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const isDarkTheme = theme === 'dark' || (theme === 'system' && systemDark);
+
+  const handleCopyMessage = async (msg: AiMessage) => {
+    const text = typeof msg.content === 'string' ? msg.content : '';
+    const ok = await copyTextToClipboard(text);
+    setCopyState({ id: msg.id, status: ok ? 'copied' : 'failed' });
+    announceToScreenReader(ok ? '已复制回复内容' : '复制失败，请手动复制');
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyState((cur) => (cur?.id === msg.id ? null : cur));
+    }, 1600);
+  };
 
   const submit = () => {
     const trimmed = input.trim();
@@ -120,19 +175,32 @@ export function AiPanel({
     setInput('');
   };
 
+  const mergedContextItems = (() => {
+    const wsItems = workspace?.contexts ?? [];
+    if (wsItems.length === 0) return contextItems;
+    const seen = new Set(contextItems.map((c) => c.label));
+    return [
+      ...contextItems,
+      ...wsItems
+        .filter((item) => !seen.has(item.label))
+        .map((item) => ({ label: item.label, value: item.value })),
+    ];
+  })();
+
   return (
     <section
+      data-slot="ai-panel"
       data-theme={theme}
       className={cn(
-        theme === 'dark' && 'dark',
-        'flex h-full min-h-[540px] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-fg',
+        isDarkTheme && 'dark',
+        'flex h-full min-h-[540px] flex-col overflow-hidden rounded-xl border border-line bg-surface text-fg',
         className,
       )}
     >
       {/* Header */}
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-tk-xs">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
             <Sparkles size={15} />
           </span>
           <div className="min-w-0">
@@ -157,10 +225,10 @@ export function AiPanel({
       </header>
 
       {/* Context + Credits */}
-      {(contextItems.length > 0 || points !== undefined) && (
+      {(mergedContextItems.length > 0 || points !== undefined) && (
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-subtle/75 px-4 py-2.5">
-          <div className="flex min-w-0 items-center gap-4 overflow-x-auto tk-scrollbar">
-            {contextItems.map((item) => (
+          <div className="flex min-w-0 items-center gap-4 overflow-x-auto tk-scrollbar-none">
+            {mergedContextItems.map((item) => (
               <div key={item.label} className="min-w-0 shrink-0">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-dim">
                   {item.label}
@@ -228,57 +296,89 @@ export function AiPanel({
 
               {msg.role === 'assistant' && (
                 <div className="flex items-center gap-1 text-fg-dim">
-                  <button
-                    type="button"
-                    title="复制回复"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(typeof msg.content === 'string' ? msg.content : '');
-                      setCopiedId(msg.id);
-                      window.setTimeout(() => setCopiedId((id) => (id === msg.id ? null : id)), 1500);
-                    }}
-                    className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] transition hover:bg-muted hover:text-fg"
-                  >
-                    {copiedId === msg.id ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
-                    <span>{copiedId === msg.id ? '已复制' : '复制'}</span>
-                  </button>
+                  {typeof msg.content === 'string' && msg.content.length > 0 && (
+                    <button
+                      type="button"
+                      title="复制回复"
+                      aria-label={
+                        copyState?.id === msg.id
+                          ? copyState.status === 'copied'
+                            ? '已复制回复'
+                            : '复制失败'
+                          : '复制回复'
+                      }
+                      onClick={() => void handleCopyMessage(msg)}
+                      className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+                    >
+                      {copyState?.id === msg.id && copyState.status === 'copied' ? (
+                        <Check size={11} aria-hidden="true" className="text-emerald-500" />
+                      ) : copyState?.id === msg.id && copyState.status === 'failed' ? (
+                        <X size={11} aria-hidden="true" className="text-red-500" />
+                      ) : (
+                        <Copy size={11} aria-hidden="true" />
+                      )}
+                      <span>
+                        {copyState?.id === msg.id
+                          ? copyState.status === 'copied'
+                            ? '已复制'
+                            : '复制失败'
+                          : '复制'}
+                      </span>
+                    </button>
+                  )}
                   {onRegenerate && (
                     <button
                       type="button"
                       title="重新生成"
+                      aria-label="重新生成"
                       onClick={() => onRegenerate(msg)}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
                     >
-                      <RefreshCw size={11} />
+                      <RefreshCw size={11} aria-hidden="true" />
                     </button>
                   )}
                   <button
                     type="button"
                     title="有帮助"
+                    aria-label="标记为有帮助"
+                    aria-pressed={feedbackMap[msg.id] === 'up'}
                     onClick={() => {
                       setFeedbackMap((m) => ({ ...m, [msg.id]: 'up' }));
                       onFeedback?.(msg, 'up');
                     }}
                     className={cn(
-                      'inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg',
+                      'inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
                       feedbackMap[msg.id] === 'up' && 'text-emerald-500',
                     )}
                   >
-                    <ThumbsUp size={11} />
+                    <ThumbsUp size={11} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     title="待改进"
+                    aria-label="标记为待改进"
+                    aria-pressed={feedbackMap[msg.id] === 'down'}
                     onClick={() => {
                       setFeedbackMap((m) => ({ ...m, [msg.id]: 'down' }));
                       onFeedback?.(msg, 'down');
                     }}
                     className={cn(
-                      'inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg',
+                      'inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
                       feedbackMap[msg.id] === 'down' && 'text-red-500',
                     )}
                   >
-                    <ThumbsDown size={11} />
+                    <ThumbsDown size={11} aria-hidden="true" />
                   </button>
+                </div>
+              )}
+
+              {msg.blocks && msg.blocks.length > 0 && (
+                <div className="w-full">
+                  <AiBlockRenderer
+                    blocks={msg.blocks}
+                    customRenderers={blockCustomRenderers}
+                    onAction={onBlockAction}
+                  />
                 </div>
               )}
 
@@ -309,7 +409,7 @@ export function AiPanel({
                       key={ref.id}
                       type="button"
                       onClick={ref.onClick}
-                      className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-soft/60 px-2.5 py-1 text-[11.5px] font-semibold text-brand-hover transition hover:bg-brand-soft dark:border-brand/35 dark:bg-brand/15 dark:text-indigo-200"
+                      className="inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-soft/60 px-2.5 py-1 text-[11.5px] font-semibold text-brand-text transition hover:bg-brand-soft dark:border-brand/35 dark:bg-brand/15"
                     >
                       <ExternalLink size={11} />
                       <span>{ref.label}</span>
@@ -381,10 +481,12 @@ export function AiPanel({
         <div className="rounded-xl border border-line-strong bg-subtle/60 p-2.5 transition focus-within:border-brand focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/20">
           <textarea
             rows={2}
+            aria-label="消息输入框"
             value={input}
             disabled={quotaExhausted}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
+              if (isImeComposing(event)) return;
               if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
                 submit();

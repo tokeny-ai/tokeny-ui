@@ -4,14 +4,13 @@ import {
   useRef,
   useState,
   type ClipboardEvent,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { createPortal } from 'react-dom';
 import { Check, Pipette, Star, X } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size } from '../lib/types';
-import { readPortalTheme, useFloating } from '../lib/useFloating';
+import { isImeComposing, isLightHexColor } from '../lib/webPlatform';
+import { FloatingSurface } from './FloatingSurface';
 import { FormField } from './FormField';
 import { useTokenyTheme } from './ThemeProvider';
 
@@ -64,20 +63,10 @@ export function ColorPicker({
   const [open, setOpen] = useState(false);
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const floatingRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setDraft(current);
   }, [current]);
-
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    minWidth: 248,
-    estimatedHeight: 240,
-  });
 
   const commit = (hex: string) => {
     const normalized = hex.startsWith('#') ? hex.toUpperCase() : `#${hex.toUpperCase()}`;
@@ -90,14 +79,14 @@ export function ColorPicker({
     onChange?.(normalized);
   };
 
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
-
   return (
     <FormField label={label} htmlFor={id} hint={hint} error={error} className={className}>
       <button
         ref={triggerRef}
         id={id}
         type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         className={cn(
@@ -113,7 +102,7 @@ export function ColorPicker({
       >
         <span className="flex items-center gap-2">
           <span
-            className="h-4 w-4 shrink-0 rounded-[5px] border border-black/15 shadow-inner dark:border-white/20"
+            className="tk-color-swatch h-4 w-4 shrink-0 rounded-[5px] border border-black/15 shadow-inner dark:border-white/20"
             style={{ backgroundColor: current }}
           />
           <span className="font-mono font-semibold tabular-nums text-fg">{current}</span>
@@ -121,23 +110,19 @@ export function ColorPicker({
         <Pipette size={13} className="text-fg-muted" />
       </button>
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        popoverMode="auto"
+        minWidth={248}
+        estimatedHeight={240}
+      >
+        {({ placement }) => (
           <div
-            ref={floatingRef}
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
             className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] w-[264px] rounded-2xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md',
-              pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+              'w-[264px] rounded-2xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md',
+              placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
             )}
           >
             <div className="mb-2.5 flex items-center justify-between">
@@ -164,10 +149,11 @@ export function ColorPicker({
                     key={up}
                     type="button"
                     aria-label={`选择颜色 ${up}`}
+                    aria-pressed={selected}
                     onClick={() => commit(up)}
                     style={{ backgroundColor: up }}
                     className={cn(
-                      'relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-black/15 transition hover:scale-105 dark:border-white/15',
+                      'tk-color-swatch relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-black/15 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-white/15',
                       selected && 'ring-2 ring-brand ring-offset-2 ring-offset-elevated',
                     )}
                   >
@@ -175,7 +161,7 @@ export function ColorPicker({
                       <Check
                         size={13}
                         strokeWidth={3}
-                        className={up === '#FFFFFF' ? 'text-slate-900' : 'text-white'}
+                        className={isLightHexColor(up) ? 'text-slate-900' : 'text-white'}
                       />
                     )}
                   </button>
@@ -186,22 +172,25 @@ export function ColorPicker({
             {showInput && (
               <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
                 <span
-                  className="h-7 w-7 shrink-0 rounded-lg border border-black/15 dark:border-white/15"
+                  className="tk-color-swatch h-7 w-7 shrink-0 rounded-lg border border-black/15 dark:border-white/15"
                   style={{ backgroundColor: current }}
                 />
                 <input
+                  aria-label="十六进制色值"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   onBlur={() => commit(draft)}
-                  onKeyDown={(e) => e.key === 'Enter' && commit(draft)}
+                  onKeyDown={(e) => {
+                    if (!isImeComposing(e) && e.key === 'Enter') commit(draft);
+                  }}
                   placeholder="#4F46E5"
                   className="h-7 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2 font-mono text-xs font-semibold uppercase text-fg outline-none focus:border-brand"
                 />
               </div>
             )}
-          </div>,
-          document.body,
+          </div>
         )}
+      </FloatingSurface>
     </FormField>
   );
 }
@@ -283,7 +272,7 @@ export function TagInput({
         {tags.map((tag, idx) => (
           <span
             key={`${tag}-${idx}`}
-            className="inline-flex items-center gap-1 rounded-md border border-brand-border/80 bg-brand-soft/80 px-2 py-0.5 text-xs font-semibold text-brand-hover dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200"
+            className="inline-flex items-center gap-1 rounded-md border border-brand-border/80 bg-brand-soft/80 px-2 py-0.5 text-xs font-semibold text-brand-text dark:border-brand/35 dark:bg-brand/20"
           >
             <span>{tag}</span>
             {!disabled && (
@@ -291,7 +280,7 @@ export function TagInput({
                 type="button"
                 aria-label={`移除 ${tag}`}
                 onClick={() => removeTag(idx)}
-                className="inline-flex h-3.5 w-3.5 items-center justify-center rounded hover:bg-brand/20"
+                className="inline-flex h-4 w-4 items-center justify-center rounded hover:bg-brand/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
               >
                 <X size={10} />
               </button>
@@ -304,6 +293,7 @@ export function TagInput({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
+            if (isImeComposing(e)) return;
             if (e.key === 'Enter' || e.key === ',') {
               e.preventDefault();
               addTag(draft);
@@ -455,32 +445,53 @@ export function OtpInput({
   const ctx = useTokenyTheme();
   const resolvedSize = size ?? ctx.size;
   const [inner, setInner] = useState(defaultValue.slice(0, length));
-  const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const [focused, setFocused] = useState(false);
+  const [caretIndex, setCaretIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const current = (value ?? inner).slice(0, length);
+  const onChangeRef = useRef(onChange);
+  const onCompleteRef = useRef(onComplete);
+  onChangeRef.current = onChange;
+  onCompleteRef.current = onComplete;
 
   const commit = (next: string) => {
     const clean = next.replace(/[^a-zA-Z0-9]/g, '').slice(0, length);
     if (value === undefined) setInner(clean);
-    onChange?.(clean);
-    if (clean.length === length) onComplete?.(clean);
+    onChangeRef.current?.(clean);
+    if (clean.length === length) onCompleteRef.current?.(clean);
   };
 
-  const setChar = (idx: number, char: string) => {
-    const arr = Array.from({ length }, (_, i) => current[i] ?? '');
-    arr[idx] = char.slice(-1);
-    const joined = arr.join('');
-    commit(joined);
-    if (char && idx < length - 1) refs.current[idx + 1]?.focus();
-  };
-
-  const handleKeyDown = (idx: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !current[idx] && idx > 0) {
-      refs.current[idx - 1]?.focus();
-    } else if (e.key === 'ArrowLeft' && idx > 0) {
-      refs.current[idx - 1]?.focus();
-    } else if (e.key === 'ArrowRight' && idx < length - 1) {
-      refs.current[idx + 1]?.focus();
+  // Optional progressive WebOTP support when available in Chromium/mobile WebViews
+  useEffect(() => {
+    if (
+      disabled ||
+      typeof window === 'undefined' ||
+      !('OTPCredential' in window) ||
+      !navigator.credentials?.get
+    ) {
+      return;
     }
+    const ac = new AbortController();
+    const requestOptions = {
+      otp: { transport: ['sms'] },
+      signal: ac.signal,
+    } as CredentialRequestOptions;
+    navigator.credentials
+      .get(requestOptions)
+      .then((cred) => {
+        const otp = cred as (Credential & { code?: string }) | null;
+        if (otp?.code) commit(otp.code);
+      })
+      .catch(() => {
+        /* ignore AbortError or unsupported platform rejection */
+      });
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [disabled, length]);
+
+  const syncCaret = () => {
+    const pos = inputRef.current?.selectionStart ?? current.length;
+    setCaretIndex(Math.min(Math.max(0, pos), length - 1));
   };
 
   const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
@@ -488,40 +499,77 @@ export function OtpInput({
     const pasted = e.clipboardData.getData('text').replace(/[^a-zA-Z0-9]/g, '').slice(0, length);
     if (!pasted) return;
     commit(pasted);
-    refs.current[Math.min(length - 1, pasted.length)]?.focus();
+    setCaretIndex(Math.min(length - 1, pasted.length));
   };
 
+  const activeIdx = focused ? Math.min(caretIndex, Math.min(current.length, length - 1)) : -1;
+
   return (
-    <div className={cn('inline-flex items-center gap-2', error && 'animate-tk-shake', className)}>
-      {Array.from({ length }, (_, idx) => (
-        <input
-          key={idx}
-          ref={(el) => {
-            refs.current[idx] = el;
-          }}
-          type={masked ? 'password' : 'text'}
-          inputMode="numeric"
-          maxLength={1}
-          disabled={disabled}
-          value={current[idx] ?? ''}
-          aria-label={`第 ${idx + 1} 位验证码`}
-          onChange={(e) => setChar(idx, e.target.value)}
-          onKeyDown={(e) => handleKeyDown(idx, e)}
-          onPaste={handlePaste}
-          className={cn(
-            'border bg-surface text-center font-mono font-bold tabular-nums text-fg shadow-tk-inset outline-none transition-all',
-            resolvedSize === 'sm'
-              ? 'h-9 w-8 rounded-lg text-sm'
-              : resolvedSize === 'lg'
-                ? 'h-12 w-11 rounded-xl text-lg'
-                : 'h-11 w-10 rounded-[10px] text-base',
-            error
-              ? 'border-red-400 focus:border-red-500 focus:ring-[3px] focus:ring-red-500/20'
-              : 'border-line-strong focus:border-brand focus:ring-[3px] focus:ring-brand/15',
-            disabled && 'cursor-not-allowed opacity-55',
-          )}
-        />
-      ))}
+    <div
+      className={cn(
+        'relative inline-flex items-center gap-2',
+        error && 'animate-tk-shake',
+        className,
+      )}
+    >
+      {/* Single native input for reliable SMS OTP autofill, paste, and screen-reader semantics */}
+      <input
+        ref={inputRef}
+        type={masked ? 'password' : 'text'}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9a-zA-Z]*"
+        maxLength={length}
+        disabled={disabled}
+        value={current}
+        aria-label={`请输入 ${length} 位验证码`}
+        aria-invalid={error || undefined}
+        onFocus={() => {
+          setFocused(true);
+          syncCaret();
+        }}
+        onBlur={() => setFocused(false)}
+        onSelect={syncCaret}
+        onKeyUp={syncCaret}
+        onChange={(e) => {
+          commit(e.target.value);
+          setCaretIndex(Math.min(length - 1, e.target.value.replace(/[^a-zA-Z0-9]/g, '').length));
+        }}
+        onPaste={handlePaste}
+        className="absolute inset-0 z-10 h-full w-full cursor-text opacity-0 disabled:cursor-not-allowed"
+      />
+      {Array.from({ length }, (_, idx) => {
+        const char = current[idx] ?? '';
+        const isActive = idx === activeIdx;
+        return (
+          <span
+            key={idx}
+            aria-hidden="true"
+            className={cn(
+              'inline-flex items-center justify-center border bg-surface font-mono font-bold tabular-nums text-fg shadow-tk-inset transition-all',
+              resolvedSize === 'sm'
+                ? 'h-9 w-8 rounded-lg text-sm'
+                : resolvedSize === 'lg'
+                  ? 'h-12 w-11 rounded-xl text-lg'
+                  : 'h-11 w-10 rounded-[10px] text-base',
+              error
+                ? isActive
+                  ? 'border-red-500 ring-[3px] ring-red-500/20'
+                  : 'border-red-400'
+                : isActive
+                  ? 'border-brand ring-[3px] ring-brand/15'
+                  : 'border-line-strong',
+              disabled && 'opacity-55',
+            )}
+          >
+            {char ? (
+              masked ? '•' : char
+            ) : isActive ? (
+              <span className="h-4 w-[1.5px] animate-pulse bg-brand" />
+            ) : null}
+          </span>
+        );
+      })}
     </div>
   );
 }

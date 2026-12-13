@@ -125,16 +125,16 @@ export function DemoBox({
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors ${
+      className={`tk-surface flex flex-col overflow-hidden rounded-xl transition-colors ${
         fullWidth ? 'lg:col-span-2' : ''
       }`}
     >
       <div className="p-6">{children}</div>
-      <div className="border-t border-line px-5 py-3.5">
+      <div className="border-t border-line bg-subtle/40 px-5 py-3.5 dark:bg-canvas/45">
         <div className="text-[13px] font-bold text-fg">{title}</div>
         {description && <p className="mt-1 text-xs leading-relaxed text-fg-muted">{description}</p>}
       </div>
-      <div className="flex items-center justify-end gap-1 border-t border-dashed border-line px-3 py-1.5 text-fg-muted">
+      <div className="flex items-center justify-end gap-1 border-t border-dashed border-line bg-subtle/40 px-3 py-1.5 text-fg-muted dark:bg-canvas/45">
         <button
           type="button"
           onClick={copy}
@@ -147,7 +147,7 @@ export function DemoBox({
           type="button"
           onClick={() => setShowCode((s) => !s)}
           className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition hover:bg-muted hover:text-fg ${
-            showCode ? 'bg-brand-soft/80 text-brand dark:bg-brand/20 dark:text-indigo-200' : ''
+            showCode ? 'bg-brand-soft/80 text-brand-text dark:bg-brand/20' : ''
           }`}
         >
           <Code2 size={12} />
@@ -194,13 +194,13 @@ const HOLIDAY_META = (iso: string): CalendarDateMeta | undefined => {
 const DEMO_IMG_1 =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="640" height="480" fill="url(#g1)"/><circle cx="510" cy="110" r="120" fill="#ffffff" fill-opacity="0.14"/><rect x="52" y="64" width="320" height="190" rx="24" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" fill-opacity="0.35"/><rect x="82" y="102" width="150" height="18" rx="9" fill="#ffffff" fill-opacity="0.88"/><rect x="82" y="138" width="220" height="12" rx="6" fill="#ffffff" fill-opacity="0.55"/><rect x="82" y="190" width="108" height="34" rx="10" fill="#ffffff"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="640" height="480" fill="url(#g1)"/><circle cx="510" cy="110" r="120" fill="#ffffff" fill-opacity="0.14"/><rect x="52" y="64" width="320" height="190" rx="24" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.35"/><rect x="82" y="102" width="150" height="18" rx="9" fill="#ffffff" fill-opacity="0.88"/><rect x="82" y="138" width="220" height="12" rx="6" fill="#ffffff" fill-opacity="0.55"/><rect x="82" y="190" width="108" height="34" rx="10" fill="#ffffff"/></svg>`,
   );
 
 const DEMO_IMG_2 =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="640" height="480" fill="url(#g2)"/><circle cx="160" cy="360" r="160" fill="#6366f1" fill-opacity="0.28"/><circle cx="520" cy="120" r="140" fill="#06b6d4" fill-opacity="0.22"/><rect x="96" y="106" width="448" height="268" rx="26" fill="#ffffff" fill-opacity="0.08" stroke="#a5b4fc" stroke-opacity="0.35"/><rect x="136" y="156" width="180" height="20" rx="10" fill="#e0e7ff"/><rect x="136" y="196" width="280" height="12" rx="6" fill="#94a3b8" fill-opacity="0.7"/><rect x="136" y="280" width="120" height="38" rx="12" fill="#818cf8"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="640" height="480" fill="url(#g2)"/><circle cx="160" cy="360" r="160" fill="#6366f1" fill-opacity="0.28"/><circle cx="520" cy="120" r="140" fill="#06b6d4" fill-opacity="0.22"/><rect x="96" y="106" width="448" height="268" rx="26" fill="#ffffff" fill-opacity="0.08" stroke="#a5b4fc" stroke-opacity="0.35"/><rect x="136" y="156" width="180" height="20" rx="10" fill="#e0e7ff"/><rect x="136" y="196" width="280" height="12" rx="6" fill="#94a3b8" fill-opacity="0.7"/><rect x="136" y="280" width="120" height="38" rx="12" fill="#818cf8"/></svg>`,
   );
 
 /* ---------- Individual Component Detail Views ---------- */
@@ -1549,7 +1549,7 @@ export function App() {
                       <div
                         key={item}
                         className={`rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-                          idx === 2 ? 'bg-brand-soft text-brand-hover dark:bg-brand/20 dark:text-indigo-200' : 'text-fg-secondary'
+                          idx === 2 ? 'bg-brand-soft text-brand-text dark:bg-brand/20' : 'text-fg-secondary'
                         }`}
                       >
                         {item}

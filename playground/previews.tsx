@@ -38,7 +38,7 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
       return (
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-[10px] font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-[10px] font-semibold text-brand-text dark:bg-brand/20">
               <i className="h-1.5 w-1.5 rounded-full bg-current" />
               进行中
             </span>
@@ -150,7 +150,7 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
             操作 <ChevronDown size={11} />
           </span>
           <div className="w-28 rounded-lg border border-line bg-elevated p-1 shadow-tk-sm">
-            <div className="rounded bg-brand-soft/80 px-2 py-1 text-[9px] font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200">
+            <div className="rounded bg-brand-soft/80 px-2 py-1 text-[9px] font-semibold text-brand-text dark:bg-brand/20">
               导出 PNG
             </div>
             <div className="px-2 py-1 text-[9px] text-fg-muted">复制链接</div>
@@ -188,7 +188,7 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
             <ChevronDown size={12} className="rotate-180 text-brand" />
           </div>
           <div className="rounded-lg border border-line bg-elevated p-1 shadow-tk-sm">
-            <div className="flex items-center justify-between rounded bg-brand-soft/80 px-2 py-1 text-[9px] font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200">
+            <div className="flex items-center justify-between rounded bg-brand-soft/80 px-2 py-1 text-[9px] font-semibold text-brand-text dark:bg-brand/20">
               <span>产品发布计划</span>
               <Check size={10} />
             </div>
@@ -220,7 +220,7 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
                     start || end
                       ? 'bg-brand font-bold text-white'
                       : mid
-                        ? 'bg-brand-soft text-brand-hover dark:bg-brand/25 dark:text-indigo-200'
+                        ? 'bg-brand-soft text-brand-text dark:bg-brand/25'
                         : 'text-fg-muted'
                   }`}
                 >
@@ -386,7 +386,7 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
             <div className="h-1.5 w-14 rounded bg-fg/70" />
             <div className="mt-1.5 h-1.5 w-24 rounded bg-muted" />
           </div>
-          <span className="rounded-md bg-brand-soft px-2.5 py-1 text-[9px] font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200">
+          <span className="rounded-md bg-brand-soft px-2.5 py-1 text-[9px] font-semibold text-brand-text dark:bg-brand/20">
             触发元素
           </span>
         </div>
@@ -558,10 +558,10 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
     case 'tag-input':
       return (
         <div className="flex w-44 flex-wrap items-center gap-1 rounded-lg border border-brand bg-surface p-2 ring-2 ring-brand/15">
-          <span className="rounded bg-brand-soft px-1.5 py-0.5 text-[9px] font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200">
+          <span className="rounded bg-brand-soft px-1.5 py-0.5 text-[9px] font-semibold text-brand-text dark:bg-brand/20">
             AI 架构 ×
           </span>
-          <span className="rounded bg-brand-soft px-1.5 py-0.5 text-[9px] font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200">
+          <span className="rounded bg-brand-soft px-1.5 py-0.5 text-[9px] font-semibold text-brand-text dark:bg-brand/20">
             Design ×
           </span>
           <span className="h-3 w-px bg-brand" />
@@ -801,6 +801,41 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
           <div className="flex gap-1 text-[8px]">
             <span className="rounded bg-emerald-500/15 px-1 text-emerald-600">新增 2</span>
             <span className="rounded bg-brand-soft px-1 text-brand">调整 3</span>
+          </div>
+        </div>
+      );
+
+    case 'ai-embedded':
+      return (
+        <div className="w-44 space-y-1.5 rounded-lg border border-dashed border-brand/55 bg-brand-soft/25 p-2">
+          <div className="flex items-center justify-between text-[8.5px]">
+            <span className="rounded bg-brand-soft px-1 py-0.5 font-semibold text-brand">AI 建议</span>
+            <div className="flex gap-1">
+              <span className="rounded border border-line bg-surface px-1 text-fg-muted">撤回</span>
+              <span className="rounded bg-brand px-1 font-semibold text-white">采纳</span>
+            </div>
+          </div>
+          <div className="h-2 w-4/5 rounded bg-muted" />
+          <div className="h-2 w-3/5 rounded bg-muted/70" />
+        </div>
+      );
+
+    case 'ai-generative-ui':
+      return (
+        <div className="w-44 space-y-1.5 rounded-lg border border-line bg-surface p-2">
+          <div className="flex items-center justify-between text-[8px] font-mono text-fg-dim">
+            <span>JSON → UI</span>
+            <span className="rounded bg-emerald-500/15 px-1 text-emerald-600">13 Blocks</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <div className="rounded border border-line bg-subtle p-1">
+              <div className="h-1.5 w-6 rounded bg-fg-dim/50" />
+              <div className="mt-1 h-2.5 w-10 rounded bg-brand/70" />
+            </div>
+            <div className="rounded border border-line bg-subtle p-1">
+              <div className="h-1.5 w-7 rounded bg-fg-dim/50" />
+              <div className="mt-1 h-2.5 w-8 rounded bg-emerald-500/70" />
+            </div>
           </div>
         </div>
       );

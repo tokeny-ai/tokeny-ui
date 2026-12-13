@@ -1,7 +1,9 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
+  type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
@@ -42,12 +44,12 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl text-fg transition-all duration-150',
+        'rounded-xl text-fg transition-colors duration-150',
         variant === 'default' && 'tk-surface',
-        variant === 'elevated' && 'border border-line bg-elevated shadow-tk-sm dark:shadow-tk-dark-bevel',
-        variant === 'glass' && 'border border-line/70 bg-surface/75 backdrop-blur-md shadow-tk-sm',
+        variant === 'elevated' && 'border border-line bg-elevated',
+        variant === 'glass' && 'border border-line/70 bg-surface/75 backdrop-blur-md',
         variant === 'bordered' && 'border-2 border-line-strong bg-surface',
-        interactive && 'cursor-pointer hover:-translate-y-0.5 hover:border-brand/45 hover:shadow-tk-sm',
+        interactive && 'cursor-pointer hover:border-brand/50 hover:bg-subtle/40',
         className,
       )}
       {...props}
@@ -70,7 +72,7 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-sm font-bold text-fg', className)} {...props} />;
+  return <h3 className={cn('tk-heading-balance text-sm font-bold text-fg', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
@@ -90,7 +92,7 @@ export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElemen
   );
 }
 
-/* ---------- Collapse (smooth CSS grid-rows animation) ---------- */
+/* ---------- Collapse (native <details> + ::details-content smooth animation) ---------- */
 export interface CollapseItemData {
   key: string;
   title: ReactNode;
@@ -109,13 +111,18 @@ export function Collapse({
   accordion?: boolean;
   className?: string;
 }) {
-  const [openKeys, setOpenKeys] = useState<string[]>(defaultActiveKeys);
+  const groupName = useId();
+  const [openKeys, setOpenKeys] = useState<string[]>(() =>
+    accordion ? defaultActiveKeys.slice(0, 1) : defaultActiveKeys,
+  );
 
-  const toggle = (key: string) => {
+  const handleToggle = (key: string, nextOpen: boolean) => {
     setOpenKeys((prev) => {
-      const exists = prev.includes(key);
-      if (accordion) return exists ? [] : [key];
-      return exists ? prev.filter((k) => k !== key) : [...prev, key];
+      if (nextOpen) {
+        if (accordion) return [key];
+        return prev.includes(key) ? prev : [...prev, key];
+      }
+      return prev.filter((k) => k !== key);
     });
   };
 
@@ -124,35 +131,32 @@ export function Collapse({
       {items.map((item) => {
         const isOpen = openKeys.includes(item.key);
         return (
-          <div key={item.key}>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => toggle(item.key)}
-              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[13px] font-semibold text-fg transition hover:bg-subtle"
-            >
+          <details
+            key={item.key}
+            name={accordion ? groupName : undefined}
+            open={isOpen}
+            onToggle={(e) => handleToggle(item.key, e.currentTarget.open)}
+            className="tk-collapse-item"
+          >
+            <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-left text-[13px] font-semibold text-fg transition hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35">
               <span className="flex items-center gap-2">
                 <ChevronRight
                   size={15}
-                  className={cn('shrink-0 text-fg-muted transition-transform duration-200', isOpen && 'rotate-90 text-brand')}
+                  aria-hidden="true"
+                  className="tk-collapse-chevron shrink-0 text-fg-muted transition-transform duration-200"
                 />
                 <span>{item.title}</span>
               </span>
-              {item.extra}
-            </button>
-            <div
-              className={cn(
-                'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
-                isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+              {item.extra && (
+                <span className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                  {item.extra}
+                </span>
               )}
-            >
-              <div className="overflow-hidden">
-                <div className="border-t border-line/60 px-4 py-3 pl-9 text-xs leading-relaxed text-fg-secondary">
-                  {item.content}
-                </div>
-              </div>
+            </summary>
+            <div className="border-t border-line/60 px-4 py-3 pl-9 text-xs leading-relaxed text-fg-secondary">
+              {item.content}
             </div>
-          </div>
+          </details>
         );
       })}
     </div>
@@ -228,7 +232,10 @@ export function Tree({
   };
 
   const renderNodes = (nodes: TreeNode[], depth = 0) => (
-    <ul className={cn(depth > 0 && 'ml-3.5 border-l border-line pl-2.5', 'space-y-0.5')}>
+    <ul
+      role={depth === 0 ? 'tree' : 'group'}
+      className={cn(depth > 0 && 'ml-3.5 border-l border-line pl-2.5', 'space-y-0.5')}
+    >
       {nodes.map((node) => {
         const hasChildren = Boolean(node.children?.length);
         const isExpanded = Boolean(normalizedQuery) || expanded.includes(node.key);
@@ -236,18 +243,35 @@ export function Tree({
 
         return (
           <li key={node.key}>
-            <div
-              onClick={() => {
-                if (selectedKey === undefined) setInnerSelected(node.key);
-                onSelect?.(node);
-              }}
-              className={cn(
-                'group flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[13px] transition-colors',
-                isSelected
-                  ? 'bg-brand-soft/75 font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200'
-                  : 'text-fg-secondary hover:bg-muted hover:text-fg',
-              )}
-            >
+              <div
+                role="treeitem"
+                tabIndex={0}
+                aria-selected={isSelected}
+                aria-expanded={hasChildren ? isExpanded : undefined}
+                onClick={() => {
+                  if (selectedKey === undefined) setInnerSelected(node.key);
+                  onSelect?.(node);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (selectedKey === undefined) setInnerSelected(node.key);
+                    onSelect?.(node);
+                  } else if (hasChildren && event.key === 'ArrowRight' && !isExpanded) {
+                    event.preventDefault();
+                    toggleExpand(node.key);
+                  } else if (hasChildren && event.key === 'ArrowLeft' && isExpanded) {
+                    event.preventDefault();
+                    toggleExpand(node.key);
+                  }
+                }}
+                className={cn(
+                  'group flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
+                  isSelected
+                    ? 'bg-brand-soft/75 font-semibold text-brand-text dark:bg-brand/20'
+                    : 'text-fg-secondary hover:bg-muted hover:text-fg',
+                )}
+              >
               {hasChildren ? (
                 <button
                   type="button"
@@ -290,7 +314,7 @@ export function Tree({
               {node.extra && (
                 <span
                   onClick={(e) => e.stopPropagation()}
-                  className="ml-auto inline-flex shrink-0 items-center opacity-0 transition group-hover:opacity-100"
+                  className="ml-auto inline-flex shrink-0 items-center opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100"
                 >
                   {node.extra}
                 </span>
@@ -444,7 +468,13 @@ export function Upload({
         role="button"
         tabIndex={0}
         onClick={() => !disabled && inputRef.current?.click()}
-        onKeyDown={(event) => !disabled && (event.key === 'Enter' || event.key === ' ') && inputRef.current?.click()}
+        onKeyDown={(event) => {
+          if (disabled) return;
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
         onDragOver={(event) => {
           if (disabled) return;
           event.preventDefault();
@@ -507,7 +537,7 @@ export function Upload({
                   type="button"
                   aria-label={`移除 ${file.name}`}
                   onClick={() => remove(file.uid)}
-                  className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black/65 text-white opacity-0 transition group-hover:opacity-100"
+                  className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black/65 text-white opacity-0 transition focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white group-hover:opacity-100"
                 >
                   <Trash2 size={12} />
                 </button>
@@ -670,7 +700,7 @@ export function Statistic({
         : 'text-brand';
 
   return (
-    <div className={cn('tk-surface rounded-2xl p-4 transition-colors', className)}>
+    <div className={cn('tk-surface rounded-xl p-4 transition-colors', className)}>
       <div className="flex items-center justify-between gap-2 text-xs font-semibold text-fg-muted">
         <span>{label}</span>
         {icon && (
@@ -716,7 +746,14 @@ export function Statistic({
   );
 }
 
-/* ---------- Progress (line + circle + striped), Skeleton (shimmer), EmptyState, Alert ---------- */
+/* ---------- Progress (native <progress> line + ring + striped), Skeleton (shimmer), EmptyState, Alert ---------- */
+const PROGRESS_TONE_COLOR: Record<'brand' | 'success' | 'warning' | 'danger', string> = {
+  brand: 'rgb(var(--tkui-brand))',
+  success: 'rgb(16 185 129)',
+  warning: 'rgb(245 158 11)',
+  danger: 'rgb(239 68 68)',
+};
+
 export function Progress({
   value,
   label,
@@ -724,6 +761,8 @@ export function Progress({
   size,
   variant = 'line',
   striped = false,
+  indeterminate = false,
+  ariaLabel,
   className,
 }: {
   value: number;
@@ -732,59 +771,53 @@ export function Progress({
   size?: Size;
   variant?: 'line' | 'circle';
   striped?: boolean;
+  indeterminate?: boolean;
+  ariaLabel?: string;
   className?: string;
 }) {
   const ctx = useTokenyTheme();
   const resolvedSize = size ?? ctx.size;
+  const labelId = useId();
   const clamped = Math.min(100, Math.max(0, value));
-  const barTone = {
-    brand: 'bg-brand',
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    danger: 'bg-red-500',
-  }[tone];
-  const strokeTone = {
-    brand: 'text-brand',
-    success: 'text-emerald-500',
-    warning: 'text-amber-500',
-    danger: 'text-red-500',
-  }[tone];
+  const fillColor = PROGRESS_TONE_COLOR[tone];
 
   if (variant === 'circle') {
     const dim = resolvedSize === 'sm' ? 56 : resolvedSize === 'lg' ? 96 : 74;
     const stroke = resolvedSize === 'sm' ? 5 : resolvedSize === 'lg' ? 7 : 6;
-    const r = (dim - stroke) / 2;
-    const circ = 2 * Math.PI * r;
-    const offset = circ * (1 - clamped / 100);
     return (
       <div className={cn('inline-flex flex-col items-center gap-1.5', className)}>
-        <div className="relative inline-flex items-center justify-center" style={{ width: dim, height: dim }}>
-          <svg width={dim} height={dim} className="-rotate-90">
-            <circle
-              cx={dim / 2}
-              cy={dim / 2}
-              r={r}
-              fill="none"
-              strokeWidth={stroke}
-              className="stroke-muted"
-            />
-            <circle
-              cx={dim / 2}
-              cy={dim / 2}
-              r={r}
-              fill="none"
-              strokeWidth={stroke}
-              strokeDasharray={circ}
-              strokeDashoffset={offset}
-              strokeLinecap="round"
-              className={cn('stroke-current transition-all duration-300', strokeTone)}
-            />
-          </svg>
-          <span className="absolute font-mono text-xs font-bold tabular-nums text-fg">
-            {clamped}%
-          </span>
+        <div
+          className="relative inline-flex items-center justify-center"
+          style={{ width: dim, height: dim }}
+        >
+          <progress
+            value={indeterminate ? undefined : clamped}
+            max={100}
+            aria-labelledby={label !== undefined ? labelId : undefined}
+            aria-label={label === undefined ? (ariaLabel ?? '进度') : undefined}
+            className="tk-progress-ring h-full w-full"
+            style={
+              {
+                '--tk-progress-val': indeterminate ? 25 : clamped,
+                '--tk-ring-thickness': `${stroke}px`,
+                '--tk-ring-fill': fillColor,
+              } as CSSProperties
+            }
+          />
+          {!indeterminate && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute font-mono text-xs font-bold tabular-nums text-fg"
+            >
+              {clamped}%
+            </span>
+          )}
         </div>
-        {label && <span className="text-xs font-medium text-fg-muted">{label}</span>}
+        {label !== undefined && (
+          <span id={labelId} className="text-xs font-medium text-fg-muted">
+            {label}
+          </span>
+        )}
       </div>
     );
   }
@@ -795,20 +828,28 @@ export function Progress({
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label !== undefined && (
         <div className="flex items-center justify-between text-xs">
-          <span className="font-medium text-fg-secondary">{label}</span>
-          <span className="font-mono font-semibold tabular-nums text-fg-muted">{clamped}%</span>
+          <span id={labelId} className="font-medium text-fg-secondary">
+            {label}
+          </span>
+          {!indeterminate && (
+            <span aria-hidden="true" className="font-mono font-semibold tabular-nums text-fg-muted">
+              {clamped}%
+            </span>
+          )}
         </div>
       )}
-      <div className={cn('w-full overflow-hidden rounded-full bg-muted', trackH)}>
-        <div
-          className={cn(
-            'h-full rounded-full transition-all duration-300',
-            barTone,
-            striped && 'tk-progress-striped animate-tk-stripe',
-          )}
-          style={{ width: `${clamped}%` }}
-        />
-      </div>
+      <progress
+        value={indeterminate ? undefined : clamped}
+        max={100}
+        aria-labelledby={label !== undefined ? labelId : undefined}
+        aria-label={label === undefined ? (ariaLabel ?? '进度') : undefined}
+        style={{ '--tk-prog-fill': fillColor } as CSSProperties}
+        className={cn(
+          'tk-progress-bar block w-full',
+          trackH,
+          striped && 'tk-progress-bar-striped',
+        )}
+      />
     </div>
   );
 }
@@ -835,13 +876,13 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-subtle/40 px-6 py-10 text-center', className)}>
+    <div className={cn('flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-subtle/40 px-6 py-10 text-center', className)}>
       {icon && (
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-surface text-fg-muted shadow-tk-xs">
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted">
           {icon}
         </div>
       )}
-      <h4 className="text-sm font-bold text-fg">{title}</h4>
+      <h4 className="tk-heading-balance text-sm font-bold text-fg">{title}</h4>
       {description && <p className="mt-1 max-w-sm text-xs leading-relaxed text-fg-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -854,8 +895,8 @@ const ALERT_STYLES: Record<Tone, { box: string; icon: ReactNode }> = {
     icon: <Info size={16} className="text-fg-muted" />,
   },
   brand: {
-    box: 'border-brand-border bg-brand-soft/60 text-brand-hover dark:border-brand/35 dark:bg-brand/15 dark:text-indigo-200',
-    icon: <Info size={16} className="text-brand" />,
+    box: 'border-brand-border bg-brand-soft/60 text-brand-text dark:border-brand/35 dark:bg-brand/15',
+    icon: <Info size={16} className="text-brand-text" />,
   },
   info: {
     box: 'border-sky-200 bg-sky-50/80 text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200',

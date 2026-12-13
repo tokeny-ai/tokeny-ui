@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -12,11 +13,19 @@ import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, ChevronRight, Search, X } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size, Tone } from '../lib/types';
-import { readPortalTheme, useFloating, type FloatingPlacement } from '../lib/useFloating';
+import { readPortalTheme, type FloatingPlacement } from '../lib/useFloating';
 import { useWindowSizeClass } from '../lib/useWindowSizeClass';
+import {
+  announceToScreenReader,
+  handleRovingKeyDown,
+  isImeComposing,
+  supportsPopover,
+  useModalDialog,
+} from '../lib/webPlatform';
 import { Button, IconButton } from './Button';
+import { FloatingSurface } from './FloatingSurface';
 
-/* ---------- Dialog (Portal, never clips nested Select/Calendar popovers) ---------- */
+/* ---------- Dialog (Native <dialog>.showModal() Top-Layer, focus trap & scroll containment) ---------- */
 export type DialogSize = Size | 'xl' | '2xl';
 
 export interface DialogProps {
@@ -66,104 +75,97 @@ export function Dialog({
   testId,
 }: DialogProps) {
   const titleId = useId();
+  const descId = useId();
   const { isCompact } = useWindowSizeClass();
   const asSheet = mobileSheet && isCompact;
 
-  useEffect(() => {
-    if (!open || !closeOnEsc) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onOpenChange(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [closeOnEsc, open, onOpenChange]);
+  const { dialogRef, mounted, closedbyAttr } = useModalDialog({
+    open,
+    onClose: () => onOpenChange(false),
+    closeOnBackdrop,
+    closeOnEsc,
+  });
 
-  if (!open) return null;
+  if (!mounted) return null;
 
-  const portalTheme = typeof document !== 'undefined' ? readPortalTheme(null) : { isDark: false, themeStyle: {} };
-
-  const node = (
-    <div
-      data-theme={portalTheme.isDark ? 'dark' : 'light'}
-      style={portalTheme.themeStyle}
+  return (
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: closedbyAttr } as Record<string, string>)}
+      aria-labelledby={!hideHeader && title ? titleId : undefined}
+      aria-describedby={!hideHeader && description ? descId : undefined}
+      aria-label={hideHeader || !title ? '对话框' : undefined}
+      data-testid={testId}
+      data-dialog-variant={asSheet ? 'sheet' : 'modal'}
+      data-presentation={asSheet ? 'sheet' : 'dialog'}
       className={cn(
-        portalTheme.isDark && 'dark',
-        'fixed inset-0 z-[5000] flex',
-        asSheet ? 'items-end justify-center p-0' : 'items-center justify-center p-4',
+        'tk-dialog overflow-hidden border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg',
+        asSheet
+          ? 'w-full rounded-t-[22px] rounded-b-none border-b-0'
+          : cn('w-[calc(100vw-2rem)] rounded-2xl', DIALOG_WIDTH[size]),
+        className,
       )}
     >
+      {asSheet && (
+        <div className="flex shrink-0 justify-center pt-2.5 pb-1">
+          <span className="h-1 w-9 rounded-full bg-line-strong" />
+        </div>
+      )}
+      {!hideHeader && (
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <div className="flex min-w-0 items-start gap-3">
+            {tone !== 'default' && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
+                  tone === 'danger'
+                    ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                )}
+              >
+                <AlertTriangle size={16} />
+              </span>
+            )}
+            <div className="min-w-0">
+              <h2 id={titleId} className="tk-heading-balance text-base font-bold text-fg">
+                {title}
+              </h2>
+              {description && (
+                <p id={descId} className="mt-1 text-xs text-fg-muted">
+                  {description}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {headerExtra}
+            <IconButton label="关闭对话框" size="sm" onClick={() => onOpenChange(false)}>
+              <X size={16} />
+            </IconButton>
+          </div>
+        </div>
+      )}
       <div
-        aria-hidden="true"
-        onClick={() => closeOnBackdrop && onOpenChange(false)}
-        className="fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] animate-tk-fade-in"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={!hideHeader && title ? titleId : undefined}
-        data-testid={testId}
-        data-presentation={asSheet ? 'sheet' : 'dialog'}
         className={cn(
-          'relative z-10 flex w-full flex-col overflow-hidden border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg',
-          asSheet
-            ? 'max-h-[88dvh] rounded-t-[22px] rounded-b-none border-b-0 animate-tk-slide-up'
-            : cn('rounded-2xl animate-tk-dialog-in', DIALOG_WIDTH[size]),
-          className,
+          'min-h-0 flex-1 max-h-[78dvh] overflow-y-auto px-5 py-5 tk-scrollbar tk-scrollbar-stable',
+          bodyClassName,
         )}
       >
-        {asSheet && (
-          <div className="flex shrink-0 justify-center pt-2.5 pb-1">
-            <span className="h-1 w-9 rounded-full bg-line-strong" />
-          </div>
-        )}
-        {!hideHeader && (
-          <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-            <div className="flex min-w-0 items-start gap-3">
-              {tone !== 'default' && (
-                <span
-                  className={cn(
-                    'mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
-                    tone === 'danger'
-                      ? 'bg-red-500/15 text-red-600 dark:text-red-400'
-                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-                  )}
-                >
-                  <AlertTriangle size={16} />
-                </span>
-              )}
-              <div className="min-w-0">
-                <h2 id={titleId} className="text-base font-bold text-fg">
-                  {title}
-                </h2>
-                {description && <p className="mt-1 text-xs text-fg-muted">{description}</p>}
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              {headerExtra}
-              <IconButton label="关闭对话框" size="sm" onClick={() => onOpenChange(false)}>
-                <X size={16} />
-              </IconButton>
-            </div>
-          </div>
-        )}
-        <div className={cn('max-h-[78vh] overflow-y-auto px-5 py-5 tk-scrollbar', bodyClassName)}>
-          {children}
-        </div>
-        {footer && (
-          <div
-            className={cn(
-              'flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5',
-              asSheet && 'pb-[max(0.85rem,env(safe-area-inset-bottom))]',
-            )}
-          >
-            {footer}
-          </div>
-        )}
+        {children}
       </div>
-    </div>
+      {footer && (
+        <div
+          className={cn(
+            'flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5',
+            asSheet && 'pb-[max(0.85rem,env(safe-area-inset-bottom))]',
+          )}
+        >
+          {footer}
+        </div>
+      )}
+    </dialog>
   );
-
-  return typeof document !== 'undefined' ? createPortal(node, document.body) : node;
 }
 
 /* ---------- ConfirmDialog & PromptDialog ---------- */
@@ -209,18 +211,27 @@ export function ConfirmDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => !next && !busy && onClose()}
+      closeOnBackdrop={!busy}
+      closeOnEsc={!busy}
       title={title}
       size="sm"
       tone={danger ? 'danger' : 'default'}
       testId={testId}
       footer={
         <>
-          <Button variant="secondary" size="sm" disabled={busy} onClick={onClose}>
+          <Button
+            variant="secondary"
+            size="sm"
+            autoFocus={danger}
+            disabled={busy}
+            onClick={onClose}
+          >
             {cancelLabel}
           </Button>
           <Button
             variant={danger ? 'danger' : 'primary'}
             size="sm"
+            autoFocus={!danger}
             loading={busy}
             onClick={handleConfirm}
           >
@@ -261,6 +272,7 @@ export function PromptDialog({
   onClose,
   testId,
 }: PromptDialogProps) {
+  const inputId = useId();
   const [value, setValue] = useState(initialValue);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -294,6 +306,8 @@ export function PromptDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => !next && !busy && onClose()}
+      closeOnBackdrop={!busy}
+      closeOnEsc={!busy}
       title={title}
       size="sm"
       testId={testId}
@@ -315,22 +329,26 @@ export function PromptDialog({
       }
     >
       <form onSubmit={handleSubmit} className="space-y-2">
-        <label className="block text-xs font-semibold text-fg-secondary">{label}</label>
+        <label htmlFor={inputId} className="block text-xs font-semibold text-fg-secondary">
+          {label}
+        </label>
         <input
+          id={inputId}
           ref={inputRef}
           type="text"
+          autoFocus
           value={value}
           maxLength={maxLength}
           placeholder={placeholder}
           onChange={(e) => setValue(e.target.value)}
-          className="h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-[13px] text-fg shadow-tk-inset transition-all placeholder:text-fg-dim focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand/15"
+          className="h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-[13px] text-fg shadow-tk-inset transition-colors placeholder:text-fg-dim focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand/15"
         />
       </form>
     </Dialog>
   );
 }
 
-/* ---------- Drawer ---------- */
+/* ---------- Drawer (Native <dialog>.showModal() Top-Layer or container-scoped) ---------- */
 export interface DrawerProps {
   open: boolean;
   onClose?: () => void;
@@ -341,15 +359,31 @@ export interface DrawerProps {
   side?: 'left' | 'right' | 'top' | 'bottom';
   size?: Size;
   maskClosable?: boolean;
+  /** 限制在最近的 relative 容器内滑出（默认 false，挂载至浏览器顶层视口）；适用于嵌入式分栏与自适应壳层 */
+  contained?: boolean;
   footer?: ReactNode;
+  bodyClassName?: string;
   testId?: string;
   children: ReactNode;
 }
 
 const DRAWER_WIDTH: Record<Size, string> = {
-  sm: 'max-w-[min(20rem,calc(100vw-24px))]',
-  md: 'max-w-[min(28rem,calc(100vw-24px))]',
-  lg: 'max-w-[min(36rem,calc(100vw-24px))]',
+  sm: 'w-[min(20rem,calc(100vw-24px))]',
+  md: 'w-[min(28rem,calc(100vw-24px))]',
+  lg: 'w-[min(36rem,calc(100vw-24px))]',
+};
+
+const CONTAINED_DRAWER_WIDTH: Record<Size, string> = {
+  sm: 'w-[min(272px,84%)]',
+  md: 'w-[min(24rem,88%)]',
+  lg: 'w-[min(32rem,92%)]',
+};
+
+const CONTAINED_CLOSED_TRANSFORM: Record<'left' | 'right' | 'top' | 'bottom', string> = {
+  left: '-translate-x-full',
+  right: 'translate-x-full',
+  top: '-translate-y-full',
+  bottom: 'translate-y-full',
 };
 
 export function Drawer({
@@ -362,97 +396,193 @@ export function Drawer({
   side = 'right',
   size = 'md',
   maskClosable = true,
+  contained = false,
   footer,
+  bodyClassName,
   testId,
   children,
 }: DrawerProps) {
-  const close = () => {
+  const titleId = useId();
+  const descId = useId();
+  const containedPanelRef = useRef<HTMLDivElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const [containedMounted, setContainedMounted] = useState(contained && open);
+  const containedMountedRef = useRef(containedMounted);
+  containedMountedRef.current = containedMounted;
+  const [containedVisible, setContainedVisible] = useState(false);
+
+  const close = useCallback(() => {
     onClose?.();
     onOpenChange?.(false);
-  };
+  }, [onClose, onOpenChange]);
+
+  const { dialogRef, mounted, closedbyAttr } = useModalDialog({
+    open: !contained && open,
+    onClose: close,
+    closeOnBackdrop: maskClosable,
+    closeOnEsc: true,
+  });
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+    if (!contained) {
+      setContainedMounted(false);
+      setContainedVisible(false);
+      return;
+    }
+
+    if (open) {
+      prevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setContainedMounted(true);
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setContainedVisible(true);
+          const panel = containedPanelRef.current;
+          if (panel && !panel.contains(document.activeElement)) {
+            panel.focus({ preventScroll: true });
+          }
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+
+    if (!containedMountedRef.current) return;
+    setContainedVisible(false);
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => {
+      setContainedMounted(false);
+      const prev = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (prev && prev.isConnected) prev.focus({ preventScroll: true });
+    }, reduced ? 0 : 200);
+    return () => window.clearTimeout(timer);
+  }, [contained, open]);
+
+  useEffect(() => {
+    if (!contained || !open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.key !== 'Escape') return;
+      try {
+        if (document.querySelector(':popover-open')) return;
+      } catch {
+        // ignore unsupported :popover-open selector in older engines
+      }
+      event.stopPropagation();
+      close();
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose, onOpenChange]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [contained, open, close]);
 
-  if (!open) return null;
-
-  const portalTheme = typeof document !== 'undefined' ? readPortalTheme(null) : { isDark: false, themeStyle: {} };
   const isVertical = side === 'top' || side === 'bottom';
-  const verticalHeight = size === 'sm' ? 'max-h-[36vh]' : size === 'lg' ? 'max-h-[76vh]' : 'max-h-[54vh]';
+  const verticalHeight = size === 'sm' ? 'max-h-[36dvh]' : size === 'lg' ? 'max-h-[76dvh]' : 'max-h-[54dvh]';
 
-  const node = (
-    <div
-      data-theme={portalTheme.isDark ? 'dark' : 'light'}
-      style={portalTheme.themeStyle}
-      className={cn(
-        portalTheme.isDark && 'dark',
-        'fixed inset-0 z-[5000] flex',
-        isVertical && 'flex-col',
+  const drawerInner = (
+    <>
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4">
+        <div className="min-w-0">
+          <h2 id={titleId} className="tk-heading-balance text-base font-bold text-fg">
+            {title}
+          </h2>
+          {description && (
+            <p id={descId} className="mt-0.5 text-xs text-fg-muted">
+              {description}
+            </p>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {extra}
+          <IconButton label="关闭抽屉" size="sm" onClick={close}>
+            <X size={16} />
+          </IconButton>
+        </div>
+      </header>
+      <div className={cn('min-h-0 flex-1 overflow-y-auto px-5 py-5 tk-scrollbar tk-scrollbar-stable', bodyClassName)}>
+        {children}
+      </div>
+      {footer && (
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-5 py-3.5 pb-[max(0.85rem,env(safe-area-inset-bottom))]">
+          {footer}
+        </footer>
       )}
-    >
-      <div
-        aria-hidden="true"
-        onClick={() => maskClosable && close()}
-        className="fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] animate-tk-fade-in"
-      />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        data-testid={testId}
-        className={cn(
-          'relative z-10 flex flex-col border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg',
-          isVertical ? cn('w-full', verticalHeight) : cn('h-full w-full', DRAWER_WIDTH[size]),
-          side === 'right' && 'ml-auto border-l animate-tk-slide-right',
-          side === 'left' && 'mr-auto border-r animate-tk-slide-left',
-          side === 'top' && 'mb-auto border-b animate-tk-slide-down',
-          side === 'bottom' && 'mt-auto border-t animate-tk-slide-up',
-        )}
-      >
-        <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-          <div className="min-w-0">
-            <h2 className="text-base font-bold text-fg">{title}</h2>
-            {description && <p className="mt-0.5 text-xs text-fg-muted">{description}</p>}
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {extra}
-            <IconButton label="关闭抽屉" size="sm" onClick={close}>
-              <X size={16} />
-            </IconButton>
-          </div>
-        </header>
-        <div className="flex-1 overflow-y-auto px-5 py-5 tk-scrollbar">{children}</div>
-        {footer && (
-          <footer className="flex items-center justify-end gap-2 border-t border-line px-5 py-3.5">
-            {footer}
-          </footer>
-        )}
-      </aside>
-    </div>
+    </>
   );
 
-  return typeof document !== 'undefined' ? createPortal(node, document.body) : node;
+  if (contained) {
+    if (!containedMounted) return null;
+    return (
+      <div
+        data-testid={testId}
+        data-drawer-contained="true"
+        data-dialog-variant={`drawer-${side}`}
+        className={cn(
+          'absolute inset-0 z-40 flex overflow-hidden',
+          side === 'right' && 'justify-end',
+          side === 'left' && 'justify-start',
+          side === 'top' && 'items-start',
+          side === 'bottom' && 'items-end',
+        )}
+      >
+        <div
+          aria-hidden="true"
+          onClick={() => maskClosable && close()}
+          className={cn(
+            'absolute inset-0 bg-slate-950/50 backdrop-blur-[2px] transition-opacity duration-200 motion-reduce:transition-none',
+            containedVisible ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+        <div
+          ref={containedPanelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          aria-describedby={description ? descId : undefined}
+          tabIndex={-1}
+          className={cn(
+            'relative z-10 flex flex-col overflow-hidden border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg outline-none transition-transform duration-200 ease-out motion-reduce:transition-none',
+            isVertical ? cn('w-full', verticalHeight) : cn('h-full', CONTAINED_DRAWER_WIDTH[size]),
+            side === 'right' && 'border-l',
+            side === 'left' && 'border-r',
+            side === 'top' && 'border-b',
+            side === 'bottom' && 'border-t',
+            containedVisible ? 'translate-x-0 translate-y-0' : CONTAINED_CLOSED_TRANSFORM[side],
+          )}
+        >
+          {drawerInner}
+        </div>
+      </div>
+    );
+  }
+
+  if (!mounted) return null;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: closedbyAttr } as Record<string, string>)}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
+      data-testid={testId}
+      data-dialog-variant={`drawer-${side}`}
+      className={cn(
+        'tk-dialog overflow-hidden border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg',
+        isVertical ? cn('w-full', verticalHeight) : cn('h-[100dvh]', DRAWER_WIDTH[size]),
+        side === 'right' && 'border-l',
+        side === 'left' && 'border-r',
+        side === 'top' && 'border-b',
+        side === 'bottom' && 'border-t',
+      )}
+    >
+      {drawerInner}
+    </dialog>
+  );
 }
-
-
-const MENU_PLACEMENT_ANIM: Record<FloatingPlacement, string> = {
-  bottom: 'origin-top animate-tk-menu-in',
-  top: 'origin-bottom animate-tk-menu-in-up',
-  left: 'origin-right animate-tk-menu-in-left',
-  right: 'origin-left animate-tk-menu-in-right',
-};
-
-const TOOLTIP_PLACEMENT_ANIM: Record<FloatingPlacement, string> = {
-  bottom: 'origin-top animate-tk-tooltip-in',
-  top: 'origin-bottom animate-tk-tooltip-in-up',
-  left: 'origin-right animate-tk-tooltip-in-left',
-  right: 'origin-left animate-tk-tooltip-in-right',
-};
 
 const POPOVER_ARROW_POS: Record<FloatingPlacement, string> = {
   bottom: '-top-[5px] left-1/2 -translate-x-1/2 border-l border-t',
@@ -461,7 +591,7 @@ const POPOVER_ARROW_POS: Record<FloatingPlacement, string> = {
   left: '-right-[5px] top-1/2 -translate-y-1/2 border-r border-t',
 };
 
-/* ---------- Popover (Portal · 上下左右四向定位) ---------- */
+/* ---------- Popover (Native Top-Layer Popover API + Anchor Positioning) ---------- */
 export function Popover({
   trigger,
   title,
@@ -482,65 +612,50 @@ export function Popover({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLSpanElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    placement,
-    align,
-    offset: showArrow ? 10 : 6,
-    minWidth: 240,
-    estimatedHeight: 160,
-  });
-
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
 
   return (
     <>
       <span ref={triggerRef} className="inline-flex" onClick={() => setOpen((o) => !o)}>
         {trigger}
       </span>
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={floatingRef}
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            data-placement={pos.placement}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
-            className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] w-72 rounded-xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md',
-              MENU_PLACEMENT_ANIM[pos.placement],
-              className,
-            )}
-          >
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        floatingRef={floatingRef}
+        placement={placement}
+        align={align}
+        offset={showArrow ? 10 : 6}
+        minWidth={240}
+        estimatedHeight={160}
+        popoverMode="auto"
+        preferJsPositioning={showArrow}
+        className={cn(
+          'w-72 rounded-xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md',
+          className,
+        )}
+      >
+        {({ placement: actualPlacement }) => (
+          <>
             {showArrow && (
               <span
                 aria-hidden="true"
                 className={cn(
                   'pointer-events-none absolute h-2.5 w-2.5 rotate-45 border-line bg-elevated',
-                  POPOVER_ARROW_POS[pos.placement],
+                  POPOVER_ARROW_POS[actualPlacement],
                 )}
               />
             )}
             {title && <div className="mb-1.5 text-[13px] font-bold text-fg">{title}</div>}
             <div className="text-xs leading-relaxed text-fg-secondary">{content}</div>
-          </div>,
-          document.body,
+          </>
         )}
+      </FloatingSurface>
     </>
   );
 }
 
-/* ---------- DropdownMenu (Portal) ---------- */
+/* ---------- DropdownMenu (Native Popover Top-Layer + ARIA Arrow-Key Navigation) ---------- */
 export interface DropdownMenuItem {
   id: string;
   label: ReactNode;
@@ -565,99 +680,142 @@ export function DropdownMenu({
   align?: 'start' | 'end';
 }) {
   const [open, setOpen] = useState(false);
+  const openViaKeyboardRef = useRef(false);
   const triggerRef = useRef<HTMLSpanElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    align,
-    minWidth: 210,
-    estimatedHeight: 200,
-  });
 
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
+  useEffect(() => {
+    if (!open || !openViaKeyboardRef.current) return;
+    openViaKeyboardRef.current = false;
+    window.requestAnimationFrame(() => {
+      const first = floatingRef.current?.querySelector<HTMLButtonElement>(
+        '[role="menuitem"]:not(:disabled), [role="menuitemcheckbox"]:not(:disabled)',
+      );
+      first?.focus();
+    });
+  }, [open]);
+
+  const closeAndRestore = useCallback((restoreFocus = false) => {
+    setOpen(false);
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => {
+        const focusTarget =
+          triggerRef.current?.querySelector<HTMLElement>('button, [tabindex]') ??
+          triggerRef.current;
+        focusTarget?.focus();
+      });
+    }
+  }, []);
 
   return (
     <>
-      <span ref={triggerRef} className="inline-flex" onClick={() => setOpen((o) => !o)}>
+      <span
+        ref={triggerRef}
+        className="inline-flex"
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            openViaKeyboardRef.current = true;
+            setOpen(true);
+          }
+        }}
+      >
         {trigger}
       </span>
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={floatingRef}
-            role="menu"
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
-            className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] min-w-[210px] rounded-xl border border-line bg-elevated p-1.5 text-fg shadow-tk-md dark:shadow-tk-dark-md tk-menu-stagger',
-              pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
-            )}
-          >
-            {items.map((item) => (
-              <div key={item.id}>
-                {item.dividerBefore && <div className="my-1 border-t border-line" />}
-                      <button
-                        type="button"
-                        role="menuitem"
-                        data-testid={item.testId}
-                        disabled={item.disabled}
-                  onClick={() => {
-                    if (item.disabled) return;
-                    item.onSelect?.();
-                    setOpen(false);
-                  }}
-                  className={cn(
-                    'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-all duration-150 active:scale-[0.985]',
-                    item.danger
-                      ? 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15'
-                      : 'text-fg-secondary hover:bg-muted hover:text-fg',
-                    item.disabled && 'cursor-not-allowed opacity-45',
-                  )}
-                >
-                  {item.checked !== undefined ? (
-                    <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-brand">
-                      {item.checked && <Check size={13} strokeWidth={2.5} className="animate-tk-check-pop" />}
-                    </span>
-                  ) : (
-                    item.icon && (
-                      <span className="inline-flex shrink-0 opacity-80 transition-transform duration-150 group-hover:scale-105">
-                        {item.icon}
-                      </span>
-                    )
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium leading-tight">{item.label}</span>
-                    {item.description && (
-                      <span className="mt-0.5 block text-[11px] text-fg-muted">{item.description}</span>
-                    )}
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        floatingRef={floatingRef}
+        placement="bottom"
+        align={align}
+        minWidth={210}
+        estimatedHeight={200}
+        popoverMode="auto"
+        role="menu"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closeAndRestore(true);
+            return;
+          }
+          if (e.key === 'Tab') {
+            setOpen(false);
+            return;
+          }
+          handleRovingKeyDown(
+            e,
+            floatingRef.current,
+            '[role="menuitem"], [role="menuitemcheckbox"]',
+            { orientation: 'vertical', loop: true },
+          );
+        }}
+        className="min-w-[210px] rounded-xl border border-line bg-elevated p-1.5 text-fg shadow-tk-md dark:shadow-tk-dark-md tk-menu-stagger"
+      >
+        {items.map((item) => {
+          const isCheckable = item.checked !== undefined;
+          return (
+            <div key={item.id}>
+              {item.dividerBefore && <hr aria-hidden="true" className="my-1 border-0 border-t border-line" />}
+              <button
+                type="button"
+                role={isCheckable ? 'menuitemcheckbox' : 'menuitem'}
+                aria-checked={isCheckable ? Boolean(item.checked) : undefined}
+                data-testid={item.testId}
+                disabled={item.disabled}
+                onClick={() => {
+                  if (item.disabled) return;
+                  item.onSelect?.();
+                  closeAndRestore(false);
+                }}
+                className={cn(
+                  'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors duration-150 active:scale-[0.985] focus-visible:bg-muted focus-visible:outline-none',
+                  item.danger
+                    ? 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15'
+                    : 'text-fg-secondary hover:bg-muted hover:text-fg',
+                  item.disabled && 'cursor-not-allowed opacity-45',
+                )}
+              >
+                {isCheckable ? (
+                  <span aria-hidden="true" className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-brand">
+                    {item.checked && <Check size={13} strokeWidth={2.5} className="animate-tk-check-pop" />}
                   </span>
-                  {item.shortcut && (
-                    <kbd className="rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">
-                      {item.shortcut}
-                    </kbd>
+                ) : (
+                  item.icon && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex shrink-0 opacity-80 transition-transform duration-150 group-hover:scale-105"
+                    >
+                      {item.icon}
+                    </span>
+                  )
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium leading-tight">{item.label}</span>
+                  {item.description && (
+                    <span className="mt-0.5 block text-[11px] text-fg-muted">{item.description}</span>
                   )}
-                </button>
-              </div>
-            ))}
-          </div>,
-          document.body,
-        )}
+                </span>
+                {item.shortcut && (
+                  <kbd
+                    aria-hidden="true"
+                    className="rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-fg-muted"
+                  >
+                    {item.shortcut}
+                  </kbd>
+                )}
+              </button>
+            </div>
+          );
+        })}
+      </FloatingSurface>
     </>
   );
 }
 
-/* ---------- Tooltip (Portal, 四向定位 + 可选快捷键胶囊) ---------- */
+/* ---------- Tooltip (Native popover="hint" Top-Layer + WCAG 1.4.13 Hoverable/Dismissible) ---------- */
 export function Tooltip({
   label,
   shortcut,
@@ -669,62 +827,91 @@ export function Tooltip({
   placement?: FloatingPlacement;
   children: ReactNode;
 }) {
+  const tooltipId = useId();
   const [open, setOpen] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
   const triggerRef = useRef<HTMLSpanElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    placement,
-    align: 'center',
-    offset: 8,
-    estimatedHeight: 32,
-  });
+
+  const cancelClose = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const handleOpen = () => {
+    cancelClose();
+    setOpen(true);
+  };
+
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpen(false);
+    }, 100);
+  };
+
+  useEffect(() => {
+    return () => cancelClose();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        cancelClose();
+        setOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
     <>
       <span
         ref={triggerRef}
+        aria-describedby={open ? tooltipId : undefined}
         className="inline-flex"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onMouseEnter={handleOpen}
+        onMouseLeave={scheduleClose}
+        onFocus={handleOpen}
+        onBlur={scheduleClose}
       >
         {children}
       </span>
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={floatingRef}
-            role="tooltip"
-            style={{
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
-            className={cn(
-              'pointer-events-none z-[9999] inline-flex max-w-xs items-center gap-2 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white shadow-tk-sm dark:bg-slate-100 dark:text-slate-900',
-              TOOLTIP_PLACEMENT_ANIM[pos.placement],
-            )}
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        floatingRef={floatingRef}
+        placement={placement}
+        align="center"
+        offset={8}
+        estimatedHeight={32}
+        popoverMode="hint"
+        id={tooltipId}
+        role="tooltip"
+        onMouseEnter={cancelClose}
+        onMouseLeave={scheduleClose}
+        className="inline-flex max-w-xs items-center gap-2 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white shadow-tk-sm dark:bg-slate-100 dark:text-slate-900"
+      >
+        <span>{label}</span>
+        {shortcut && (
+          <kbd
+            aria-hidden="true"
+            className="rounded bg-white/15 px-1 py-0.5 font-mono text-[10px] text-white/90 dark:bg-slate-900/15 dark:text-slate-900"
           >
-            <span>{label}</span>
-            {shortcut && (
-              <kbd className="rounded bg-white/15 px-1 py-0.5 font-mono text-[10px] text-white/90 dark:bg-slate-900/15 dark:text-slate-900">
-                {shortcut}
-              </kbd>
-            )}
-          </div>,
-          document.body,
+            {shortcut}
+          </kbd>
         )}
+      </FloatingSurface>
     </>
   );
 }
 
-/* ---------- Popconfirm (Portal) ---------- */
+/* ---------- Popconfirm (Native Popover Top-Layer) ---------- */
 export interface PopconfirmProps {
   title: ReactNode;
   description?: ReactNode;
@@ -750,95 +937,85 @@ export function Popconfirm({
   align = 'end',
   children,
 }: PopconfirmProps) {
+  const titleId = useId();
+  const descId = useId();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLSpanElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    placement,
-    align,
-    minWidth: 260,
-    estimatedHeight: 130,
-  });
-
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
 
   return (
     <>
       <span ref={triggerRef} className="inline-flex" onClick={() => setOpen((o) => !o)}>
         {children}
       </span>
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={floatingRef}
-            role="alertdialog"
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        floatingRef={floatingRef}
+        placement={placement}
+        align={align}
+        minWidth={260}
+        estimatedHeight={130}
+        popoverMode="auto"
+        role="alertdialog"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descId : undefined}
+        className="w-[280px] rounded-xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md"
+      >
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden="true"
             className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] w-[280px] rounded-xl border border-line bg-elevated p-3.5 text-fg shadow-tk-md dark:shadow-tk-dark-md',
-              MENU_PLACEMENT_ANIM[pos.placement],
+              'mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg',
+              tone === 'danger'
+                ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                : tone === 'warning'
+                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                  : 'bg-brand-soft text-brand',
             )}
           >
-            <div className="flex items-start gap-2.5">
-              <span
-                className={cn(
-                  'mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg',
-                  tone === 'danger'
-                    ? 'bg-red-500/15 text-red-600 dark:text-red-400'
-                    : tone === 'warning'
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                      : 'bg-brand-soft text-brand',
-                )}
-              >
-                <AlertTriangle size={13} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-semibold text-fg">{title}</div>
-                {description && <p className="mt-1 text-xs leading-relaxed text-fg-muted">{description}</p>}
-              </div>
+            <AlertTriangle size={13} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div id={titleId} className="text-[13px] font-semibold text-fg">
+              {title}
             </div>
-            <div className="mt-3 flex items-center justify-end gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  onCancel?.();
-                  setOpen(false);
-                }}
-              >
-                {cancelText}
-              </Button>
-              <Button
-                size="sm"
-                variant={tone === 'danger' ? 'danger' : 'primary'}
-                onClick={() => {
-                  onConfirm?.();
-                  setOpen(false);
-                }}
-              >
-                {confirmText}
-              </Button>
-            </div>
-          </div>,
-          document.body,
-        )}
+            {description && (
+              <p id={descId} className="mt-1 text-xs leading-relaxed text-fg-muted">
+                {description}
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-end gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              onCancel?.();
+              setOpen(false);
+            }}
+          >
+            {cancelText}
+          </Button>
+          <Button
+            size="sm"
+            variant={tone === 'danger' ? 'danger' : 'primary'}
+            onClick={() => {
+              onConfirm?.();
+              setOpen(false);
+            }}
+          >
+            {confirmText}
+          </Button>
+        </div>
+      </FloatingSurface>
     </>
   );
 }
 
-/* ---------- Toast ---------- */
+/* ---------- Toast (Persistent Accessible Region + popover="manual" Top-Layer + Hover/Focus Pause) ---------- */
 export interface ToastItem {
   id: string;
   title: string;
@@ -873,56 +1050,119 @@ const TOAST_DOT: Record<Tone, string> = {
 export interface ToastViewportProps {
   items: ToastItem[];
   onDismiss: (id: string) => void;
+  onPause?: (id: string) => void;
+  onResume?: (id: string) => void;
+  /** Internal: suppress container aria-live when parent provider announces via ariaNotify */
+  suppressLiveRegion?: boolean;
   className?: string;
 }
 
-/** 受控 Toast 队列渲染器（适用于外部 Zustand/Redux 状态管理的宿主应用） */
-export function ToastViewport({ items, onDismiss, className }: ToastViewportProps) {
-  if (typeof document === 'undefined' || items.length === 0) return null;
-  const portalTheme = readPortalTheme(null);
+/** 受控 Toast 队列渲染器（常驻无障碍通知区域 + 原生 popover="manual" Top-Layer） */
+export function ToastViewport({
+  items,
+  onDismiss,
+  onPause,
+  onResume,
+  suppressLiveRegion = false,
+  className,
+}: ToastViewportProps) {
+  const regionRef = useRef<HTMLDivElement | null>(null);
+  const prevCountRef = useRef(0);
+  const canPopover = supportsPopover();
 
+  useLayoutEffect(() => {
+    if (!canPopover || !regionRef.current) return;
+    const el = regionRef.current as HTMLDivElement & {
+      showPopover?: () => void;
+      hidePopover?: () => void;
+    };
+    const added = items.length > prevCountRef.current;
+    prevCountRef.current = items.length;
+    try {
+      if (items.length > 0) {
+        // Re-promote to the top of the Top Layer when a new toast arrives so it stays above open <dialog>s
+        if (added && el.matches(':popover-open')) {
+          el.hidePopover?.();
+        }
+        if (!el.matches(':popover-open')) el.showPopover?.();
+      } else if (el.matches(':popover-open')) {
+        el.hidePopover?.();
+      }
+    } catch {
+      // ignore
+    }
+  }, [canPopover, items.length]);
+
+  if (typeof document === 'undefined') return null;
+
+  const content = items.map((item) => (
+    <div
+      key={item.id}
+      onMouseEnter={() => onPause?.(item.id)}
+      onMouseLeave={() => onResume?.(item.id)}
+      onFocus={() => onPause?.(item.id)}
+      onBlur={() => onResume?.(item.id)}
+      className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line bg-elevated p-3 text-fg shadow-tk-md dark:shadow-tk-dark-md animate-tk-toast-in"
+    >
+      <span
+        aria-hidden="true"
+        className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', TOAST_DOT[item.tone ?? 'brand'])}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="text-[13px] font-semibold text-fg">{item.title}</div>
+        {item.description && <div className="mt-0.5 text-xs text-fg-muted">{item.description}</div>}
+        {item.action && (
+          <button
+            type="button"
+            onClick={() => {
+              item.action?.onClick();
+              onDismiss(item.id);
+            }}
+            className="mt-1.5 inline-flex items-center rounded-md bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-foreground transition hover:bg-brand-hover"
+          >
+            {item.action.label}
+          </button>
+        )}
+      </div>
+      <IconButton label="关闭通知" size="sm" onClick={() => onDismiss(item.id)}>
+        <X size={13} />
+      </IconButton>
+    </div>
+  ));
+
+  if (canPopover) {
+    return (
+      <div
+        ref={regionRef}
+        {...({ popover: 'manual' } as Record<string, string>)}
+        role="region"
+        aria-label="通知"
+        aria-live={suppressLiveRegion ? undefined : 'polite'}
+        className={cn(
+          'tk-toast-region pointer-events-none flex w-80 max-w-[calc(100vw-32px)] flex-col gap-2',
+          className,
+        )}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  const portalTheme = readPortalTheme(null);
   return createPortal(
     <div
-      aria-live="polite"
+      role="region"
+      aria-label="通知"
+      aria-live={suppressLiveRegion ? undefined : 'polite'}
+      data-theme={portalTheme.isDark ? 'dark' : 'light'}
+      style={portalTheme.themeStyle}
       className={cn(
+        portalTheme.isDark && 'dark',
         'pointer-events-none fixed right-4 top-14 z-[9999] flex w-80 max-w-[calc(100vw-32px)] flex-col gap-2',
         className,
       )}
     >
-      {items.map((item) => (
-        <div
-          key={item.id}
-          data-theme={portalTheme.isDark ? 'dark' : 'light'}
-          style={portalTheme.themeStyle}
-          className={cn(
-            portalTheme.isDark && 'dark',
-            'pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line bg-elevated p-3 text-fg shadow-tk-md dark:shadow-tk-dark-md animate-tk-toast-in',
-          )}
-        >
-          <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', TOAST_DOT[item.tone ?? 'brand'])} />
-          <div className="min-w-0 flex-1">
-            <div className="text-[13px] font-semibold text-fg">{item.title}</div>
-            {item.description && (
-              <div className="mt-0.5 text-xs text-fg-muted">{item.description}</div>
-            )}
-            {item.action && (
-              <button
-                type="button"
-                onClick={() => {
-                  item.action?.onClick();
-                  onDismiss(item.id);
-                }}
-                className="mt-1.5 inline-flex items-center rounded-md bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-foreground transition hover:bg-brand-hover"
-              >
-                {item.action.label}
-              </button>
-            )}
-          </div>
-          <IconButton label="关闭通知" size="sm" onClick={() => onDismiss(item.id)}>
-            <X size={13} />
-          </IconButton>
-        </div>
-      ))}
+      {content}
     </div>,
     document.body,
   );
@@ -930,30 +1170,87 @@ export function ToastViewport({ items, onDismiss, className }: ToastViewportProp
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const timersRef = useRef<Map<string, { timer: number | null; remaining: number; startedAt: number }>>(
+    new Map(),
+  );
 
   const dismiss = useCallback((id: string) => {
+    const entry = timersRef.current.get(id);
+    if (entry?.timer) window.clearTimeout(entry.timer);
+    timersRef.current.delete(id);
     setItems((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const scheduleDismiss = useCallback(
+    (id: string, ms: number) => {
+      const timer = window.setTimeout(() => dismiss(id), ms);
+      timersRef.current.set(id, { timer, remaining: ms, startedAt: Date.now() });
+    },
+    [dismiss],
+  );
+
+  const pause = useCallback((id: string) => {
+    const entry = timersRef.current.get(id);
+    if (!entry || entry.timer === null) return;
+    window.clearTimeout(entry.timer);
+    const elapsed = Date.now() - entry.startedAt;
+    entry.timer = null;
+    entry.remaining = Math.max(400, entry.remaining - elapsed);
+  }, []);
+
+  const resume = useCallback(
+    (id: string) => {
+      const entry = timersRef.current.get(id);
+      if (!entry || entry.timer !== null) return;
+      scheduleDismiss(id, entry.remaining);
+    },
+    [scheduleDismiss],
+  );
+
+  useEffect(() => {
+    const map = timersRef.current;
+    return () => {
+      for (const entry of map.values()) {
+        if (entry.timer) window.clearTimeout(entry.timer);
+      }
+      map.clear();
+    };
   }, []);
 
   const push = useCallback(
     (item: Omit<ToastItem, 'id'>) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setItems((prev) => [...prev, { ...item, id }]);
+      const announcement = [
+        item.title,
+        item.description,
+        item.action ? '可用操作' : '',
+      ]
+        .filter(Boolean)
+        .join('，');
+      announceToScreenReader(announcement, item.tone === 'danger' ? 'high' : 'normal');
       const duration = item.duration ?? 3800;
-      if (duration > 0) window.setTimeout(() => dismiss(id), duration);
+      if (duration > 0) scheduleDismiss(id, duration);
     },
-    [dismiss],
+    [scheduleDismiss],
   );
 
   return (
     <ToastContext.Provider value={{ push, dismiss }}>
       {children}
-      <ToastViewport items={items} onDismiss={dismiss} className="top-4" />
+      <ToastViewport
+        items={items}
+        onDismiss={dismiss}
+        onPause={pause}
+        onResume={resume}
+        suppressLiveRegion
+        className="top-4"
+      />
     </ToastContext.Provider>
   );
 }
 
-/* ---------- CommandPalette ---------- */
+/* ---------- CommandPalette (Native <dialog>.showModal() + Keyboard List Navigation) ---------- */
 export interface CommandItem {
   id: string;
   label: string;
@@ -975,98 +1272,149 @@ export function CommandPalette({
   items: CommandItem[];
   placeholder?: string;
 }) {
+  const listId = useId();
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const optionRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+
+  const { dialogRef, mounted, closedbyAttr } = useModalDialog({
+    open,
+    onClose,
+    closeOnBackdrop: true,
+    closeOnEsc: true,
+  });
 
   useEffect(() => {
     if (!open) {
       setQuery('');
+      setActiveIndex(0);
       return;
     }
-    requestAnimationFrame(() => inputRef.current?.focus());
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  if (!open || typeof document === 'undefined') return null;
+    const raf = window.requestAnimationFrame(() => inputRef.current?.focus());
+    return () => window.cancelAnimationFrame(raf);
+  }, [open]);
 
   const q = query.trim().toLowerCase();
   const filtered = q
-    ? items.filter((item) => `${item.label} ${item.description ?? ''} ${item.group ?? ''}`.toLowerCase().includes(q))
+    ? items.filter((item) =>
+        `${item.label} ${item.description ?? ''} ${item.group ?? ''}`.toLowerCase().includes(q),
+      )
     : items;
 
-  const portalTheme = readPortalTheme(null);
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
 
-  return createPortal(
-    <div
-      data-theme={portalTheme.isDark ? 'dark' : 'light'}
-      style={portalTheme.themeStyle}
-      className={cn(
-        portalTheme.isDark && 'dark',
-        'fixed inset-0 z-[6000] flex items-start justify-center px-4 pt-[12vh]',
-      )}
+  useEffect(() => {
+    if (!open || filtered.length === 0) return;
+    optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, filtered.length, open]);
+
+  if (!mounted) return null;
+
+  const activeOptId = filtered[activeIndex] ? `${listId}-opt-${activeIndex}` : undefined;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: closedbyAttr } as Record<string, string>)}
+      aria-label="命令面板"
+      data-dialog-variant="palette"
+      className="tk-dialog w-[calc(100vw-2rem)] max-w-xl overflow-hidden rounded-2xl border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg"
     >
-      <div
-        aria-hidden="true"
-        onClick={onClose}
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px] animate-tk-fade-in"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="命令面板"
-        className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-elevated text-fg shadow-tk-lg dark:shadow-tk-dark-lg animate-tk-dialog-in"
-      >
-        <div className="flex h-12 items-center gap-2.5 border-b border-line px-4">
-          <Search size={16} className="shrink-0 text-fg-dim" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={placeholder}
-            className="h-full w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-dim"
-          />
-          <kbd className="rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">
-            ESC
-          </kbd>
-        </div>
-        <div className="max-h-[360px] overflow-y-auto p-2 tk-scrollbar">
-          {filtered.length === 0 ? (
-            <div className="py-10 text-center text-xs text-fg-muted">没有找到匹配项</div>
-          ) : (
-            filtered.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  item.onSelect?.();
-                  onClose();
-                }}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-muted"
-              >
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-fg-muted">
-                  {item.icon ?? <ChevronRight size={14} />}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-semibold text-fg">{item.label}</span>
-                  {item.description && (
-                    <span className="block truncate text-[11px] text-fg-muted">{item.description}</span>
-                  )}
-                </span>
-                {item.group && (
-                  <span className="rounded-md bg-subtle px-2 py-0.5 text-[10px] font-medium text-fg-dim">
-                    {item.group}
-                  </span>
-                )}
-              </button>
-            ))
-          )}
-        </div>
+      <div className="flex h-12 items-center gap-2.5 border-b border-line px-4">
+        <Search size={16} aria-hidden="true" className="shrink-0 text-fg-dim" />
+        <input
+          ref={inputRef}
+          type="search"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={activeOptId}
+          autoFocus
+          value={query}
+          aria-label="搜索命令"
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (isImeComposing(event)) return;
+            if (event.key === 'ArrowDown' && filtered.length > 0) {
+              event.preventDefault();
+              setActiveIndex((i) => (i + 1) % filtered.length);
+            } else if (event.key === 'ArrowUp' && filtered.length > 0) {
+              event.preventDefault();
+              setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
+            } else if (event.key === 'Home' && filtered.length > 0) {
+              event.preventDefault();
+              setActiveIndex(0);
+            } else if (event.key === 'End' && filtered.length > 0) {
+              event.preventDefault();
+              setActiveIndex(filtered.length - 1);
+            } else if (event.key === 'Enter' && filtered.length > 0) {
+              event.preventDefault();
+              const chosen = filtered[activeIndex] ?? filtered[0];
+              chosen?.onSelect?.();
+              onClose();
+            }
+          }}
+          placeholder={placeholder}
+          className="h-full w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-dim"
+        />
+        <kbd className="rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">
+          ESC
+        </kbd>
       </div>
-    </div>,
-    document.body,
+      <div
+        id={listId}
+        role="listbox"
+        aria-label="命令列表"
+        className="max-h-[360px] overflow-y-auto p-2 tk-scrollbar tk-scrollbar-stable"
+      >
+        {filtered.length === 0 ? (
+          <div className="py-10 text-center text-xs text-fg-muted">没有找到匹配项</div>
+        ) : (
+          filtered.map((item, idx) => (
+            <button
+              key={item.id}
+              id={`${listId}-opt-${idx}`}
+              ref={(el) => {
+                optionRefs.current[idx] = el;
+              }}
+              type="button"
+              role="option"
+              aria-selected={idx === activeIndex}
+              onMouseEnter={() => setActiveIndex(idx)}
+              onClick={() => {
+                item.onSelect?.();
+                onClose();
+              }}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+                idx === activeIndex ? 'bg-muted text-fg' : 'hover:bg-muted',
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-fg-muted"
+              >
+                {item.icon ?? <ChevronRight size={14} />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-semibold text-fg">{item.label}</span>
+                {item.description && (
+                  <span className="block truncate text-[11px] text-fg-muted">{item.description}</span>
+                )}
+              </span>
+              {item.group && (
+                <span className="rounded-md bg-subtle px-2 py-0.5 text-[10px] font-medium text-fg-dim">
+                  {item.group}
+                </span>
+              )}
+            </button>
+          ))
+        )}
+      </div>
+    </dialog>
   );
 }

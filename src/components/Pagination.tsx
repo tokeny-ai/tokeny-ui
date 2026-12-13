@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-r
 import { cn } from '../lib/cn';
 import type { Size } from '../lib/types';
 import { useWindowSizeClass } from '../lib/useWindowSizeClass';
+import { isImeComposing } from '../lib/webPlatform';
 import { useTokenyTheme } from './ThemeProvider';
 
 export type PaginationVariant = 'pages' | 'simple' | 'compact' | 'pills';
@@ -343,6 +344,7 @@ export function Pagination({
                 aria-label="跳转到页码"
                 onChange={(e) => setJump(e.target.value)}
                 onKeyDown={(e) => {
+                  if (isImeComposing(e)) return;
                   if (e.key === 'Enter') submitJump();
                 }}
                 className={cn(

@@ -22,17 +22,17 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
     'border border-transparent bg-brand text-brand-foreground hover:bg-brand-hover active:bg-brand-deep active:scale-[0.985]',
   secondary:
-    'border border-line-strong bg-surface text-fg hover:border-fg-dim hover:bg-subtle active:bg-muted/70 active:scale-[0.985]',
+    'border border-line-strong bg-surface text-fg hover:border-fg-dim hover:bg-subtle active:bg-muted/70 active:scale-[0.985] dark:bg-subtle dark:hover:bg-muted',
   outline:
-    'border border-brand/45 bg-transparent text-brand hover:bg-brand-soft/75 dark:hover:bg-brand/15 active:scale-[0.985]',
+    'border border-brand/45 bg-transparent text-brand-text hover:bg-brand-soft/75 dark:border-brand-border dark:hover:bg-brand-soft/60 active:scale-[0.985]',
   soft:
-    'border border-brand-border/80 bg-brand-soft text-brand-hover hover:bg-brand/15 dark:border-brand/35 dark:bg-brand/15 dark:text-indigo-200 dark:hover:bg-brand/25 active:scale-[0.985]',
+    'border border-brand-border/80 bg-brand-soft text-brand-text hover:bg-brand/15 dark:border-brand-border/85 dark:bg-brand-soft/90 dark:hover:bg-brand-soft active:scale-[0.985]',
   ghost:
     'border border-transparent text-fg-secondary hover:bg-muted/90 hover:text-fg active:scale-[0.985]',
   danger:
     'border border-transparent bg-red-600 text-white hover:bg-red-700 active:bg-red-800 active:scale-[0.985]',
   link:
-    'h-auto border-transparent px-0 text-brand hover:text-brand-hover hover:underline underline-offset-4',
+    'h-auto border-transparent px-0 text-brand-text hover:text-brand-hover hover:underline underline-offset-4',
 };
 
 const BUTTON_SIZES: Record<Size, string> = {
@@ -73,6 +73,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
         'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-semibold tracking-[-0.01em] transition-all duration-150',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas',
@@ -86,7 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
     >
       {loading ? (
-        <LoaderCircle className="animate-spin shrink-0" size={resolvedSize === 'sm' ? 13 : 15} />
+        <LoaderCircle aria-hidden="true" className="animate-spin shrink-0" size={resolvedSize === 'sm' ? 13 : 15} />
       ) : (
         leadingIcon && <span className="inline-flex shrink-0 items-center justify-center">{leadingIcon}</span>
       )}
@@ -135,6 +136,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       ref={ref}
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       aria-label={label}
       title={label}
       className={cn(
@@ -149,7 +151,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       {...props}
     >
       {loading ? (
-        <LoaderCircle className="animate-spin" size={resolvedSize === 'sm' ? 13 : 15} />
+        <LoaderCircle aria-hidden="true" className="animate-spin" size={resolvedSize === 'sm' ? 13 : 15} />
       ) : (
         children
       )}

@@ -6,7 +6,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   CalendarDays,
@@ -20,7 +19,8 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size, Tone } from '../lib/types';
-import { readPortalTheme, useFloating } from '../lib/useFloating';
+import { isImeComposing } from '../lib/webPlatform';
+import { FloatingSurface } from './FloatingSurface';
 import { FormField } from './FormField';
 import { useTokenyTheme } from './ThemeProvider';
 
@@ -360,7 +360,7 @@ export function Calendar({
                   onClick={() => !disabled && onSelect(iso)}
                   className={cn(
                     'relative flex h-9 w-full flex-col items-center justify-center text-xs font-medium tabular-nums transition-all duration-150 active:scale-90',
-                    inRange && 'bg-brand-soft/75 text-brand-hover dark:bg-brand/20 dark:text-indigo-200',
+                    inRange && 'bg-brand-soft/75 text-brand-text dark:bg-brand/20',
                     isRangeStart && previewEnd && previewStart !== previewEnd && 'rounded-l-lg',
                     isRangeEnd && previewStart && previewStart !== previewEnd && 'rounded-r-lg',
                     !inRange && !isRangeStart && !isRangeEnd && 'rounded-lg',
@@ -455,20 +455,10 @@ export function DatePicker({
   const [open, setOpen] = useState(false);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const floatingRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setText(formatDisplayDate(current));
   }, [current]);
-
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    estimatedHeight: 350,
-    minWidth: 304,
-  });
 
   const commit = (next: string | null) => {
     if (value === undefined) setInner(next);
@@ -488,8 +478,6 @@ export function DatePicker({
       setText(formatDisplayDate(current));
     }
   };
-
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
 
   return (
     <FormField label={label} htmlFor={inputId} hint={hint} error={error} className={className}>
@@ -514,12 +502,12 @@ export function DatePicker({
           disabled={disabled}
           value={text}
           placeholder={placeholder}
-
           onFocus={() => !disabled && setOpen(true)}
           onClick={() => !disabled && setOpen(true)}
           onChange={(event) => setText(event.target.value)}
           onBlur={commitText}
           onKeyDown={(event) => {
+            if (isImeComposing(event)) return;
             if (event.key === 'Enter') {
               event.preventDefault();
               commitText();
@@ -531,46 +519,41 @@ export function DatePicker({
         {clearable && current && !disabled && (
           <button
             type="button"
-            tabIndex={-1}
             aria-label="清除日期"
             onClick={(event) => {
               event.stopPropagation();
               commit(null);
             }}
-            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
           >
             <X size={13} />
           </button>
         )}
         <button
           type="button"
-          tabIndex={-1}
           aria-label="展开日历"
+          aria-expanded={open}
           disabled={disabled}
           onClick={() => !disabled && setOpen((o) => !o)}
-          className="inline-flex shrink-0 items-center justify-center text-fg-muted"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           <ChevronDown size={14} className={cn('transition-transform duration-200', open && 'rotate-180 text-brand')} />
         </button>
       </div>
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        popoverMode="manual"
+        estimatedHeight={350}
+        minWidth={304}
+      >
+        {({ placement }) => (
           <div
-            ref={floatingRef}
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
             className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] rounded-xl border border-line bg-elevated p-3 text-fg shadow-tk-md dark:shadow-tk-dark-md',
-              pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+              'rounded-xl border border-line bg-elevated p-3 text-fg shadow-tk-md dark:shadow-tk-dark-md',
+              placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
             )}
           >
             <Calendar
@@ -609,9 +592,9 @@ export function DatePicker({
                 </button>
               )}
             </div>
-          </div>,
-          document.body,
+          </div>
         )}
+      </FloatingSurface>
     </FormField>
   );
 }
@@ -692,7 +675,6 @@ export function DateRangePicker({
   const [open, setOpen] = useState(false);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const floatingRef = useRef<HTMLDivElement | null>(null);
 
   const resolvedPresets = useMemo(() => presets ?? buildDefaultPresets(), [presets]);
 
@@ -701,18 +683,11 @@ export function DateRangePicker({
     setEndText(formatDisplayDate(current[1]));
   }, [current]);
 
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => {
-      setDraftStart(null);
-      setHoverIso(null);
-      setOpen(false);
-    },
-    estimatedHeight: 360,
-    minWidth: 410,
-  });
+  const closeRangePicker = () => {
+    setDraftStart(null);
+    setHoverIso(null);
+    setOpen(false);
+  };
 
   const commit = (next: [string | null, string | null]) => {
     if (value === undefined) setInner(next);
@@ -752,7 +727,6 @@ export function DateRangePicker({
   };
 
   const hasValue = Boolean(current[0] || current[1]);
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
 
   return (
     <FormField label={label} htmlFor={startId} hint={hint} error={error} className={className}>
@@ -780,7 +754,9 @@ export function DateRangePicker({
           onClick={() => !disabled && setOpen(true)}
           onChange={(event) => setStartText(event.target.value)}
           onBlur={commitInputs}
-          onKeyDown={(event) => event.key === 'Enter' && commitInputs()}
+          onKeyDown={(event) => {
+            if (!isImeComposing(event) && event.key === 'Enter') commitInputs();
+          }}
           className="h-full w-full min-w-0 flex-1 bg-transparent text-center font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-fg-dim"
         />
         <ArrowRight size={12} className="shrink-0 text-fg-dim" aria-hidden="true" />
@@ -794,53 +770,50 @@ export function DateRangePicker({
           onClick={() => !disabled && setOpen(true)}
           onChange={(event) => setEndText(event.target.value)}
           onBlur={commitInputs}
-          onKeyDown={(event) => event.key === 'Enter' && commitInputs()}
+          onKeyDown={(event) => {
+            if (!isImeComposing(event) && event.key === 'Enter') commitInputs();
+          }}
           className="h-full w-full min-w-0 flex-1 bg-transparent text-center font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-fg-dim"
         />
         {clearable && hasValue && !disabled && (
           <button
             type="button"
-            tabIndex={-1}
             aria-label="清除日期范围"
             onClick={(event) => {
               event.stopPropagation();
               setDraftStart(null);
               commit([null, null]);
             }}
-            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
           >
             <X size={13} />
           </button>
         )}
         <button
           type="button"
-          tabIndex={-1}
           aria-label="展开日期范围日历"
+          aria-expanded={open}
           disabled={disabled}
           onClick={() => !disabled && setOpen((o) => !o)}
-          className="inline-flex shrink-0 items-center justify-center text-fg-muted"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           <ChevronDown size={14} className={cn('transition-transform duration-200', open && 'rotate-180 text-brand')} />
         </button>
       </div>
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
+      <FloatingSurface
+        open={open}
+        onClose={closeRangePicker}
+        triggerRef={triggerRef}
+        popoverMode="manual"
+        estimatedHeight={360}
+        minWidth={410}
+      >
+        {({ placement }) => (
           <div
-            ref={floatingRef}
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
             className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] flex flex-col overflow-hidden rounded-xl border border-line bg-elevated text-fg shadow-tk-md dark:shadow-tk-dark-md sm:flex-row',
-              pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+              'flex flex-col overflow-hidden rounded-xl border border-line bg-elevated text-fg shadow-tk-md dark:shadow-tk-dark-md sm:flex-row',
+              placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
             )}
           >
             {resolvedPresets.length > 0 && (
@@ -896,9 +869,9 @@ export function DateRangePicker({
                 )}
               </div>
             </div>
-          </div>,
-          document.body,
+          </div>
         )}
+      </FloatingSurface>
     </FormField>
   );
 }
@@ -943,23 +916,12 @@ export function TimePicker({
   const [open, setOpen] = useState(false);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const floatingRef = useRef<HTMLDivElement | null>(null);
   const hourListRef = useRef<HTMLDivElement | null>(null);
   const minListRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setText(current ?? '');
   }, [current]);
-
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: () => setOpen(false),
-    matchWidth: true,
-    estimatedHeight: 280,
-    minWidth: 224,
-  });
 
   useEffect(() => {
     if (!open) return;
@@ -1001,8 +963,6 @@ export function TimePicker({
     setText(current ?? '');
   };
 
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : { isDark: false, themeStyle: {} };
-
   return (
     <FormField label={label} htmlFor={inputId} hint={hint} error={error} className={className}>
       <div
@@ -1029,43 +989,42 @@ export function TimePicker({
           onClick={() => !disabled && setOpen(true)}
           onChange={(event) => setText(event.target.value)}
           onBlur={commitText}
-          onKeyDown={(event) => event.key === 'Enter' && (commitText(), setOpen(false))}
+          onKeyDown={(event) => {
+            if (!isImeComposing(event) && event.key === 'Enter') {
+              commitText();
+              setOpen(false);
+            }
+          }}
           className="h-full w-full min-w-0 flex-1 bg-transparent font-medium tabular-nums outline-none placeholder:font-normal placeholder:text-fg-dim"
         />
         {clearable && current && !disabled && (
           <button
             type="button"
-            tabIndex={-1}
             aria-label="清除时间"
             onClick={(event) => {
               event.stopPropagation();
               commit(null);
             }}
-            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-dim transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
           >
             <X size={13} />
           </button>
         )}
       </div>
 
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
+      <FloatingSurface
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        popoverMode="manual"
+        estimatedHeight={280}
+        minWidth={240}
+      >
+        {({ placement }) => (
           <div
-            ref={floatingRef}
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              width: pos.width ? Math.max(224, Math.min(pos.width, 340)) : 240,
-              visibility: pos.ready ? 'visible' : 'hidden',
-            }}
             className={cn(
-              portalTheme.isDark && 'dark',
-              'z-[9999] overflow-hidden rounded-xl border border-line bg-elevated text-fg shadow-tk-md dark:shadow-tk-dark-md',
-              pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
+              'w-[244px] overflow-hidden rounded-xl border border-line bg-elevated text-fg shadow-tk-md dark:shadow-tk-dark-md',
+              placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
             )}
           >
             <div className="grid grid-cols-2 divide-x divide-line border-b border-line bg-subtle/75 text-center text-[11px] font-bold tracking-wider text-fg-dim">
@@ -1139,9 +1098,9 @@ export function TimePicker({
                 确定
               </button>
             </div>
-          </div>,
-          document.body,
+          </div>
         )}
+      </FloatingSurface>
     </FormField>
   );
 }

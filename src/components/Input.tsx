@@ -11,6 +11,7 @@ import {
 import { Eye, EyeOff, Minus, Plus, X } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size } from '../lib/types';
+import { supportsFieldSizing } from '../lib/webPlatform';
 import { FormField } from './FormField';
 import { useTokenyTheme } from './ThemeProvider';
 
@@ -94,7 +95,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const coreBox = (
     <div
       className={cn(
-        'flex w-full min-w-0 items-center border bg-surface shadow-tk-inset transition-all duration-150',
+        'flex w-full min-w-0 items-center border bg-surface shadow-tk-inset transition-all duration-150 dark:bg-canvas/70',
         INPUT_BOX_SIZES[resolvedSize],
         STATUS_RING[effectiveStatus],
         addonBefore && 'rounded-l-none border-l-0',
@@ -140,13 +141,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {showClear && (
         <button
           type="button"
-          tabIndex={-1}
           aria-label="清空输入"
           onClick={() => {
             if (!isControlled) setInnerValue('');
             onClear?.();
           }}
-          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           <X size={12} />
         </button>
@@ -154,11 +154,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {isPassword && (
         <button
           type="button"
-          tabIndex={-1}
           disabled={disabled}
           aria-label={revealPassword ? '隐藏密码' : '显示密码'}
+          aria-pressed={revealPassword}
           onClick={() => setRevealPassword((r) => !r)}
-          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           {revealPassword ? <EyeOff size={13} /> : <Eye size={13} />}
         </button>
@@ -263,6 +263,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     maxLength,
     onChange,
     rows = 3,
+    style,
     className,
     wrapperClassName,
     ...props
@@ -278,22 +279,31 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const [innerVal, setInnerVal] = useState(String(defaultValue ?? ''));
   const isControlled = value !== undefined;
   const currentValue = isControlled ? String(value ?? '') : innerVal;
+  const nativeFieldSizing = Boolean(autoSize) && supportsFieldSizing();
+  const minRows = typeof autoSize === 'object' ? autoSize.minRows : undefined;
+  const maxRows = typeof autoSize === 'object' ? autoSize.maxRows : undefined;
 
   useEffect(() => {
-    if (!autoSize || !innerRef.current) return;
+    if (!autoSize || !innerRef.current || nativeFieldSizing) return;
     const el = innerRef.current;
     el.style.height = 'auto';
-    const maxRows = typeof autoSize === 'object' ? autoSize.maxRows : undefined;
     const lineHeight = 20;
     const maxH = maxRows ? maxRows * lineHeight + 22 : Infinity;
     el.style.height = `${Math.min(el.scrollHeight, maxH)}px`;
-  }, [autoSize, currentValue]);
+  }, [autoSize, maxRows, nativeFieldSizing, currentValue]);
 
   const setRefs = (el: HTMLTextAreaElement | null) => {
     innerRef.current = el;
     if (typeof ref === 'function') ref(el);
     else if (ref) ref.current = el;
   };
+
+  const autoSizeStyle = nativeFieldSizing
+    ? {
+        minBlockSize: minRows ? `calc(${minRows}lh + 18px)` : undefined,
+        maxBlockSize: maxRows ? `calc(${maxRows}lh + 18px)` : undefined,
+      }
+    : undefined;
 
   return (
     <FormField
@@ -309,7 +319,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         <textarea
           ref={setRefs}
           id={areaId}
-          rows={typeof autoSize === 'object' && autoSize.minRows ? autoSize.minRows : rows}
+          rows={minRows ?? rows}
           disabled={disabled}
           maxLength={maxLength}
           value={isControlled ? value : innerVal}
@@ -319,8 +329,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
             if (!isControlled) setInnerVal(e.target.value);
             onChange?.(e);
           }}
+          style={{ ...autoSizeStyle, ...style }}
           className={cn(
-            'tk-scrollbar w-full min-h-[82px] resize-y border bg-surface text-fg shadow-tk-inset outline-none transition-all duration-150 placeholder:text-fg-dim',
+            'tk-scrollbar w-full resize-y border bg-surface text-fg shadow-tk-inset outline-none transition-all duration-150 placeholder:text-fg-dim dark:bg-canvas/70',
+            !(autoSize && minRows) && 'min-h-[82px]',
+            autoSize && 'tk-field-autosize',
             TEXTAREA_SIZES[resolvedSize],
             error
               ? 'border-red-400 focus:border-red-500 focus:ring-[3px] focus:ring-red-500/18'
@@ -339,7 +352,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
               if (!isControlled) setInnerVal('');
               onClear?.();
             }}
-            className="absolute right-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-md bg-subtle text-fg-muted hover:bg-muted hover:text-fg"
+            className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-md bg-subtle text-fg-muted hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
           >
             <X size={12} />
           </button>
@@ -420,7 +433,7 @@ export function NumberInput({
     <FormField label={label} htmlFor={id} hint={hint} error={error} className={className}>
       <div
         className={cn(
-          'inline-flex w-full items-center overflow-hidden border bg-surface shadow-tk-inset transition-all duration-150',
+          'inline-flex w-full items-center overflow-hidden border bg-surface shadow-tk-inset transition-all duration-150 dark:bg-canvas/70',
           sz.box,
           error
             ? 'border-red-400 focus-within:border-red-500 focus-within:ring-[3px] focus-within:ring-red-500/18'

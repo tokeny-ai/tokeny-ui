@@ -7,11 +7,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { createPortal } from 'react-dom';
 import { Check, ChevronDown, LoaderCircle, Plus, Search, X } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Size } from '../lib/types';
-import { readPortalTheme, useFloating } from '../lib/useFloating';
+import { isImeComposing } from '../lib/webPlatform';
+import { FloatingSurface } from './FloatingSurface';
 import { FormField } from './FormField';
 import { useTokenyTheme } from './ThemeProvider';
 
@@ -141,9 +141,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const messageId = `${selectId}-msg`;
   const listId = `${selectId}-list`;
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const floatingRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const optionRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   const [open, setOpen] = useState(false);
   const [innerValue, setInnerValue] = useState<string | null>(defaultValue);
@@ -206,17 +208,6 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     setHighlightIndex(-1);
   };
 
-  const pos = useFloating({
-    open,
-    triggerRef,
-    floatingRef,
-    onClose: close,
-    align,
-    matchWidth: true,
-    estimatedHeight: 280,
-    minWidth: minMenuWidth,
-  });
-
   useEffect(() => {
     if (open && (searchable || creatable)) {
       const timer = window.setTimeout(() => searchInputRef.current?.focus(), 16);
@@ -224,6 +215,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     }
     return undefined;
   }, [creatable, open, searchable]);
+
+  useEffect(() => {
+    if (!open || highlightIndex < 0) return;
+    optionRefs.current[highlightIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [highlightIndex, open]);
 
   const commitSingle = (nextVal: string | null, option?: SelectOption) => {
     if (value === undefined) setInnerValue(nextVal);
@@ -270,6 +266,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (disabled) return;
+    if (isImeComposing(e)) return;
     if (!open && (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       setOpen(true);
@@ -283,6 +280,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setHighlightIndex((i) => Math.max(0, i - 1));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setHighlightIndex(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setHighlightIndex(Math.max(0, flatFiltered.length - 1));
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (canCreate && flatFiltered.length === 0) {
@@ -294,6 +297,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     } else if (e.key === 'Escape') {
       e.preventDefault();
       close();
+      triggerRef.current?.focus();
     }
   };
 
@@ -306,8 +310,6 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     else if (ref) ref.current = el;
   };
 
-  const portalTheme = open ? readPortalTheme(triggerRef.current) : null;
-
   const renderOption = (opt: SelectOption, idx: number) => {
     const active = multiple
       ? resolvedValues.includes(opt.value)
@@ -317,6 +319,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     return (
       <button
         key={opt.value}
+        id={`${listId}-opt-${idx}`}
+        ref={(el) => {
+          optionRefs.current[idx] = el;
+        }}
         type="button"
         role="option"
         aria-selected={active}
@@ -327,7 +333,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-all duration-150 active:scale-[0.985]',
           opt.disabled && 'cursor-not-allowed opacity-45',
           active
-            ? 'bg-brand-soft font-semibold text-brand-hover dark:bg-brand/20 dark:text-indigo-200'
+            ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
             : highlighted
               ? 'bg-subtle text-fg'
               : 'text-fg-secondary hover:bg-subtle hover:text-fg',
@@ -355,7 +361,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                   {opt.badges.map((badge) => (
                     <span
                       key={badge}
-                      className="rounded border border-brand-border/70 bg-brand-soft px-1 py-px text-[9.5px] font-semibold text-brand dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200"
+                      className="rounded border border-brand-border/70 bg-brand-soft px-1 py-px text-[9.5px] font-semibold text-brand-text dark:border-brand/35 dark:bg-brand/20"
                     >
                       {badge}
                     </span>
@@ -394,93 +400,105 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           value={multiple ? resolvedValues.join(',') : (resolvedValue ?? '')}
         />
       )}
-      <button
-        ref={setTriggerRefs}
-        id={selectId}
-        type="button"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error || hint ? messageId : undefined}
-        aria-label={ariaLabel}
-        data-testid={dataTestId}
-        title={title}
-        disabled={disabled}
-        onClick={() => setOpen((o) => !o)}
-        onKeyDown={handleKeyDown}
+      <div
+        ref={containerRef}
         className={cn(
-          'flex w-full min-w-0 items-center justify-between gap-1.5 py-0.5 text-left transition-all duration-150',
-          'focus-visible:outline-none',
+          'flex w-full min-w-0 items-center justify-between gap-1.5 py-0.5 text-left transition-colors duration-150',
           TRIGGER_SIZES[resolvedSize],
           TRIGGER_VARIANTS[variant],
           error
-            ? 'border-red-400 focus-visible:border-red-500 focus-visible:ring-[3px] focus-visible:ring-red-500/18'
+            ? 'border-red-400 focus-within:border-red-500 focus-within:ring-[3px] focus-within:ring-red-500/18'
             : open
               ? 'border-brand ring-[3px] ring-brand/15'
               : variant === 'ghost'
-                ? 'focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15'
-                : 'border-line-strong hover:border-fg-dim focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/15',
+                ? 'focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15'
+                : 'border-line-strong hover:border-fg-dim focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15',
           disabled && 'cursor-not-allowed bg-muted/65 opacity-60',
           className,
         )}
       >
-        {multiple ? (
-          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-            {selectedMultiOptions.length === 0 ? (
-              <span className="truncate text-fg-dim">{placeholder}</span>
-            ) : (
-              <>
-                {selectedMultiOptions.slice(0, maxTagCount).map((opt) => (
-                  <span
-                    key={opt.value}
-                    className="inline-flex max-w-[140px] items-center gap-1 rounded-md border border-brand-border/80 bg-brand-soft/80 px-1.5 py-0.5 text-[11px] font-semibold text-brand-hover dark:border-brand/35 dark:bg-brand/20 dark:text-indigo-200"
-                  >
-                    <span className="truncate">{opt.label}</span>
-                    <span
-                      role="button"
-                      tabIndex={-1}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+          {multiple && selectedMultiOptions.length > 0 && (
+            <>
+              {selectedMultiOptions.slice(0, maxTagCount).map((opt) => (
+                <span
+                  key={opt.value}
+                  className="inline-flex max-w-[140px] items-center gap-1 rounded-md border border-brand-border/80 bg-brand-soft/80 px-1.5 py-0.5 text-[11px] font-semibold text-brand-text dark:border-brand/35 dark:bg-brand/20"
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {!disabled && (
+                    <button
+                      type="button"
                       aria-label={`移除 ${String(opt.label)}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleMulti(opt);
                       }}
-                      className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded hover:bg-brand/20"
+                      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded hover:bg-brand/20"
                     >
                       <X size={10} />
-                    </span>
-                  </span>
-                ))}
-                {selectedMultiOptions.length > maxTagCount && (
-                  <span className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-fg-muted">
-                    +{selectedMultiOptions.length - maxTagCount}
-                  </span>
-                )}
-              </>
-            )}
-          </span>
-        ) : (
-          <span
+                    </button>
+                  )}
+                </span>
+              ))}
+              {selectedMultiOptions.length > maxTagCount && (
+                <span className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-fg-muted">
+                  +{selectedMultiOptions.length - maxTagCount}
+                </span>
+              )}
+            </>
+          )}
+          <button
+            ref={setTriggerRefs}
+            id={selectId}
+            type="button"
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            aria-activedescendant={
+              open && highlightIndex >= 0 && flatFiltered[highlightIndex]
+                ? `${listId}-opt-${highlightIndex}`
+                : undefined
+            }
+            aria-invalid={Boolean(error)}
+            aria-describedby={error || hint ? messageId : undefined}
+            aria-label={ariaLabel}
+            data-testid={dataTestId}
+            title={title}
+            disabled={disabled}
+            onClick={() => setOpen((o) => !o)}
+            onKeyDown={handleKeyDown}
             className={cn(
-              'flex min-w-0 flex-1 items-center gap-1.5 truncate',
-              selectedOption ? 'text-fg' : 'text-fg-dim',
+              'flex min-w-[28px] flex-1 items-center gap-1.5 truncate bg-transparent text-left focus-visible:outline-none',
+              multiple && selectedMultiOptions.length > 0 ? 'min-h-[20px]' : 'w-full',
+              !multiple && (selectedOption ? 'text-fg' : 'text-fg-dim'),
+              multiple && selectedMultiOptions.length === 0 && 'text-fg-dim',
             )}
           >
-            {(leadingIcon ?? selectedOption?.icon) && (
-              <span className="inline-flex shrink-0 items-center text-fg-muted">
-                {leadingIcon ?? selectedOption?.icon}
-              </span>
+            {multiple ? (
+              selectedMultiOptions.length === 0 ? (
+                <span className="truncate">{placeholder}</span>
+              ) : (
+                <span className="sr-only">展开选项列表</span>
+              )
+            ) : (
+              <>
+                {(leadingIcon ?? selectedOption?.icon) && (
+                  <span aria-hidden="true" className="inline-flex shrink-0 items-center text-fg-muted">
+                    {leadingIcon ?? selectedOption?.icon}
+                  </span>
+                )}
+                <span className="truncate">{selectedOption?.label ?? placeholder}</span>
+              </>
             )}
-            <span className="truncate">{selectedOption?.label ?? placeholder}</span>
-          </span>
-        )}
+          </button>
+        </div>
 
         <span className="inline-flex shrink-0 items-center gap-1">
           {loading && <LoaderCircle size={13} className="animate-spin text-fg-muted" />}
           {showClear && (
-            <span
-              role="button"
-              tabIndex={-1}
+            <button
+              type="button"
               aria-label="清空选择"
               onClick={(e) => {
                 e.stopPropagation();
@@ -491,130 +509,137 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                   commitSingle(null, undefined);
                 }
               }}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-fg-muted transition hover:bg-muted hover:text-fg"
             >
               <X size={12} />
-            </span>
+            </button>
           )}
           <ChevronDown
             size={14}
+            aria-hidden="true"
+            onClick={() => !disabled && setOpen((o) => !o)}
             className={cn(
-              'text-fg-muted transition-transform duration-200 ease-out',
+              'cursor-pointer text-fg-muted transition-transform duration-200 ease-out',
               open && 'rotate-180 text-brand',
             )}
           />
         </span>
-      </button>
+      </div>
 
-      {open &&
-        portalTheme &&
-        createPortal(
-          <div
-            data-theme={portalTheme.isDark ? 'dark' : 'light'}
-            style={{
-              ...portalTheme.themeStyle,
-              position: 'fixed',
-              top: pos.top,
-              left: pos.left,
-              width: pos.width,
-              zIndex: 9999,
-            }}
-            className={cn(portalTheme.isDark && 'dark')}
-          >
-            <div
-              ref={floatingRef}
-              id={listId}
-              role="listbox"
-              aria-multiselectable={multiple || undefined}
-              onKeyDown={handleKeyDown}
-              className={cn(
-                'overflow-hidden rounded-xl border border-line bg-elevated p-1.5 text-fg',
-                pos.placement === 'top' ? 'origin-bottom animate-tk-menu-in-up' : 'origin-top animate-tk-menu-in',
-                portalTheme.isDark ? 'shadow-tk-dark-md' : 'shadow-tk-md',
-              )}
-            >
-              {menuTitle && (
-                <div className="px-2.5 pb-1 pt-0.5 text-[10.5px] font-semibold text-fg-muted">
-                  {menuTitle}
-                </div>
-              )}
-              {(searchable || creatable) && (
-                <div className="mb-1.5 flex items-center gap-2 rounded-lg border border-line bg-subtle px-2.5 py-1.5">
-                  <Search size={13} className="shrink-0 text-fg-muted" />
-                  <input
-                    ref={searchInputRef}
-                    value={query}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
-                      setHighlightIndex(0);
-                    }}
-                    placeholder={creatable ? '搜索或输入新选项后回车...' : '搜索选项...'}
-                    className="w-full min-w-0 border-0 bg-transparent text-xs text-fg outline-none placeholder:text-fg-dim"
-                  />
-                  {query && (
-                    <button
-                      type="button"
-                      onClick={() => setQuery('')}
-                      aria-label="清空搜索"
-                      className="text-fg-muted hover:text-fg"
-                    >
-                      <X size={12} />
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div
-                className="tk-scrollbar tk-menu-stagger overflow-y-auto overscroll-contain"
-                style={{ maxHeight: Math.min(pos.maxHeight - 16, 260) }}
-              >
-                {loading ? (
-                  <div className="flex items-center justify-center gap-2 py-6 text-xs text-fg-muted">
-                    <LoaderCircle size={14} className="animate-spin text-brand" />
-                    加载选项中...
-                  </div>
-                ) : flatFiltered.length === 0 && !canCreate ? (
-                  <div className="py-6 text-center text-xs text-fg-muted">{emptyText}</div>
-                ) : (
-                  <>
-                    {filteredOptions.map((opt) => {
-                      const idx = runningIndex++;
-                      return renderOption(opt, idx);
-                    })}
-                    {filteredGroups.map((group, gIdx) => (
-                      <div key={gIdx} className={cn(gIdx > 0 || filteredOptions.length > 0 ? 'mt-1.5 pt-1.5 border-t border-line' : '')}>
-                        <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-dim">
-                          {group.label}
-                        </div>
-                        {group.options.map((opt) => {
-                          const idx = runningIndex++;
-                          return renderOption(opt, idx);
-                        })}
-                      </div>
-                    ))}
-                    {canCreate && (
-                      <button
-                        type="button"
-                        onClick={handleCreate}
-                        className="mt-1 flex w-full items-center gap-2 rounded-lg border border-dashed border-brand/40 bg-brand-soft/60 px-2.5 py-2 text-left text-xs font-semibold text-brand-hover hover:bg-brand-soft dark:bg-brand/15 dark:text-indigo-200"
-                      >
-                        <Plus size={13} />
-                        <span>创建并选中 “{query.trim()}”</span>
-                      </button>
-                    )}
-                  </>
+      <FloatingSurface
+        open={open}
+        onClose={close}
+        triggerRef={containerRef}
+        floatingRef={floatingRef}
+        placement="bottom"
+        align={align}
+        matchWidth
+        minWidth={minMenuWidth}
+        estimatedHeight={280}
+        popoverMode="auto"
+        id={listId}
+        role="listbox"
+        aria-multiselectable={multiple || undefined}
+        onKeyDown={handleKeyDown}
+        className="overflow-hidden rounded-xl border border-line bg-elevated p-1.5 text-fg shadow-tk-md dark:shadow-tk-dark-md"
+      >
+        {({ maxHeight }) => (
+          <>
+            {menuTitle && (
+              <div className="px-2.5 pb-1 pt-0.5 text-[10.5px] font-semibold text-fg-muted">
+                {menuTitle}
+              </div>
+            )}
+            {(searchable || creatable) && (
+              <div className="mb-1.5 flex items-center gap-2 rounded-lg border border-line bg-subtle px-2.5 py-1.5">
+                <Search size={13} aria-hidden="true" className="shrink-0 text-fg-muted" />
+                <input
+                  ref={searchInputRef}
+                  aria-label="搜索选项"
+                  aria-controls={listId}
+                  aria-activedescendant={
+                    open && highlightIndex >= 0 && flatFiltered[highlightIndex]
+                      ? `${listId}-opt-${highlightIndex}`
+                      : undefined
+                  }
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setHighlightIndex(0);
+                  }}
+                  placeholder={creatable ? '搜索或输入新选项后回车...' : '搜索选项...'}
+                  className="w-full min-w-0 border-0 bg-transparent text-xs text-fg outline-none placeholder:text-fg-dim"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="清空搜索"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded text-fg-muted hover:text-fg"
+                  >
+                    <X size={12} />
+                  </button>
                 )}
               </div>
+            )}
 
-              {footer && (
-                <div className="mt-1.5 border-t border-line pt-1.5">
-                  {typeof footer === 'function' ? footer(close) : footer}
+            <div
+              className="tk-scrollbar tk-menu-stagger overflow-y-auto overscroll-contain"
+              style={{ maxHeight: Math.min(maxHeight - 16, 260) }}
+            >
+              {loading ? (
+                <div className="flex items-center justify-center gap-2 py-6 text-xs text-fg-muted">
+                  <LoaderCircle size={14} className="animate-spin text-brand" />
+                  加载选项中...
                 </div>
+              ) : flatFiltered.length === 0 && !canCreate ? (
+                <div className="py-6 text-center text-xs text-fg-muted">{emptyText}</div>
+              ) : (
+                <>
+                  {filteredOptions.map((opt) => {
+                    const idx = runningIndex++;
+                    return renderOption(opt, idx);
+                  })}
+                  {filteredGroups.map((group, gIdx) => (
+                    <div
+                      key={gIdx}
+                      className={cn(
+                        gIdx > 0 || filteredOptions.length > 0
+                          ? 'mt-1.5 border-t border-line pt-1.5'
+                          : '',
+                      )}
+                    >
+                      <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-dim">
+                        {group.label}
+                      </div>
+                      {group.options.map((opt) => {
+                        const idx = runningIndex++;
+                        return renderOption(opt, idx);
+                      })}
+                    </div>
+                  ))}
+                  {canCreate && (
+                    <button
+                      type="button"
+                      onClick={handleCreate}
+                      className="mt-1 flex w-full items-center gap-2 rounded-lg border border-dashed border-brand/40 bg-brand-soft/60 px-2.5 py-2 text-left text-xs font-semibold text-brand-text hover:bg-brand-soft dark:bg-brand/15"
+                    >
+                      <Plus size={13} />
+                      <span>创建并选中 “{query.trim()}”</span>
+                    </button>
+                  )}
+                </>
               )}
             </div>
-          </div>,
-          document.body,
+
+            {footer && (
+              <div className="mt-1.5 border-t border-line pt-1.5">
+                {typeof footer === 'function' ? footer(close) : footer}
+              </div>
+            )}
+          </>
         )}
+      </FloatingSurface>
     </FormField>
   );
 });

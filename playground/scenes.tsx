@@ -122,13 +122,13 @@ const HOLIDAY_META = (iso: string): CalendarDateMeta | undefined => {
 const CANVAS_IMG_A =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><defs><linearGradient id="sa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="640" height="420" fill="url(#sa)"/><rect x="44" y="48" width="260" height="148" rx="20" fill="#fff" fill-opacity="0.18"/><rect x="332" y="48" width="264" height="148" rx="20" fill="#fff" fill-opacity="0.12"/><rect x="44" y="220" width="552" height="152" rx="20" fill="#fff" fill-opacity="0.14"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><defs><linearGradient id="sa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="640" height="420" fill="url(#sa)"/><rect x="44" y="48" width="260" height="148" rx="20" fill="#fff" fill-opacity="0.18"/><rect x="332" y="48" width="264" height="148" rx="20" fill="#fff" fill-opacity="0.12"/><rect x="44" y="220" width="552" height="152" rx="20" fill="#fff" fill-opacity="0.14"/></svg>`,
   );
 
 const CANVAS_IMG_B =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><defs><linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="60%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="640" height="420" fill="url(#sb)"/><circle cx="170" cy="210" r="96" fill="#6366f1" fill-opacity="0.35"/><circle cx="460" cy="210" r="110" fill="#14b8a6" fill-opacity="0.28"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><defs><linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="60%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="640" height="420" fill="url(#sb)"/><circle cx="170" cy="210" r="96" fill="#6366f1" fill-opacity="0.35"/><circle cx="460" cy="210" r="110" fill="#14b8a6" fill-opacity="0.28"/></svg>`,
   );
 
 /* ============================================================================
@@ -1239,7 +1239,7 @@ export function IntegrationScenesPage() {
         <div className="tk-dot-grid pointer-events-none absolute inset-0 opacity-50" />
         <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-border/80 bg-brand-soft/80 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-brand-hover dark:border-brand/40 dark:bg-brand/20 dark:text-indigo-200">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-border/80 bg-brand-soft/80 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-brand-text dark:border-brand/40 dark:bg-brand/20">
               INTEGRATION LAB · 4 REAL-WORLD SCENES
             </div>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-fg sm:text-[28px]">

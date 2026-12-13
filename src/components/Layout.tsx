@@ -5,8 +5,9 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
-import { Check, Copy, GripHorizontal, GripVertical } from 'lucide-react';
+import { Check, Copy, GripHorizontal, GripVertical, X } from 'lucide-react';
 import { cn } from '../lib/cn';
+import { announceToScreenReader, copyTextToClipboard } from '../lib/webPlatform';
 
 /* ---------- Divider ---------- */
 export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
@@ -227,8 +228,7 @@ export function Kbd({
   return (
     <kbd
       className={cn(
-        'inline-flex h-5 min-w-[20px] items-center justify-center rounded-md border border-line-strong bg-surface px-1.5 font-mono text-[11px] font-semibold text-fg-secondary',
-        'shadow-[0_1.5px_0_rgb(var(--tkui-border-strong)),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_1.5px_0_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]',
+        'inline-flex h-5 min-w-[20px] items-center justify-center rounded-md border border-b-2 border-line-strong bg-surface px-1.5 font-mono text-[11px] font-semibold text-fg-secondary dark:bg-subtle',
         className,
       )}
     >
@@ -251,12 +251,21 @@ export function CopyableText({
   mono = true,
   className,
 }: CopyableTextProps) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const timerRef = useRef<number | null>(null);
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(text);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    const ok = await copyTextToClipboard(text);
+    setStatus(ok ? 'copied' : 'failed');
+    announceToScreenReader(ok ? '已复制到剪贴板' : '复制失败，请手动复制');
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setStatus('idle'), 1800);
   };
 
   return (
@@ -270,11 +279,18 @@ export function CopyableText({
       <span className="truncate">{displayText ?? text}</span>
       <button
         type="button"
-        onClick={handleCopy}
-        aria-label="复制内容"
-        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-fg-muted transition hover:bg-muted hover:text-fg"
+        onClick={() => void handleCopy()}
+        aria-label={status === 'copied' ? '已复制' : status === 'failed' ? '复制失败' : '复制内容'}
+        title={status === 'copied' ? '已复制' : status === 'failed' ? '复制失败' : '复制内容'}
+        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-fg-muted transition hover:bg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
       >
-        {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+        {status === 'copied' ? (
+          <Check size={12} aria-hidden="true" className="text-emerald-500" />
+        ) : status === 'failed' ? (
+          <X size={12} aria-hidden="true" className="text-red-500" />
+        ) : (
+          <Copy size={12} aria-hidden="true" />
+        )}
       </button>
     </span>
   );
@@ -298,19 +314,34 @@ export function CodeBlock({
   highlightLines = [],
   className,
 }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const timerRef = useRef<number | null>(null);
   const lines = code.replace(/\n$/, '').split('\n');
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    const ok = await copyTextToClipboard(code);
+    setStatus(ok ? 'copied' : 'failed');
+    announceToScreenReader(ok ? '已复制代码' : '复制失败，请手动复制');
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setStatus('idle'), 1800);
+  };
 
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-line bg-slate-950 text-slate-100 shadow-tk-sm dark:shadow-tk-dark-bevel',
+        'overflow-hidden rounded-xl border border-line bg-slate-950 text-slate-100',
         className,
       )}
     >
       <div className="flex items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/90 px-3.5 py-2">
         <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-red-500/75" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-500/75" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/75" />
@@ -321,18 +352,25 @@ export function CodeBlock({
         </div>
         <button
           type="button"
-          onClick={() => {
-            navigator.clipboard?.writeText(code);
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1600);
-          }}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white"
+          onClick={() => void handleCopy()}
+          className="inline-flex min-h-[24px] items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          {copied ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
-          <span>{copied ? '已复制' : '复制'}</span>
+          {status === 'copied' ? (
+            <Check size={11} aria-hidden="true" className="text-emerald-400" />
+          ) : status === 'failed' ? (
+            <X size={11} aria-hidden="true" className="text-red-400" />
+          ) : (
+            <Copy size={11} aria-hidden="true" />
+          )}
+          <span>{status === 'copied' ? '已复制' : status === 'failed' ? '复制失败' : '复制'}</span>
         </button>
       </div>
-      <pre className="tk-scrollbar m-0 overflow-x-auto py-3 font-mono text-[12px] leading-6">
+      <pre
+        tabIndex={0}
+        role="region"
+        aria-label={filename ? `代码：${filename}` : `${language} 代码块`}
+        className="tk-scrollbar m-0 overflow-x-auto py-3 font-mono text-[12px] leading-6 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/70"
+      >
         <code>
           {lines.map((line, i) => {
             const lineNo = i + 1;
@@ -342,7 +380,7 @@ export function CodeBlock({
                 key={lineNo}
                 className={cn(
                   'flex px-4',
-                  highlighted && 'bg-indigo-500/15 border-l-2 border-indigo-400 pl-[14px]',
+                  highlighted && 'bg-brand/15 border-l-2 border-brand pl-[14px]',
                 )}
               >
                 {showLineNumbers && (

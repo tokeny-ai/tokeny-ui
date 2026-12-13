@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/cn';
 import type { Tone } from '../lib/types';
-import { readPortalTheme } from '../lib/useFloating';
+import { useModalDialog } from '../lib/webPlatform';
 import { IconButton } from './Button';
 
 /* ---------- Descriptions (键值对详情描述列表) ---------- */
@@ -44,46 +43,31 @@ export function Descriptions({
   bordered = true,
   className,
 }: DescriptionsProps) {
-  const gridCols =
-    columns === 1
-      ? 'grid-cols-1'
-      : columns === 3
-        ? 'grid-cols-1 md:grid-cols-3'
-        : 'grid-cols-1 md:grid-cols-2';
-
   return (
-    <div className={cn('w-full', className)}>
+    <div className={cn('tk-container w-full', className)}>
       {(title || extra) && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          {title && <h4 className="text-sm font-bold text-fg">{title}</h4>}
+          {title && <h4 className="tk-heading-balance text-sm font-bold text-fg">{title}</h4>}
           {extra}
         </div>
       )}
       <dl
+        data-cols={columns}
         className={cn(
-          'grid',
-          gridCols,
+          'tk-desc-grid grid',
+          columns === 1 && 'grid-cols-1',
           bordered
-            ? 'overflow-hidden rounded-xl border border-line bg-surface shadow-tk-xs'
+            ? 'overflow-hidden rounded-xl border border-line bg-surface'
             : 'gap-x-6 gap-y-4',
         )}
       >
         {items.map((item) => {
-          const spanClass =
-            item.span === 3
-              ? 'md:col-span-3'
-              : item.span === 2
-                ? 'md:col-span-2'
-                : '';
-
           if (bordered) {
             return (
               <div
                 key={item.key}
-                className={cn(
-                  'flex border-b border-r border-line last:border-b-0',
-                  spanClass,
-                )}
+                data-span={item.span && item.span > 1 ? item.span : undefined}
+                className="flex border-b border-r border-line last:border-b-0"
               >
                 <dt className="w-[120px] shrink-0 bg-subtle/80 px-3.5 py-2.5 text-xs font-semibold text-fg-muted">
                   {item.label}
@@ -96,7 +80,11 @@ export function Descriptions({
           }
 
           return (
-            <div key={item.key} className={cn('min-w-0', spanClass)}>
+            <div
+              key={item.key}
+              data-span={item.span && item.span > 1 ? item.span : undefined}
+              className="min-w-0"
+            >
               <dt className="text-xs font-medium text-fg-muted">{item.label}</dt>
               <dd className="mt-1 text-[13px] font-semibold text-fg">{item.value}</dd>
             </div>
@@ -247,7 +235,7 @@ export function Result({
       >
         {icon ?? meta.icon}
       </div>
-      <h3 className="text-base font-bold tracking-tight text-fg">{title}</h3>
+      <h3 className="tk-heading-balance text-base font-bold tracking-tight text-fg">{title}</h3>
       {subtitle && (
         <p className="mt-1.5 max-w-md text-xs leading-relaxed text-fg-muted">{subtitle}</p>
       )}
@@ -273,7 +261,7 @@ export interface BannerProps {
 }
 
 const BANNER_TONES: Record<NonNullable<BannerProps['tone']>, string> = {
-  brand: 'bg-gradient-to-r from-brand via-brand-hover to-brand-deep text-white',
+  brand: 'bg-brand text-brand-foreground',
   info: 'bg-sky-600 text-white',
   warning: 'bg-amber-500 text-slate-950',
   danger: 'bg-red-600 text-white',
@@ -296,7 +284,7 @@ export function Banner({
     <div
       role="status"
       className={cn(
-        'flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs font-medium shadow-tk-sm',
+        'flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs font-medium',
         BANNER_TONES[tone],
         className,
       )}
@@ -315,7 +303,7 @@ export function Banner({
               setClosed(true);
               onClose?.();
             }}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md opacity-85 transition hover:bg-black/15 hover:opacity-100"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md opacity-85 transition hover:bg-black/15 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/75"
           >
             <X size={13} />
           </button>
@@ -348,24 +336,34 @@ export function ImagePreview({
   const [index, setIndex] = useState(initialIndex);
   const [scale, setScale] = useState(1);
   const [rotate, setRotate] = useState(0);
+  const [fillStage, setFillStage] = useState(false);
+
+  const isVisible = open && images.length > 0;
+  const { dialogRef, mounted } = useModalDialog({
+    open: isVisible,
+    onClose,
+    closeOnBackdrop: false,
+    closeOnEsc: true,
+    fullViewport: true,
+  });
 
   useEffect(() => {
-    if (open) {
+    if (isVisible) {
       setIndex(initialIndex);
       setScale(1);
       setRotate(0);
+      setFillStage(false);
     }
-  }, [initialIndex, open]);
+  }, [initialIndex, isVisible]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!isVisible || images.length <= 1) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowLeft' && images.length > 1) {
+      if (e.key === 'ArrowLeft') {
         setIndex((i) => (i - 1 + images.length) % images.length);
         setScale(1);
         setRotate(0);
-      } else if (e.key === 'ArrowRight' && images.length > 1) {
+      } else if (e.key === 'ArrowRight') {
         setIndex((i) => (i + 1) % images.length);
         setScale(1);
         setRotate(0);
@@ -373,21 +371,21 @@ export function ImagePreview({
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [images.length, onClose, open]);
+  }, [images.length, isVisible]);
 
-  if (!open || images.length === 0 || typeof document === 'undefined') return null;
+  if (!mounted || images.length === 0) return null;
 
   const current = images[index] ?? images[0];
-  const portalTheme = readPortalTheme(null);
 
-  return createPortal(
-    <div
-      data-theme={portalTheme.isDark ? 'dark' : 'light'}
-      style={portalTheme.themeStyle}
-      className={cn(
-        portalTheme.isDark && 'dark',
-        'fixed inset-0 z-[9500] flex flex-col items-center justify-center bg-slate-950/88 p-6 backdrop-blur-md animate-tk-fade-in',
-      )}
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label={current.alt ?? '图片预览'}
+      data-dialog-variant="lightbox"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="tk-dialog items-center justify-center bg-slate-950/85 p-6 backdrop-blur-md"
     >
       <div className="fixed right-5 top-5 z-20 flex items-center gap-2">
         <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-white/90">
@@ -397,6 +395,7 @@ export function ImagePreview({
           label="关闭预览"
           variant="secondary"
           size="sm"
+          autoFocus
           onClick={onClose}
           className="border-white/15 bg-white/10 text-white hover:bg-white/20"
         >
@@ -414,7 +413,7 @@ export function ImagePreview({
               setScale(1);
               setRotate(0);
             }}
-            className="fixed left-5 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+            className="fixed left-5 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
           >
             <ChevronLeft size={20} />
           </button>
@@ -426,19 +425,35 @@ export function ImagePreview({
               setScale(1);
               setRotate(0);
             }}
-            className="fixed right-5 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+            className="fixed right-5 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
           >
             <ChevronRight size={20} />
           </button>
         </>
       )}
 
-      <div className="flex max-h-[78vh] max-w-[88vw] items-center justify-center overflow-hidden">
+      <div
+        className={cn(
+          'flex items-center justify-center',
+          fillStage ? 'h-[76dvh] w-[84vw]' : 'max-h-[78dvh] max-w-[88vw]',
+        )}
+      >
         <img
+          key={current.src}
           src={current.src}
           alt={current.alt ?? '图片预览'}
+          onLoad={(e) => {
+            const img = e.currentTarget;
+            // Fallback for viewBox-only SVGs that lack intrinsic width/height inside flex layouts
+            if (img.clientWidth === 0 || img.clientHeight === 0) {
+              setFillStage(true);
+            }
+          }}
           style={{ transform: `scale(${scale}) rotate(${rotate}deg)` }}
-          className="max-h-[76vh] max-w-[84vw] rounded-xl object-contain shadow-2xl transition-transform duration-200"
+          className={cn(
+            'rounded-xl object-contain transition-transform duration-200',
+            fillStage ? 'h-full w-full' : 'max-h-[76dvh] max-w-[84vw] shadow-2xl',
+          )}
         />
       </div>
 
@@ -451,7 +466,7 @@ export function ImagePreview({
           type="button"
           aria-label="缩小"
           onClick={() => setScale((s) => Math.max(0.5, Number((s - 0.25).toFixed(2))))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
           <ZoomOut size={15} />
         </button>
@@ -462,7 +477,7 @@ export function ImagePreview({
           type="button"
           aria-label="放大"
           onClick={() => setScale((s) => Math.min(3, Number((s + 0.25).toFixed(2))))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
           <ZoomIn size={15} />
         </button>
@@ -471,12 +486,11 @@ export function ImagePreview({
           type="button"
           aria-label="旋转 90 度"
           onClick={() => setRotate((r) => r + 90)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
           <RotateCw size={15} />
         </button>
       </div>
-    </div>,
-    document.body,
+    </dialog>
   );
 }

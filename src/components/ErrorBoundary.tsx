@@ -70,8 +70,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             className,
           )}
         >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/12 text-rose-500">
-            <AlertOctagon className="h-4.5 w-4.5" />
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/12 text-red-500">
+            <AlertOctagon className="h-[18px] w-[18px]" />
           </span>
           <div className="font-semibold text-fg">{title}</div>
           <div className="max-w-[240px] break-words text-[11px] text-fg-muted">
@@ -96,8 +96,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       <div
         role="alert"
         className={cn(
-          'w-full rounded-2xl border border-line bg-surface p-6 shadow-tk-sm',
-          variant === 'page' && 'max-w-lg shadow-tk-lg',
+          'w-full rounded-xl border border-line bg-surface p-6',
+          variant === 'page' && 'max-w-lg',
           className,
         )}
       >
@@ -125,7 +125,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           }
         />
         {showDetails && detailsOpen && (
-          <pre className="mt-4 max-h-44 overflow-auto rounded-xl border border-line bg-subtle p-3 font-mono text-[11px] leading-relaxed text-rose-600 dark:text-rose-400">
+          <pre className="mt-4 max-h-44 overflow-auto rounded-xl border border-line bg-subtle p-3 font-mono text-[11px] leading-relaxed text-red-600 dark:text-red-400">
             {error.message}
             {error.stack ? `\n\n${error.stack}` : ''}
           </pre>

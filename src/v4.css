@@ -6,9 +6,11 @@
  *   @import "@tokeny/ui/v4.css";
  *   @source ".../tokeny-ui/src";
  *
- * Zero preflight conflicts, zero duplicated utility CSS, full dark-mode &
- * brand-preset reactivity across Portal popovers / dialogs / drawers.
+ * Zero preflight conflicts, zero duplicated tokens, full dark-mode &
+ * brand-preset reactivity across native Top-Layer popovers / dialogs / drawers.
  * ============================================================================ */
+
+@import "./tokens.css";
 
 @theme inline {
   --color-brand: rgb(var(--tkui-brand));
@@ -16,6 +18,7 @@
   --color-brand-deep: rgb(var(--tkui-brand-deep));
   --color-brand-soft: rgb(var(--tkui-brand-soft));
   --color-brand-border: rgb(var(--tkui-brand-border));
+  --color-brand-text: rgb(var(--tkui-brand-text));
   --color-brand-foreground: rgb(var(--tkui-brand-fg));
 
   --color-canvas: rgb(var(--tkui-canvas));
@@ -32,39 +35,39 @@
   --color-fg-muted: rgb(var(--tkui-fg-muted));
   --color-fg-dim: rgb(var(--tkui-fg-dim));
 
-  --shadow-tk-xs: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --shadow-tk-sm: 0 4px 14px -2px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-tk-md: 0 14px 34px -6px rgba(15, 23, 42, 0.13), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
-  --shadow-tk-lg: 0 26px 60px -14px rgba(15, 23, 42, 0.24), 0 8px 22px -6px rgba(15, 23, 42, 0.10);
-  --shadow-tk-brand: 0 4px 14px -2px rgb(var(--tkui-brand) / 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  --shadow-tk-brand-hover: 0 8px 22px -3px rgb(var(--tkui-brand) / 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.34);
-  --shadow-tk-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-tk-inset: inset 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-tk-dark-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-tk-dark-md: 0 18px 44px -6px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-tk-dark-lg: 0 30px 68px -12px rgba(2, 6, 23, 0.78), 0 0 0 1px rgba(148, 163, 184, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-tk-xs: var(--tkui-shadow-xs);
+  --shadow-tk-sm: var(--tkui-shadow-sm);
+  --shadow-tk-md: var(--tkui-shadow-md);
+  --shadow-tk-lg: var(--tkui-shadow-lg);
+  --shadow-tk-brand: var(--tkui-shadow-brand);
+  --shadow-tk-brand-hover: var(--tkui-shadow-brand-hover);
+  --shadow-tk-bevel: var(--tkui-shadow-bevel);
+  --shadow-tk-inset: var(--tkui-shadow-inset);
+  --shadow-tk-dark-bevel: none;
+  --shadow-tk-dark-md: var(--tkui-shadow-md);
+  --shadow-tk-dark-lg: var(--tkui-shadow-lg);
 
   --animate-tk-pop-in: tk-pop-in 170ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-menu-in: tk-menu-in 190ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-menu-in-up: tk-menu-in-up 190ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-menu-in-left: tk-menu-in-left 190ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-menu-in-right: tk-menu-in-right 190ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-menu-in: tk-menu-in 170ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-menu-in-up: tk-menu-in-up 170ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-menu-in-left: tk-menu-in-left 170ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-menu-in-right: tk-menu-in-right 170ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-tooltip-in: tk-tooltip-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-tooltip-in-up: tk-tooltip-in-up 140ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-tooltip-in-left: tk-tooltip-in-left 140ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-tooltip-in-right: tk-tooltip-in-right 140ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-toast-in: tk-toast-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-toast-in: tk-toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-fade-in: tk-fade-in 170ms ease-out;
-  --animate-tk-dialog-in: tk-dialog-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-slide-left: tk-slide-left 260ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-slide-right: tk-slide-right 260ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-slide-up: tk-slide-up 260ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-slide-down: tk-slide-down 260ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-check-pop: tk-check-pop 230ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-tk-dialog-in: tk-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-slide-left: tk-slide-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-slide-right: tk-slide-right 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-slide-up: tk-slide-up 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-slide-down: tk-slide-down 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-check-pop: tk-check-pop 170ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-num-up: tk-num-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-num-down: tk-num-down 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-tab-panel-right: tk-tab-panel-right 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-tk-tab-panel-left: tk-tab-panel-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-tab-panel-right: tk-tab-panel-right 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tk-tab-panel-left: tk-tab-panel-left 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-panel-zoom: tk-panel-zoom 180ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-row-expand: tk-row-expand 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-step-pulse: tk-step-pulse 2.2s ease-in-out infinite;
@@ -73,185 +76,44 @@
   --animate-tk-shake: tk-shake 220ms ease-in-out;
 }
 
-@layer base {
-  :root,
-  [data-theme="light"] {
-    --tkui-brand: 79 70 229;
-    --tkui-brand-hover: 67 56 202;
-    --tkui-brand-deep: 55 48 163;
-    --tkui-brand-soft: 238 242 255;
-    --tkui-brand-border: 199 210 254;
-    --tkui-brand-fg: 255 255 255;
-
-    --tkui-canvas: 248 250 252;
-    --tkui-surface: 255 255 255;
-    --tkui-elevated: 255 255 255;
-    --tkui-subtle: 248 250 252;
-    --tkui-muted: 241 245 249;
-
-    --tkui-border: 226 232 240;
-    --tkui-border-strong: 203 213 225;
-
-    --tkui-fg: 15 23 42;
-    --tkui-fg-secondary: 71 85 105;
-    --tkui-fg-muted: 100 116 139;
-    --tkui-fg-dim: 148 163 184;
-  }
-
-  .dark,
-  [data-theme="dark"] {
-    --tkui-brand: 124 108 255;
-    --tkui-brand-hover: 99 85 255;
-    --tkui-brand-deep: 79 70 229;
-    --tkui-brand-soft: 49 46 129;
-    --tkui-brand-border: 79 70 229;
-    --tkui-brand-fg: 255 255 255;
-
-    --tkui-canvas: 9 11 18;
-    --tkui-surface: 16 19 30;
-    --tkui-elevated: 23 27 41;
-    --tkui-subtle: 19 23 36;
-    --tkui-muted: 30 36 54;
-
-    --tkui-border: 35 44 64;
-    --tkui-border-strong: 52 65 92;
-
-    --tkui-fg: 241 245 249;
-    --tkui-fg-secondary: 148 163 184;
-    --tkui-fg-muted: 120 135 158;
-    --tkui-fg-dim: 94 106 128;
-  }
-}
-
-@layer components {
-  .tk-surface {
-    background-color: rgb(var(--tkui-surface));
-    border: 1px solid rgb(var(--tkui-border));
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  }
-  .dark .tk-surface,
-  [data-theme="dark"] .tk-surface {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  }
-
-  .tk-dot-grid {
-    background-image: radial-gradient(rgb(var(--tkui-border-strong) / 0.65) 1px, transparent 1px);
-    background-size: 18px 18px;
-  }
-  .dark .tk-dot-grid,
-  [data-theme="dark"] .tk-dot-grid {
-    background-image: radial-gradient(rgb(var(--tkui-border-strong) / 0.42) 1px, transparent 1px);
-  }
-
-  .tk-brand-glow {
-    background-image: radial-gradient(
-      640px 220px at 14% 0%,
-      rgb(var(--tkui-brand) / 0.11),
-      transparent 70%
-    );
-  }
-  .dark .tk-brand-glow,
-  [data-theme="dark"] .tk-brand-glow {
-    background-image: radial-gradient(
-      680px 260px at 14% 0%,
-      rgb(var(--tkui-brand) / 0.18),
-      transparent 70%
-    );
-  }
-
-  .tk-btn-primary {
-    background-color: rgb(var(--tkui-brand));
-  }
-  .tk-btn-primary:hover:not(:disabled) {
-    background-color: rgb(var(--tkui-brand-hover));
-  }
-  .tk-btn-primary:active:not(:disabled) {
-    background-color: rgb(var(--tkui-brand-deep));
-  }
-
-  .tk-skeleton-shimmer {
-    background-image: linear-gradient(
-      90deg,
-      rgb(var(--tkui-muted)) 25%,
-      rgb(var(--tkui-border) / 0.75) 50%,
-      rgb(var(--tkui-muted)) 75%
-    );
-    background-size: 200% 100%;
-  }
-
-  .tk-progress-striped {
-    background-image: linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.22) 25%,
-      transparent 25%,
-      transparent 50%,
-      rgba(255, 255, 255, 0.22) 50%,
-      rgba(255, 255, 255, 0.22) 75%,
-      transparent 75%,
-      transparent
-    );
-    background-size: 28px 28px;
-  }
-}
-
-.tk-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--tkui-border-strong)) transparent;
-}
-.tk-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.tk-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.tk-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgb(var(--tkui-border-strong));
-  border-radius: 999px;
-}
-.tk-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(var(--tkui-fg-dim));
-}
-
 @keyframes tk-pop-in {
   0% { opacity: 0; transform: translateY(-5px) scale(0.96); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes tk-menu-in {
-  0% { opacity: 0; transform: translateY(-6px) scale(0.96); filter: blur(2px); }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  0% { opacity: 0; transform: translateY(-5px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes tk-menu-in-up {
-  0% { opacity: 0; transform: translateY(6px) scale(0.96); filter: blur(2px); }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  0% { opacity: 0; transform: translateY(5px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes tk-menu-in-left {
-  0% { opacity: 0; transform: translateX(6px) scale(0.96); filter: blur(2px); }
-  100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+  0% { opacity: 0; transform: translateX(5px) scale(0.97); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes tk-menu-in-right {
-  0% { opacity: 0; transform: translateX(-6px) scale(0.96); filter: blur(2px); }
-  100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+  0% { opacity: 0; transform: translateX(-5px) scale(0.97); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes tk-tooltip-in {
-  0% { opacity: 0; transform: translateY(-4px) scale(0.94); }
+  0% { opacity: 0; transform: translateY(-4px) scale(0.95); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes tk-tooltip-in-up {
-  0% { opacity: 0; transform: translateY(4px) scale(0.94); }
+  0% { opacity: 0; transform: translateY(4px) scale(0.95); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes tk-tooltip-in-left {
-  0% { opacity: 0; transform: translateX(4px) scale(0.94); }
+  0% { opacity: 0; transform: translateX(4px) scale(0.95); }
   100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes tk-tooltip-in-right {
-  0% { opacity: 0; transform: translateX(-4px) scale(0.94); }
+  0% { opacity: 0; transform: translateX(-4px) scale(0.95); }
   100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes tk-toast-in {
-  0% { opacity: 0; transform: translateX(24px) scale(0.96); }
-  70% { opacity: 1; transform: translateX(-2px) scale(1.005); }
+  0% { opacity: 0; transform: translateX(16px) scale(0.98); }
   100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes tk-fade-in {
@@ -259,7 +121,7 @@
   100% { opacity: 1; }
 }
 @keyframes tk-dialog-in {
-  0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+  0% { opacity: 0; transform: scale(0.95) translateY(8px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 @keyframes tk-slide-left {
@@ -279,9 +141,8 @@
   100% { transform: translateY(0); }
 }
 @keyframes tk-check-pop {
-  0% { opacity: 0; transform: scale(0.45) rotate(-12deg); }
-  65% { opacity: 1; transform: scale(1.16) rotate(2deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  0% { opacity: 0; transform: scale(0.75); }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes tk-num-up {
   0% { opacity: 0; transform: translateY(6px); }
@@ -323,25 +184,4 @@
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
-}
-@keyframes tk-stagger-in {
-  0% { opacity: 0; transform: translateY(-3px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-.tk-menu-stagger > *:nth-child(1) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 10ms both; }
-.tk-menu-stagger > *:nth-child(2) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 24ms both; }
-.tk-menu-stagger > *:nth-child(3) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 38ms both; }
-.tk-menu-stagger > *:nth-child(4) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 52ms both; }
-.tk-menu-stagger > *:nth-child(5) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 66ms both; }
-.tk-menu-stagger > *:nth-child(6) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both; }
-.tk-menu-stagger > *:nth-child(7) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 94ms both; }
-.tk-menu-stagger > *:nth-child(8) { animation: tk-stagger-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 108ms both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .tk-menu-stagger > *,
-  [class*="animate-tk-"] {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
