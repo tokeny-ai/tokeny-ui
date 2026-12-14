@@ -373,3 +373,12 @@ export {
   type AiThoughtBlock,
   type AiTimelineBlock,
 } from './components/AiBlockRenderer';
+export {
+  ConnectTokenyButton,
+  TOKENY_CONNECTORS,
+  TOKENY_DOWNLOAD_URL,
+  buildTokenyConnectURL,
+  watchTokenyClientLaunch,
+  type ConnectTokenyButtonProps,
+  type TokenyConnectorMeta,
+} from './components/TokenyConnect';
