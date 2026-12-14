@@ -29,7 +29,7 @@
 - Borders: `border-line`, `border-line-strong`
 - Brand: `bg-brand`, `bg-brand-soft`, `text-brand`, `text-brand-text` (auto-calibrated Light/Dark foreground for all 5 presets — never hardcode `dark:text-indigo-*`), `border-brand-border`, `text-brand-foreground`
 
-## Exported Components (116)
+## Exported Components (117)
 - **Adaptive & Mobile**: AdaptiveNavigationShell, AdaptiveSheet, BottomNavigationBar, BottomSheet, NavigationRail
 - **AI & Copilot**: AiApprovalBar, AiBlockRenderer, AiCopilotHeader, AiDraftHighlight, AiGhostInput, AiImagePanel, AiPanel, AiPromptBar, AiProposalCard, AiSelectionToolbar, AiSettingsDrawer, AiThoughtChain, AiWorkspaceProvider
 - **Data Display**: Alert, Avatar, AvatarGroup, Banner, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Collapse, DataTable, Descriptions, EmptyState, ImagePreview, Progress, Result, Skeleton, Statistic, Timeline, Tree, Upload
@@ -37,7 +37,7 @@
 - **Editor & Canvas**: EditorStatusBar, FindBar, LayerTree, PropertyRow, PropertySection, ProSlider, ShortcutsModal, StatusBarItem, ZoomControlBar
 - **Feedback & Overlay**: CommandPalette, ConfirmDialog, Dialog, Drawer, DropdownMenu, ErrorBoundary, FloatingSurface, Popconfirm, Popover, PromptDialog, ToastProvider, ToastViewport, Tooltip
 - **Foundation**: ThemeProvider
-- **General**: Badge, Button, ButtonGroup, CheckableTag, CountBadge, IconButton, Tag
+- **General**: Badge, Button, ButtonGroup, CheckableTag, ConnectTokenyButton, CountBadge, IconButton, Tag
 - **Layout**: CodeBlock, CopyableText, Divider, Kbd, Splitter
 - **Navigation**: Breadcrumb, ContextMenu, Pagination, Segmented, Steps, Tabs
 - **Tokeny Ecosystem**: AppSwitcher, CreditsPill, EditorShell, InviteLinkPanel, KanbanBoard, LandingHeader, MemberPicker, NotificationCenter, QuotaPromptCard, ResourceCard, SpaceSwitcher, SsoLoginGate, TemplateGallery, TokenyLogoMark, TokenyUserMenu, UserPill, WorkspaceShell

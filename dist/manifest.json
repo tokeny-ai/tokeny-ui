@@ -98,11 +98,11 @@
     }
   },
   "stats": {
-    "components": 116,
+    "components": 117,
     "hooks": 10,
-    "utilities": 13,
-    "constants": 11,
-    "types": 188,
+    "utilities": 15,
+    "constants": 13,
+    "types": 190,
     "generativeUiBlocks": 13
   },
   "components": [
@@ -1011,6 +1011,11 @@
         },
         {
           "name": "points",
+          "type": "number | null | undefined",
+          "required": false
+        },
+        {
+          "name": "pointsPerCredit",
           "type": "number | undefined",
           "required": false
         },
@@ -5376,6 +5381,72 @@
       ]
     },
     {
+      "name": "ConnectTokenyButton",
+      "file": "src/components/TokenyConnect.tsx",
+      "category": "General",
+      "description": "一键调起 Tokeny 桌面端并连接当前生态应用的官方 MCP 服务。 协议与官网插件详情页 100% 一致（tokeny://marketplace/install?kind=mcp&id=...&versionId=...）， 若 2 秒内未检测到客户端唤起，自动弹出下载与手动 MCP 连接引导弹窗。",
+      "props": [
+        {
+          "name": "appId",
+          "type": "\"diagramforge\" | \"inkgrid\" | \"phasegrid\" | \"taskgrid\"",
+          "required": true,
+          "description": "应用标识（自动解析对应的官方 MCP 插件 ID、版本与地址）"
+        },
+        {
+          "name": "connectorId",
+          "type": "number | undefined",
+          "required": false,
+          "description": "可选覆盖插件资源 ID"
+        },
+        {
+          "name": "versionId",
+          "type": "number | undefined",
+          "required": false,
+          "description": "可选覆盖插件发布版本 ID"
+        },
+        {
+          "name": "mcpUrl",
+          "type": "string | undefined",
+          "required": false,
+          "description": "可选覆盖 MCP 服务地址（用于降级弹窗展示复制）"
+        },
+        {
+          "name": "variant",
+          "type": "\"pill\" | \"button\" | \"card\" | undefined",
+          "required": false,
+          "description": "按钮显示形态：pill（顶栏紧凑胶囊）| button（常规按钮）| card（设置/MCP 面板醒目卡片）"
+        },
+        {
+          "name": "iconOnly",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "顶栏窄屏仅显示图标"
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": false,
+          "description": "自定义文案，默认“连接 Tokeny”"
+        },
+        {
+          "name": "downloadUrl",
+          "type": "string | undefined",
+          "required": false,
+          "description": "下载客户端地址，默认 https://tokeny-ai.com/download"
+        },
+        {
+          "name": "testId",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "CountBadge",
       "file": "src/components/Badge.tsx",
       "category": "General",
@@ -6980,6 +7051,13 @@
       "signature": "(message: string, priority?: \"normal\" | \"high\"): void"
     },
     {
+      "name": "buildTokenyConnectURL",
+      "file": "src/components/TokenyConnect.tsx",
+      "category": "General",
+      "signature": "(id: number, versionId: number, kind?: \"mcp\" | \"skill\"): string",
+      "description": "构造与官网 GoMarketDetail 完全一致的 Tokeny 客户端深链"
+    },
+    {
       "name": "clampZoom",
       "file": "src/components/EditorPrimitives.tsx",
       "category": "Editor & Canvas",
@@ -7053,6 +7131,13 @@
       "file": "src/components/EditorPrimitives.tsx",
       "category": "Editor & Canvas",
       "signature": "(current: number, dir: 1 | -1, steps?: number[]): number"
+    },
+    {
+      "name": "watchTokenyClientLaunch",
+      "file": "src/components/TokenyConnect.tsx",
+      "category": "General",
+      "signature": "(onMissing: () => void, windowMs?: number): () => void",
+      "description": "监测浏览器是否在 windowMs 内将焦点交接给本地 Tokeny 客户端（与官网 watchClientLaunch 同算法）"
     }
   ],
   "constants": [
@@ -7086,6 +7171,17 @@
       "name": "DEFAULT_ZOOM_STEPS",
       "file": "src/components/EditorPrimitives.tsx",
       "category": "Editor & Canvas"
+    },
+    {
+      "name": "TOKENY_CONNECTORS",
+      "file": "src/components/TokenyConnect.tsx",
+      "category": "General",
+      "description": "Tokeny 官方生态应用 MCP 插件市场权威映射（与官网 tokeny://marketplace/install 协议完全一致）"
+    },
+    {
+      "name": "TOKENY_DOWNLOAD_URL",
+      "file": "src/components/TokenyConnect.tsx",
+      "category": "General"
     },
     {
       "name": "TOKENY_ECOSYSTEM_APPS",
@@ -7533,6 +7629,11 @@
       "name": "ConfirmDialogProps",
       "file": "src/components/Overlay.tsx",
       "category": "Feedback & Overlay"
+    },
+    {
+      "name": "ConnectTokenyButtonProps",
+      "file": "src/components/TokenyConnect.tsx",
+      "category": "General"
     },
     {
       "name": "ContextMenuItem",
@@ -7993,6 +8094,11 @@
       "name": "TokenyAppItem",
       "file": "src/components/TokenyShell.tsx",
       "category": "Tokeny Ecosystem"
+    },
+    {
+      "name": "TokenyConnectorMeta",
+      "file": "src/components/TokenyConnect.tsx",
+      "category": "General"
     },
     {
       "name": "TokenyUserMenuProps",

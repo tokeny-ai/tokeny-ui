@@ -36,7 +36,8 @@ export interface AiPanelProps {
     title?: string;
     subtitle?: string;
     status?: 'ready' | 'thinking' | 'offline';
-    points?: number;
+    points?: number | null;
+    pointsPerCredit?: number;
     quotaExhausted?: boolean;
     onRecharge?: () => void;
     contextItems?: Array<{
@@ -62,4 +63,4 @@ export interface AiPanelProps {
     blockCustomRenderers?: Record<string, AiBlockCustomRenderer>;
     className?: string;
 }
-export declare function AiPanel({ theme, title, subtitle, status, points, quotaExhausted, onRecharge, contextItems, model, modelOptions, onModelChange, messages, prompts, busy, onSend, onStop, onClear, onRegenerate, onFeedback, onConfirm, onReject, onBlockAction, blockCustomRenderers, className, }: AiPanelProps): import("react").JSX.Element;
+export declare function AiPanel({ theme, title, subtitle, status, points, pointsPerCredit, quotaExhausted, onRecharge, contextItems, model, modelOptions, onModelChange, messages, prompts, busy, onSend, onStop, onClear, onRegenerate, onFeedback, onConfirm, onReject, onBlockAction, blockCustomRenderers, className, }: AiPanelProps): import("react").JSX.Element;

@@ -218,7 +218,8 @@
   - `title?: string | undefined`
   - `subtitle?: string | undefined`
   - `status?: "offline" | "ready" | "thinking" | undefined`
-  - `points?: number | undefined`
+  - `points?: number | null | undefined`
+  - `pointsPerCredit?: number | undefined`
   - `quotaExhausted?: boolean | undefined`
   - `onRecharge?: (() => void) | undefined`
   - `contextItems?: { label: string; value: string; }[] | undefined`
@@ -1283,6 +1284,21 @@
   - `children?: ReactNode`
   - `onClick?: MouseEventHandler<HTMLButtonElement> | undefined`
 
+### ConnectTokenyButton
+- Category: General | Source: `src/components/TokenyConnect.tsx`
+- Summary: 一键调起 Tokeny 桌面端并连接当前生态应用的官方 MCP 服务。 协议与官网插件详情页 100% 一致（tokeny://marketplace/install?kind=mcp&id=...&versionId=...）， 若 2 秒内未检测到客户端唤起，自动弹出下载与手动 MCP 连接引导弹窗。
+- Props:
+  - `appId: "diagramforge" | "inkgrid" | "phasegrid" | "taskgrid"` *(required)* — 应用标识（自动解析对应的官方 MCP 插件 ID、版本与地址）
+  - `connectorId?: number | undefined` — 可选覆盖插件资源 ID
+  - `versionId?: number | undefined` — 可选覆盖插件发布版本 ID
+  - `mcpUrl?: string | undefined` — 可选覆盖 MCP 服务地址（用于降级弹窗展示复制）
+  - `variant?: "pill" | "button" | "card" | undefined` — 按钮显示形态：pill（顶栏紧凑胶囊）| button（常规按钮）| card（设置/MCP 面板醒目卡片）
+  - `iconOnly?: boolean | undefined` — 顶栏窄屏仅显示图标
+  - `label?: string | undefined` — 自定义文案，默认“连接 Tokeny”
+  - `downloadUrl?: string | undefined` — 下载客户端地址，默认 https://tokeny-ai.com/download
+  - `testId?: string | undefined`
+  - `className?: string | undefined`
+
 ### CountBadge
 - Category: General | Source: `src/components/Badge.tsx`
 - Props:
@@ -1685,6 +1701,7 @@
 
 ## Utilities & Constants
 - `announceToScreenReader(message: string, priority?: "normal" | "high"): void` (`src/lib/webPlatform.ts`)
+- `buildTokenyConnectURL(id: number, versionId: number, kind?: "mcp" | "skill"): string` (`src/components/TokenyConnect.tsx`)
 - `clampZoom(zoom: number, min?: number, max?: number): number` (`src/components/EditorPrimitives.tsx`)
 - `classifyWidth(width: number, breakpoints?: WindowBreakpoints | undefined): WindowWidthClass` (`src/lib/useWindowSizeClass.ts`)
 - `cn(...inputs: ClassValue[]): string` (`src/lib/cn.ts`)
@@ -1697,12 +1714,15 @@
 - `parseAiBlocks(input: unknown): AiBlockNode[]` (`src/components/AiBlockRenderer.tsx`)
 - `parseFlexibleDate(raw: string): string | null` (`src/components/Calendar.tsx`)
 - `stepZoom(current: number, dir: 1 | -1, steps?: number[]): number` (`src/components/EditorPrimitives.tsx`)
+- `watchTokenyClientLaunch(onMissing: () => void, windowMs?: number): () => void` (`src/components/TokenyConnect.tsx`)
 - `AI_BLOCK_CATALOG_SCHEMA` (`src/components/AiBlockRenderer.tsx`)
 - `BRAND_PRESETS` (`src/lib/types.ts`)
 - `CONTROL_HEIGHT` (`src/lib/types.ts`)
 - `DEFAULT_POINTS_PER_CREDIT` (`src/components/TokenyShell.tsx`)
 - `DEFAULT_ZOOM_PRESETS` (`src/components/EditorPrimitives.tsx`)
 - `DEFAULT_ZOOM_STEPS` (`src/components/EditorPrimitives.tsx`)
+- `TOKENY_CONNECTORS` (`src/components/TokenyConnect.tsx`)
+- `TOKENY_DOWNLOAD_URL` (`src/components/TokenyConnect.tsx`)
 - `TOKENY_ECOSYSTEM_APPS` (`src/components/TokenyShell.tsx`)
 - `TOKENY_MEMBERSHIP_URL` (`src/components/TokenyShell.tsx`)
 - `TOKENY_SITE_URL` (`src/components/TokenyShell.tsx`)
