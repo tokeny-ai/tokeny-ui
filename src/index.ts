@@ -3,7 +3,54 @@ import './styles.css';
 export { cn } from './lib/cn';
 export { BRAND_PRESETS, CONTROL_HEIGHT, type BrandTokens, type Size, type ThemeMode, type Tone } from './lib/types';
 
-export { ThemeProvider, useTokenyTheme, type ThemeProviderProps } from './components/ThemeProvider';
+export {
+  DEFAULT_THEME_CONFIG,
+  DENSITY_PRESETS,
+  FONT_PRESETS,
+  RADIUS_PRESETS,
+  SURFACE_PRESETS,
+  THEME_PRESETS,
+  downloadThemeFile,
+  formatThemeCss,
+  formatThemeJson,
+  formatThemeTs,
+  generateBrandPaletteFromHex,
+  getContrastRatio,
+  hexToRgbTriplet,
+  parseThemeConfigFile,
+  resolveThemeCssVars,
+  rgbTripletToHex,
+  slugifyThemeFilename,
+  usePersistedTheme,
+  type BorderStylePreset,
+  type BrandPresetKey,
+  type DensityPreset,
+  type DensityScaleDef,
+  type ElevationPreset,
+  type FontPreset,
+  type GeneratedBrandPalette,
+  type MotionPreset,
+  type NamedThemePreset,
+  type RadiusPreset,
+  type RadiusScaleDef,
+  type SurfaceColorOverrides,
+  type SurfaceOverrideKey,
+  type SurfacePalette,
+  type SurfacePresetDef,
+  type SurfacePresetKey,
+  type ThemeConfig,
+  type ThemeConfigFilePayload,
+  type ThemeExportMeta,
+  type ThemePresetKey,
+} from './lib/themeSystem';
+export {
+  ThemeProvider,
+  useTokenyTheme,
+  type ThemeContextValue,
+  type ThemeProviderProps,
+} from './components/ThemeProvider';
+export { ThemeCustomizer, type ThemeCustomizerProps } from './components/ThemeCustomizer';
+export { ThemeEditor, type ThemeEditorProps } from './components/ThemeEditor';
 export {
   Button,
   ButtonGroup,
@@ -195,12 +242,27 @@ export {
 } from './components/TokenyShell';
 export {
   AiPanel,
+  type AiAttachmentImage,
   type AiConfirmation,
   type AiMessage,
+  type AiMessageStats,
+  type AiMessageUsage,
   type AiPanelProps,
+  type AiPanelToolItem,
+  type AiQueuedMessage,
   type AiReference,
+  type AiStarterPrompt,
   type AiToolStep,
 } from './components/AiPanel';
+export {
+  AiAssistantShell,
+  DEFAULT_AI_DOCK_WIDTH,
+  MAX_AI_DOCK_WIDTH,
+  MIN_AI_DOCK_WIDTH,
+  type AiAssistantMode,
+  type AiAssistantRenderContext,
+  type AiAssistantShellProps,
+} from './components/AiAssistantShell';
 export type { FloatingPlacement } from './lib/useFloating';
 export {
   AiImagePanel,

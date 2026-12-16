@@ -351,9 +351,9 @@ export interface AiGhostInputProps {
 }
 
 const GHOST_SIZES: Record<Size, string> = {
-  sm: 'h-8 text-xs',
-  md: 'h-9 text-[13px]',
-  lg: 'h-[42px] text-sm',
+  sm: 'h-tk-sm text-xs',
+  md: 'h-tk-md text-[13px]',
+  lg: 'h-tk-lg text-sm',
 };
 
 export function AiGhostInput({
@@ -414,7 +414,7 @@ export function AiGhostInput({
       data-state={loading ? 'loading' : ghostSuffix ? 'suggesting' : 'idle'}
       data-testid={testId}
       className={cn(
-        'group flex w-full items-center gap-2 rounded-lg border border-line-strong bg-surface px-2.5 transition-colors focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15',
+        'group flex w-full items-center gap-2 rounded-lg border border-transparent bg-muted px-2.5 transition-colors hover:bg-line/70 focus-within:border-brand focus-within:bg-surface dark:hover:bg-line-strong/45 dark:focus-within:bg-canvas',
         GHOST_SIZES[resolvedSize],
         disabled && 'cursor-not-allowed opacity-55',
         className,
@@ -704,14 +704,14 @@ export function AiApprovalBar({
       data-state="pending"
       data-testid={testId}
       className={cn(
-        'overflow-hidden rounded-xl border border-brand-border bg-surface text-fg',
+        'overflow-hidden rounded-xl border border-line bg-surface text-fg',
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-brand-soft/40 px-3.5 py-2.5 dark:bg-brand/15">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <ShieldCheck size={15} className="shrink-0 text-brand-text" />
-          <span className="text-xs font-bold text-fg">AI 请求执行 {items.length} 项业务变更</span>
+          <span className="text-xs font-medium text-fg">AI 请求执行 {items.length} 项业务变更</span>
           <Badge size="sm" tone="brand">
             待确认
           </Badge>

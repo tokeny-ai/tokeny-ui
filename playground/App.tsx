@@ -6,6 +6,7 @@ import {
   Copy,
   Menu,
   Moon,
+  Palette,
   Search,
   Sun,
 } from 'lucide-react';
@@ -16,12 +17,16 @@ import {
   Button,
   CommandPalette,
   IconButton,
-  Segmented,
+  RADIUS_PRESETS,
+  SURFACE_PRESETS,
+  ThemeCustomizer,
+  ThemeEditor,
   ThemeProvider,
   ToastProvider,
   TokenyLogoMark,
-  type Size,
-  type ThemeMode,
+  usePersistedTheme,
+  useToast,
+  type ThemeConfig,
 } from '../src';
 import { COMPONENTS, getComponentById, GROUPS, type ComponentMeta } from './catalog';
 import { ComponentDetailDemos } from './demos';
@@ -32,7 +37,7 @@ type PageRoute =
   | { kind: 'overview' }
   | { kind: 'scenes' }
   | { kind: 'changelog' }
-  | { kind: 'tokens' }
+  | { kind: 'theme' }
   | { kind: 'component'; id: string };
 
 function parseHashRoute(): PageRoute {
@@ -40,7 +45,7 @@ function parseHashRoute(): PageRoute {
   const h = window.location.hash.replace(/^#\/?/, '');
   if (h === 'scenes') return { kind: 'scenes' };
   if (h === 'changelog') return { kind: 'changelog' };
-  if (h === 'tokens') return { kind: 'tokens' };
+  if (h === 'theme' || h === 'tokens') return { kind: 'theme' };
   if (h.startsWith('components/')) {
     const id = h.slice('components/'.length);
     if (getComponentById(id)) return { kind: 'component', id };
@@ -51,31 +56,26 @@ function parseHashRoute(): PageRoute {
 function routeToHash(route: PageRoute): string {
   if (route.kind === 'scenes') return '#/scenes';
   if (route.kind === 'changelog') return '#/changelog';
-  if (route.kind === 'tokens') return '#/tokens';
+  if (route.kind === 'theme') return '#/theme';
   if (route.kind === 'component') return `#/components/${route.id}`;
   return '#/overview';
 }
 
 function DocsApp({
-  theme,
-  setTheme,
-  globalSize,
-  setGlobalSize,
-  brandKey,
-  setBrandKey,
+  config,
+  updateConfig,
 }: {
-  theme: ThemeMode;
-  setTheme: (next: ThemeMode) => void;
-  globalSize: Size;
-  setGlobalSize: (next: Size) => void;
-  brandKey: keyof typeof BRAND_PRESETS;
-  setBrandKey: (next: keyof typeof BRAND_PRESETS) => void;
+  config: ThemeConfig;
+  updateConfig: (patch: Partial<ThemeConfig>) => void;
 }) {
+  const toast = useToast();
   const [route, setRoute] = useState<PageRoute>(parseHashRoute);
   const [overviewQuery, setOverviewQuery] = useState('');
   const [commandOpen, setCommandOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [themeDrawerOpen, setThemeDrawerOpen] = useState(false);
   const [copiedImport, setCopiedImport] = useState(false);
+  const theme = config.mode;
 
   const navigate = (next: PageRoute) => {
     setRoute(next);
@@ -88,7 +88,10 @@ function DocsApp({
   };
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHashRoute());
+    const onHashChange = () => {
+      setRoute(parseHashRoute());
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    };
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -128,17 +131,17 @@ function DocsApp({
       },
       {
         id: 'scenes',
-        label: '集成场景实验室',
-        description: '4 套真实业务高密度组合页，校验对齐/溢出/Portal/双主题',
+        label: '集成场景画廊',
+        description: '8 大典型系统实景展示：前端官网、企业后台、复杂多步表单、AI 编辑器、敏捷看板、监控大屏与高密度表格',
         group: '导航',
         onSelect: () => navigate({ kind: 'scenes' }),
       },
       {
-        id: 'tokens',
-        label: '设计令牌',
-        description: '查看颜色、尺寸阶梯与黑白双主题规范',
+        id: 'theme',
+        label: '主题编辑器',
+        description: '可视化定制主题色、中性底色、圆角、控件高度与字体，并导出 JSON / CSS / TS 配置文件',
         group: '导航',
-        onSelect: () => navigate({ kind: 'tokens' }),
+        onSelect: () => navigate({ kind: 'theme' }),
       },
       ...COMPONENTS.map((c) => ({
         id: c.id,
@@ -164,8 +167,8 @@ function DocsApp({
 
   return (
     <div className="min-h-screen bg-canvas text-fg">
-      {/* Precision Studio 64px Top Header */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/85 px-4 backdrop-blur-xl lg:px-8">
+      {/* Clean 60px Top Header (Arco-inspired calm density) */}
+      <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between gap-4 border-b border-line bg-surface px-4 lg:px-7">
         <div className="flex items-center gap-3">
           <IconButton
             label="打开组件导航"
@@ -181,99 +184,69 @@ function DocsApp({
             onClick={() => navigate({ kind: 'overview' })}
             className="flex items-center gap-2.5 text-left"
           >
-            <TokenyLogoMark size={30} />
-            <div className="leading-none">
-              <span className="block text-[16px] font-extrabold tracking-tight text-fg">Tokeny UI</span>
-              <span className="mt-0.5 block font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-fg-dim">
-                Precision Studio
-              </span>
-            </div>
+            <TokenyLogoMark size={26} />
+            <span className="text-[16px] font-semibold tracking-tight text-fg">Tokeny UI</span>
           </button>
 
-          {/* Subtle center-left search trigger like AntD */}
+          {/* Filled-neutral search bar */}
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            className="ml-4 hidden h-9 w-60 items-center gap-2 rounded-lg px-3 text-left text-[13px] text-fg-dim transition hover:bg-muted/70 hover:text-fg-secondary md:flex"
+            className="ml-4 hidden h-8 w-56 items-center gap-2 rounded-lg bg-muted px-3 text-left text-[13px] text-fg-muted transition-colors hover:bg-line/70 hover:text-fg-secondary md:flex"
           >
             <Search size={14} className="shrink-0" />
-            <span className="flex-1 truncate">输入关键字搜索...</span>
-            <kbd className="rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px]">
+            <span className="flex-1 truncate">搜索组件...</span>
+            <kbd className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-fg-dim">
               ⌘K
             </kbd>
           </button>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2">
-          {/* Top nav tabs with AntD active bottom indicator */}
-          <nav className="mr-2 hidden h-16 items-center gap-1 md:flex" aria-label="文档主导航">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Top nav links */}
+          <nav className="mr-2 hidden h-[60px] items-center gap-1 md:flex" aria-label="文档主导航">
             {[
               { id: 'overview', label: '组件', active: route.kind === 'overview' || route.kind === 'component', onClick: () => navigate({ kind: 'overview' }) },
               { id: 'scenes', label: '集成场景', active: route.kind === 'scenes', onClick: () => navigate({ kind: 'scenes' }) },
-              { id: 'tokens', label: '设计令牌', active: route.kind === 'tokens', onClick: () => navigate({ kind: 'tokens' }) },
+              { id: 'theme', label: '主题编辑器', active: route.kind === 'theme', onClick: () => navigate({ kind: 'theme' }) },
               { id: 'changelog', label: '更新日志', active: route.kind === 'changelog', onClick: () => navigate({ kind: 'changelog' }) },
             ].map((item) => (
               <button
                 key={item.id}
                 type="button"
+                data-testid={`top-nav-${item.id}`}
                 onClick={item.onClick}
-                className={`relative flex h-full shrink-0 items-center whitespace-nowrap px-3 text-[13.5px] font-medium transition-colors lg:px-3.5 ${
-                  item.active ? 'font-semibold text-brand' : 'text-fg-secondary hover:text-fg'
+                className={`relative flex h-full shrink-0 items-center whitespace-nowrap px-3 text-[13.5px] transition-colors lg:px-3.5 ${
+                  item.active ? 'font-medium text-brand-text' : 'font-normal text-fg-secondary hover:text-fg'
                 }`}
               >
                 <span>{item.label}</span>
                 {item.active && (
-                  <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-brand" />
+                  <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-brand" />
                 )}
               </button>
             ))}
           </nav>
 
-          {/* Global Size Pill */}
-          <div className="hidden xl:block">
-            <Segmented
+          {/* Quick Theme Customizer Drawer Trigger (hidden while already in full Theme Editor) */}
+          {route.kind !== 'theme' && (
+            <Button
               size="sm"
-              value={globalSize}
-              onValueChange={(v) => setGlobalSize(v as Size)}
-              options={[
-                { value: 'sm', label: 'SM' },
-                { value: 'md', label: 'MD' },
-                { value: 'lg', label: 'LG' },
-              ]}
-            />
-          </div>
-
-          {/* Brand Color Picker */}
-          <div className="hidden items-center gap-1.5 rounded-xl border border-line bg-subtle/80 px-2.5 py-1.5 shadow-tk-inset sm:flex">
-            {(Object.keys(BRAND_PRESETS) as Array<keyof typeof BRAND_PRESETS>).map((key) => (
-              <button
-                key={key}
-                type="button"
-                title={BRAND_PRESETS[key].label}
-                aria-label={`品牌色 ${BRAND_PRESETS[key].label}`}
-                onClick={() => setBrandKey(key)}
-                style={{ backgroundColor: `rgb(${BRAND_PRESETS[key].brand})` }}
-                className={`h-3.5 w-3.5 rounded-full transition-transform ${
-                  brandKey === key
-                    ? 'scale-115 ring-2 ring-fg/45 ring-offset-2 ring-offset-surface'
-                    : 'opacity-65 hover:scale-105 hover:opacity-100'
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Version pill */}
-          <span className="hidden h-8 items-center gap-1.5 rounded-lg border border-brand-border/80 bg-brand-soft/65 px-2.5 font-mono text-xs font-semibold text-brand-text dark:border-brand/35 dark:bg-brand/15 lg:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-            v1.0.0
-          </span>
+              variant="secondary"
+              data-testid="open-theme-customizer"
+              leadingIcon={<Palette size={13} />}
+              onClick={() => setThemeDrawerOpen(true)}
+            >
+              <span className="hidden sm:inline">快捷配色</span>
+            </Button>
+          )}
 
           {/* Light / Dark Toggle */}
           <IconButton
             label={`切换到${theme === 'dark' ? '浅色' : '深色'}主题`}
             variant="secondary"
             size="sm"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            onClick={() => updateConfig({ mode: theme === 'dark' ? 'light' : 'dark' })}
           >
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </IconButton>
@@ -285,14 +258,20 @@ function DocsApp({
         {sidebarOpen && (
           <div
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+            className="fixed inset-0 z-40 bg-black/45 lg:hidden"
           />
         )}
 
-        {/* AntD-style Left Navigation Sidebar */}
+        {/* Serene Left Navigation Sidebar (hidden on desktop in full-bleed Theme Editor & Integration Scenes) */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-[264px] shrink-0 flex-col border-r border-line bg-surface transition-transform duration-200 lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:translate-x-0 ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`fixed inset-y-0 left-0 z-50 flex w-[264px] shrink-0 flex-col border-r border-line bg-surface transition-transform duration-200 ${
+            route.kind === 'theme' || route.kind === 'scenes'
+              ? sidebarOpen
+                ? 'translate-x-0'
+                : '-translate-x-full'
+              : `lg:sticky lg:top-[60px] lg:z-10 lg:h-[calc(100vh-60px)] lg:translate-x-0 ${
+                  sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+                }`
           }`}
         >
           <nav
@@ -300,14 +279,14 @@ function DocsApp({
             className="flex-1 overflow-y-auto px-3 py-4 tk-scrollbar"
           >
             {/* Top fixed links */}
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               <button
                 type="button"
                 onClick={() => navigate({ kind: 'overview' })}
-                className={`flex h-10 w-full items-center justify-between rounded-lg px-3.5 text-[13.5px] transition-colors ${
+                className={`flex h-9 w-full items-center justify-between rounded-lg px-3 text-[13.5px] transition-colors ${
                   route.kind === 'overview'
-                    ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
-                    : 'font-medium text-fg-secondary hover:bg-muted/70 hover:text-fg'
+                    ? 'bg-muted font-medium text-brand-text'
+                    : 'font-normal text-fg-secondary hover:bg-subtle hover:text-fg'
                 }`}
               >
                 <span>组件总览</span>
@@ -316,31 +295,37 @@ function DocsApp({
               <button
                 type="button"
                 onClick={() => navigate({ kind: 'scenes' })}
-                className={`flex h-10 w-full items-center justify-between rounded-lg px-3.5 text-[13.5px] transition-colors ${
+                className={`flex h-9 w-full items-center justify-between rounded-lg px-3 text-[13.5px] transition-colors ${
                   route.kind === 'scenes'
-                    ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
-                    : 'font-medium text-fg-secondary hover:bg-muted/70 hover:text-fg'
+                    ? 'bg-muted font-medium text-brand-text'
+                    : 'font-normal text-fg-secondary hover:bg-subtle hover:text-fg'
                 }`}
               >
                 <span>集成场景</span>
-                <span className="rounded bg-brand-soft px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-text dark:bg-brand/25">
-                  4 场景
-                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate({ kind: 'theme' })}
+                className={`flex h-9 w-full items-center justify-between rounded-lg px-3 text-[13.5px] transition-colors ${
+                  route.kind === 'theme'
+                    ? 'bg-muted font-medium text-brand-text'
+                    : 'font-normal text-fg-secondary hover:bg-subtle hover:text-fg'
+                }`}
+              >
+                <span>主题编辑器</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => navigate({ kind: 'changelog' })}
-                className={`flex h-10 w-full items-center justify-between rounded-lg px-3.5 text-[13.5px] transition-colors ${
+                className={`flex h-9 w-full items-center justify-between rounded-lg px-3 text-[13.5px] transition-colors ${
                   route.kind === 'changelog'
-                    ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
-                    : 'font-medium text-fg-secondary hover:bg-muted/70 hover:text-fg'
+                    ? 'bg-muted font-medium text-brand-text'
+                    : 'font-normal text-fg-secondary hover:bg-subtle hover:text-fg'
                 }`}
               >
                 <span>更新日志</span>
-                <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                  v1.0.0
-                </span>
               </button>
             </div>
 
@@ -350,7 +335,7 @@ function DocsApp({
                 const items = COMPONENTS.filter((c) => c.group === group);
                 return (
                   <div key={group}>
-                    <div className="mx-3.5 mb-2 border-b border-line pb-2 text-xs font-medium text-fg-dim">
+                    <div className="px-3 pb-1.5 text-xs font-normal text-fg-dim">
                       {group}
                     </div>
                     <div className="space-y-0.5">
@@ -360,28 +345,22 @@ function DocsApp({
                           <button
                             key={comp.id}
                             type="button"
+                            title={`${comp.zh} ${comp.name}`}
                             onClick={() => navigate({ kind: 'component', id: comp.id })}
-                            className={`flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-left transition-colors ${
+                            className={`flex h-9 w-full items-center gap-2 rounded-lg px-3 text-left transition-colors ${
                               active
-                                ? 'bg-brand-soft font-semibold text-brand-text dark:bg-brand/20'
-                                : 'text-fg-secondary hover:bg-muted/70 hover:text-fg'
+                                ? 'bg-muted font-medium text-brand-text'
+                                : 'font-normal text-fg-secondary hover:bg-subtle hover:text-fg'
                             }`}
                           >
-                            <span className="flex min-w-0 items-baseline gap-1.5 truncate">
-                              <span className="truncate text-[13.5px]">{comp.name}</span>
-                              <span
-                                className={`truncate text-xs ${
-                                  active ? 'text-brand-text/80' : 'text-fg-dim'
-                                }`}
-                              >
-                                {comp.zh}
-                              </span>
+                            <span className="shrink-0 whitespace-nowrap text-[13px]">{comp.zh}</span>
+                            <span
+                              className={`min-w-0 truncate text-[12px] ${
+                                active ? 'text-brand-text/75' : 'text-fg-dim'
+                              }`}
+                            >
+                              {comp.name}
                             </span>
-                            {comp.badge && (
-                              <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                                {comp.badge}
-                              </span>
-                            )}
                           </button>
                         );
                       })}
@@ -398,67 +377,59 @@ function DocsApp({
           {/* VIEW 0: Real-world Integration Test Scenes */}
           {route.kind === 'scenes' && <IntegrationScenesPage />}
 
-          {/* VIEW 1: Tokeny Precision Studio Overview */}
+          {/* VIEW 1: Clean Editorial Component Overview (Arco-inspired) */}
           {route.kind === 'overview' && (
-            <div className="mx-auto max-w-[1180px] space-y-10">
-              {/* Signature Precision Studio Hero */}
-              <div className="tk-surface tk-brand-glow relative overflow-hidden rounded-3xl p-7 sm:p-9">
-                <div className="tk-dot-grid pointer-events-none absolute inset-0 opacity-60" />
-                <div className="relative z-10 flex flex-col gap-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-brand-border/80 bg-brand-soft/80 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-text dark:border-brand/40 dark:bg-brand/20">
-                      <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                      TOKENY PRECISION STUDIO · v1.0
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-fg-muted">
-                      <span className="rounded-md border border-line bg-surface/90 px-2 py-1">
-                        {COMPONENTS.length} 个独立组件页
-                      </span>
-                      <span className="rounded-md border border-line bg-surface/90 px-2 py-1">
-                        色板：{BRAND_PRESETS[brandKey].label}
-                      </span>
-                      <span className="rounded-md border border-line bg-surface/90 px-2 py-1 uppercase">
-                        高度：{globalSize}
-                      </span>
-                    </div>
-                  </div>
-
+            <div className="mx-auto max-w-[1140px] space-y-10">
+              {/* Calm Editorial Header */}
+              <div className="space-y-5 border-b border-line pb-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h1 className="text-[32px] font-extrabold tracking-tight text-fg sm:text-[36px]">
+                    <h1 className="text-[28px] font-semibold tracking-tight text-fg">
                       组件总览
                     </h1>
-                    <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-fg-secondary">
-                      <code className="mr-1.5 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-xs font-semibold text-brand">
+                    <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-fg-secondary">
+                      <code className="mr-1.5 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-brand-text">
                         @tokeny/ui
                       </code>
-                      采用暖瓷白 / 黑曜石双主题、顶部微雕倒角高光、Portal 零裁切浮层与统一 32/36/42px 精工高度阶梯，面向绘界 DiagramForge、墨格 InkGrid、序格 PhaseGrid 与光格 LumaGrid。
+                      基于纯中性双色阶与无边框填充控件打造，支持全维度主题实时定制、容器级多端适配与 AI 原生工作区组件。
                     </p>
                   </div>
-
-                  {/* Precision Search Bar */}
-                  <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-surface/95 px-4 py-3 shadow-tk-xs transition-all focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15">
-                    <Search size={18} className="shrink-0 text-fg-muted" />
-                    <input
-                      value={overviewQuery}
-                      onChange={(event) => setOverviewQuery(event.target.value)}
-                      placeholder={`搜索全部 ${COMPONENTS.length} 个组件（如：Splitter、ColorPicker、DataTable、AI...）`}
-                      aria-label="搜索组件"
-                      className="w-full bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-dim"
-                    />
-                    {overviewQuery ? (
-                      <button
-                        type="button"
-                        onClick={() => setOverviewQuery('')}
-                        className="rounded-md bg-muted px-2 py-1 text-xs font-semibold text-fg-secondary hover:text-fg"
-                      >
-                        清空
-                      </button>
-                    ) : (
-                      <kbd className="hidden rounded-md border border-line-strong bg-subtle px-2 py-0.5 font-mono text-[11px] text-fg-muted sm:inline-block">
-                        ⌘K
-                      </kbd>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                    <span className="rounded-md bg-subtle px-2.5 py-1">
+                      {COMPONENTS.length} 个组件
+                    </span>
+                    <span className="rounded-md bg-subtle px-2.5 py-1">
+                      {config.accentHex ? config.accentHex.toUpperCase() : BRAND_PRESETS[config.brandPreset].label}
+                    </span>
+                    <span className="rounded-md bg-subtle px-2.5 py-1">
+                      {SURFACE_PRESETS[config.surface].label} · {RADIUS_PRESETS[config.radius].px}
+                    </span>
                   </div>
+                </div>
+
+                {/* Filled-neutral Search Bar */}
+                <div className="flex max-w-xl items-center gap-2.5 rounded-lg border border-transparent bg-muted px-3.5 py-2.5 transition-colors hover:bg-line/70 focus-within:border-brand focus-within:bg-surface">
+                  <Search size={16} className="shrink-0 text-fg-muted" />
+                  <input
+                    value={overviewQuery}
+                    onChange={(event) => setOverviewQuery(event.target.value)}
+                    placeholder={`搜索全部 ${COMPONENTS.length} 个组件（如：Button、Input、DataTable、AI...）`}
+                    aria-label="搜索组件"
+                    className="w-full bg-transparent text-[13.5px] text-fg outline-none placeholder:text-fg-dim"
+                  />
+                  {overviewQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => setOverviewQuery('')}
+                      className="rounded bg-surface px-2 py-0.5 text-xs text-fg-secondary hover:text-fg"
+                    >
+                      清空
+                    </button>
+                  ) : (
+                    <kbd className="hidden rounded bg-surface px-1.5 py-0.5 font-mono text-[10.5px] text-fg-dim sm:inline-block">
+                      ⌘K
+                    </kbd>
+                  )}
                 </div>
               </div>
 
@@ -470,42 +441,33 @@ function DocsApp({
                 <div className="space-y-10">
                   {groupedOverview.map(({ group, items }) => (
                     <section key={group} className="space-y-4">
-                      <div className="flex items-center justify-between gap-2.5 border-b border-line pb-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <h2 className="text-lg font-extrabold tracking-tight text-fg">{group}</h2>
-                          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-line bg-surface px-1.5 font-mono text-[11px] font-bold tabular-nums text-fg-muted shadow-tk-xs">
-                            {items.length}
-                          </span>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-[16px] font-medium tracking-tight text-fg">{group}</h2>
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-subtle px-1.5 font-mono text-[11px] tabular-nums text-fg-muted">
+                          {items.length}
+                        </span>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {items.map((comp) => (
                           <button
                             key={comp.id}
                             type="button"
                             onClick={() => navigate({ kind: 'component', id: comp.id })}
-                            className="tk-surface group flex flex-col overflow-hidden rounded-2xl text-left transition-all duration-200 hover:-translate-y-1 hover:border-brand/55 hover:shadow-tk-md dark:hover:shadow-tk-dark-md"
+                            className="tk-surface group flex flex-col overflow-hidden rounded-xl text-left transition-colors duration-150 hover:border-brand/55"
                           >
-                            <div className="flex h-11 items-center justify-between gap-2 border-b border-line px-4">
-                              <span className="truncate text-[13.5px] font-bold tracking-tight text-fg transition-colors group-hover:text-brand">
-                                {comp.name}{' '}
-                                <span className="font-normal text-fg-muted">{comp.zh}</span>
+                            <div className="flex h-10 items-center justify-between gap-2 border-b border-line px-3.5">
+                              <span className="truncate text-[13px] font-medium text-fg transition-colors group-hover:text-brand-text">
+                                {comp.zh}{' '}
+                                <span className="font-normal text-fg-muted">{comp.name}</span>
                               </span>
-                              <span className="flex shrink-0 items-center gap-1.5">
-                                {comp.badge && (
-                                  <span className="rounded-md bg-brand px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-wide text-white shadow-tk-brand">
-                                    {comp.badge}
-                                  </span>
-                                )}
-                                <ArrowRight
-                                  size={13}
-                                  className="-translate-x-1 text-brand opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
-                                />
-                              </span>
+                              <ArrowRight
+                                size={13}
+                                className="shrink-0 text-fg-dim transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text"
+                              />
                             </div>
 
-                            <div className="tk-dot-grid flex h-[156px] items-center justify-center bg-subtle/50 p-4 transition-colors group-hover:bg-brand-soft/20 dark:group-hover:bg-brand/5">
+                            <div className="flex h-[152px] items-center justify-center bg-subtle/40 p-4 transition-colors group-hover:bg-subtle/75">
                               <ComponentMiniPreview id={comp.id} />
                             </div>
                           </button>
@@ -520,33 +482,30 @@ function DocsApp({
 
           {/* VIEW 2: Individual Component Detail Page */}
           {route.kind === 'component' && activeComponent && (
-            <div className="mx-auto max-w-[1120px] space-y-8">
-              <div className="space-y-4 border-b border-line pb-6">
+            <div className="mx-auto max-w-[1040px] space-y-10">
+              <div className="space-y-3.5 border-b border-line pb-6">
                 <Breadcrumb
                   items={[
-                    { label: '组件总览', onClick: () => navigate({ kind: 'overview' }) },
+                    { label: '组件', onClick: () => navigate({ kind: 'overview' }) },
                     { label: activeComponent.group, onClick: () => navigate({ kind: 'overview' }) },
-                    { label: `${activeComponent.name} ${activeComponent.zh}` },
+                    { label: `${activeComponent.zh} ${activeComponent.name}` },
                   ]}
                 />
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-[28px] font-bold tracking-tight text-fg">
-                    {activeComponent.name}{' '}
-                    <span className="font-semibold text-fg-secondary">{activeComponent.zh}</span>
+                  <h1 className="text-[28px] font-semibold tracking-tight text-fg">
+                    {activeComponent.zh}{' '}
+                    <span className="font-normal text-fg-secondary">{activeComponent.name}</span>
                   </h1>
-                  {activeComponent.badge && (
-                    <Badge tone={activeComponent.badgeTone ?? 'brand'}>{activeComponent.badge}</Badge>
-                  )}
                 </div>
 
-                <p className="max-w-3xl text-sm leading-relaxed text-fg-secondary">
+                <p className="max-w-3xl text-[13.5px] leading-relaxed text-fg-secondary">
                   {activeComponent.summary}
                 </p>
 
                 {/* One-click import snippet */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-subtle px-4 py-2.5">
-                  <code className="font-mono text-xs text-fg">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-subtle px-3.5 py-2">
+                  <code className="font-mono text-xs text-fg-secondary">
                     {`import { ${activeComponent.imports.join(', ')} } from '@tokeny/ui';`}
                   </code>
                   <button
@@ -558,7 +517,7 @@ function DocsApp({
                       setCopiedImport(true);
                       window.setTimeout(() => setCopiedImport(false), 1600);
                     }}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-fg-muted transition hover:bg-muted hover:text-fg"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-fg-muted transition hover:bg-muted hover:text-fg"
                   >
                     {copiedImport ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
                     <span>{copiedImport ? '已复制' : '复制导入'}</span>
@@ -567,31 +526,31 @@ function DocsApp({
               </div>
 
               {/* Interactive Demos */}
-              <div className="space-y-4">
-                <h2 className="text-lg font-bold text-fg">代码演示</h2>
+              <div className="space-y-6">
+                <h2 className="text-[18px] font-medium text-fg">代码演示</h2>
                 <ComponentDetailDemos id={activeComponent.id} />
               </div>
 
               {/* API Props Table */}
               {activeComponent.props.length > 0 && (
-                <div className="space-y-3 pt-2">
-                  <h2 className="text-lg font-bold text-fg">API</h2>
-                  <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+                <div className="space-y-3.5 pt-2">
+                  <h2 className="text-[18px] font-medium text-fg">API</h2>
+                  <div className="overflow-x-auto rounded-lg border border-line bg-surface">
                     <table className="w-full min-w-[600px] border-collapse text-left text-[13px]">
                       <thead>
-                        <tr className="border-b border-line bg-subtle text-xs font-semibold text-fg-muted">
-                          <th className="px-4 py-3">参数</th>
-                          <th className="px-4 py-3">说明</th>
-                          <th className="px-4 py-3">类型</th>
-                          <th className="px-4 py-3">默认值</th>
+                        <tr className="border-b border-line bg-subtle text-xs font-medium text-fg-muted">
+                          <th className="px-4 py-2.5">参数</th>
+                          <th className="px-4 py-2.5">说明</th>
+                          <th className="px-4 py-2.5">类型</th>
+                          <th className="px-4 py-2.5">默认值</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-line">
                         {activeComponent.props.map((p) => (
                           <tr key={p.name} className="hover:bg-subtle/60">
-                            <td className="px-4 py-3 font-mono text-xs font-semibold text-fg">{p.name}</td>
+                            <td className="px-4 py-3 font-mono text-xs font-medium text-fg">{p.name}</td>
                             <td className="px-4 py-3 text-fg-secondary">{p.desc}</td>
-                            <td className="px-4 py-3 font-mono text-xs text-brand">{p.type}</td>
+                            <td className="px-4 py-3 font-mono text-xs text-brand-text">{p.type}</td>
                             <td className="px-4 py-3 font-mono text-xs text-fg-muted">{p.defaultVal ?? '-'}</td>
                           </tr>
                         ))}
@@ -634,52 +593,18 @@ function DocsApp({
             </div>
           )}
 
-          {/* VIEW 3: Design Tokens */}
-          {route.kind === 'tokens' && (
-            <div className="mx-auto max-w-[1000px] space-y-8">
-              <div>
-                <h1 className="text-[28px] font-bold tracking-tight text-fg">设计令牌</h1>
-                <p className="mt-2 text-sm text-fg-secondary">
-                  所有颜色与层级均通过 Tailwind CSS 语义 RGB 变量注入，支持一键切换 Light / Dark 与 5 套品牌色。
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  { name: 'bg-brand', desc: '主品牌强调色', cls: 'bg-brand text-white' },
-                  { name: 'bg-brand-soft', desc: '品牌浅底高亮色', cls: 'bg-brand-soft text-brand-text dark:bg-brand/20' },
-                    { name: 'text-brand-text', desc: '双主题高对比品牌文字', cls: 'bg-surface border border-line text-brand-text' },
-                  { name: 'bg-canvas', desc: '应用底布背景色', cls: 'bg-canvas text-fg border border-line' },
-                  { name: 'bg-surface', desc: '卡片与表单表面', cls: 'bg-surface text-fg border border-line' },
-                  { name: 'bg-subtle', desc: '表头与次级区域', cls: 'bg-subtle text-fg border border-line' },
-                  { name: 'bg-muted', desc: '悬浮与禁用填充', cls: 'bg-muted text-fg border border-line' },
-                ].map((tok) => (
-                  <div key={tok.name} className="overflow-hidden rounded-xl border border-line bg-surface">
-                    <div className={`flex h-20 items-end p-3 font-mono text-xs font-semibold ${tok.cls}`}>
-                      {tok.name}
-                    </div>
-                    <div className="px-3.5 py-2.5 text-xs text-fg-muted">{tok.desc}</div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="rounded-xl border border-line bg-surface p-5">
-                <h2 className="text-base font-bold text-fg">统一控件高度阶梯</h2>
-                <div className="mt-4 flex flex-wrap items-end gap-6">
-                  {[
-                    { size: 'SM', px: '32px', cls: 'h-8 w-28' },
-                    { size: 'MD', px: '36px', cls: 'h-9 w-28' },
-                    { size: 'LG', px: '42px', cls: 'h-[42px] w-28' },
-                  ].map((s) => (
-                    <div key={s.size} className="space-y-1.5">
-                      <div className={`flex items-center justify-center rounded-lg bg-brand font-mono text-xs font-bold text-white ${s.cls}`}>
-                        {s.size} · {s.px}
-                      </div>
-                      <div className="text-center text-xs text-fg-muted">Button / Input / Select / Picker</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {/* VIEW 3: Full-Width Visual Theme Editor Studio */}
+          {route.kind === 'theme' && (
+            <div className="mx-auto max-w-[1400px]">
+              <ThemeEditor
+                testId="playground-theme-editor"
+                onNotice={(message, tone) =>
+                  toast.push({
+                    title: message,
+                    tone: tone === 'danger' ? 'danger' : tone === 'info' ? 'brand' : 'success',
+                  })
+                }
+              />
             </div>
           )}
 
@@ -687,7 +612,7 @@ function DocsApp({
           {route.kind === 'changelog' && (
             <div className="mx-auto max-w-[900px] space-y-6">
               <div>
-                <h1 className="text-[28px] font-bold tracking-tight text-fg">更新日志</h1>
+                <h1 className="text-[28px] font-semibold tracking-tight text-fg">更新日志</h1>
                 <p className="mt-2 text-sm text-fg-secondary">
                   `@tokeny/ui` 遵循语义化版本规范，记录面向矩阵产品的架构与组件演进。
                 </p>
@@ -712,34 +637,22 @@ function DocsApp({
       </div>
 
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} items={commandItems} />
+      <ThemeCustomizer
+        variant="drawer"
+        open={themeDrawerOpen}
+        onOpenChange={setThemeDrawerOpen}
+      />
     </div>
   );
 }
 
 export default function App() {
-  const [theme, setTheme] = useState<ThemeMode>(() =>
-    typeof window !== 'undefined' && window.localStorage.getItem('tokeny-ui-theme') === 'dark'
-      ? 'dark'
-      : 'light',
-  );
-  const [globalSize, setGlobalSize] = useState<Size>('md');
-  const [brandKey, setBrandKey] = useState<keyof typeof BRAND_PRESETS>('indigo');
-
-  useEffect(() => {
-    window.localStorage.setItem('tokeny-ui-theme', theme);
-  }, [theme]);
+  const { config, setConfig, updateConfig } = usePersistedTheme('tokeny-ui-theme-v2');
 
   return (
-    <ThemeProvider theme={theme} size={globalSize} brandPreset={brandKey} syncDocument>
+    <ThemeProvider config={config} onConfigChange={setConfig} syncDocument>
       <ToastProvider>
-        <DocsApp
-          theme={theme}
-          setTheme={setTheme}
-          globalSize={globalSize}
-          setGlobalSize={setGlobalSize}
-          brandKey={brandKey}
-          setBrandKey={setBrandKey}
-        />
+        <DocsApp config={config} updateConfig={updateConfig} />
       </ToastProvider>
     </ThemeProvider>
   );

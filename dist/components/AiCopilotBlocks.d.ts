@@ -17,6 +17,8 @@ export interface AiCopilotHeaderProps {
     showSettings?: boolean;
     settingsOpen?: boolean;
     needsSetup?: boolean;
+    /** 可选头部右侧扩展插槽（如紧凑型 CreditsPill 积分胶囊） */
+    headerExtra?: ReactNode;
     onSwitchSession: (id: string) => void;
     onCreateSession: () => void;
     onRenameSession?: (id: string, nextTitle: string) => void;
@@ -27,7 +29,7 @@ export interface AiCopilotHeaderProps {
     onClose?: () => void;
     className?: string;
 }
-export declare function AiCopilotHeader({ title, sessions, activeSessionId, streaming, docked, hideDockToggle, showSettings, settingsOpen, needsSetup, onSwitchSession, onCreateSession, onRenameSession, onDeleteSession, onClearMessages, onToggleDock, onToggleSettings, onClose, className, }: AiCopilotHeaderProps): import("react").JSX.Element;
+export declare function AiCopilotHeader({ title, sessions, activeSessionId, streaming, docked, hideDockToggle, showSettings, settingsOpen, needsSetup, headerExtra, onSwitchSession, onCreateSession, onRenameSession, onDeleteSession, onClearMessages, onToggleDock, onToggleSettings, onClose, className, }: AiCopilotHeaderProps): import("react").JSX.Element;
 export type AiProposalStatus = 'pending' | 'applied' | 'rejected' | 'expired';
 export interface AiProposalChange {
     op: 'add' | 'update' | 'delete' | 'link' | 'milestone';

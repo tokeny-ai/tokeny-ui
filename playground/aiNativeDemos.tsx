@@ -16,18 +16,32 @@ import {
   AiSelectionToolbar,
   AiThoughtChain,
   AiWorkspaceProvider,
+  Alert,
   Badge,
   Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   CodeBlock,
+  DEFAULT_THEME_CONFIG,
+  Input,
+  Progress,
   Segmented,
+  Statistic,
   Switch,
   Textarea,
+  ThemeCustomizer,
+  ThemeProvider,
   parseAiBlocks,
   useAiAction,
   useAiContext,
   useAiWorkspace,
   useToast,
   type AiBlockNode,
+  type ThemeConfig,
 } from '../src';
 import { DemoBox } from './demos';
 
@@ -530,6 +544,14 @@ export function AiNativeDemoSection({ id }: { id: string }) {
   const [preset, setPreset] = useState<'health' | 'proposal'>('health');
   const [jsonDraft, setJsonDraft] = useState(() => JSON.stringify(GEN_UI_PRESETS.health, null, 2));
   const [streaming, setStreaming] = useState(false);
+  const [scopedTheme, setScopedTheme] = useState<ThemeConfig>({
+    ...DEFAULT_THEME_CONFIG,
+    mode: 'dark',
+    surface: 'midnight',
+    brandPreset: 'teal',
+    radius: 'sm',
+    density: 'compact',
+  });
 
   const parsedBlocks = useMemo(() => parseAiBlocks(jsonDraft), [jsonDraft]);
 
@@ -537,6 +559,81 @@ export function AiNativeDemoSection({ id }: { id: string }) {
     setPreset(next);
     setJsonDraft(JSON.stringify(GEN_UI_PRESETS[next], null, 2));
   };
+
+  if (id === 'theme-system') {
+    return (
+      <div className="grid grid-cols-1 gap-5">
+        <DemoBox
+          fullWidth
+          title="独立局部主题沙箱（ThemeProvider + ThemeCustomizer）"
+          description="支持在页面任意子树嵌套独立主题（不影响外层页面），也可通过 syncDocument 驱动全站主题持久化。"
+          code={`const { config, setConfig } = usePersistedTheme();
+<ThemeProvider config={config} onConfigChange={setConfig} syncDocument>
+  <App />
+  <ThemeCustomizer variant="drawer" open={open} onOpenChange={setOpen} />
+</ThemeProvider>`}
+        >
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div className="xl:col-span-5">
+              <ThemeCustomizer
+                value={scopedTheme}
+                onChange={setScopedTheme}
+                variant="panel"
+                testId="scoped-theme-customizer"
+              />
+            </div>
+            <div className="xl:col-span-7">
+              <ThemeProvider
+                config={scopedTheme}
+                onConfigChange={setScopedTheme}
+                className="rounded-2xl border border-line p-tk-panel"
+              >
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-bold text-fg">局部主题预览容器</div>
+                      <div className="text-xs text-fg-muted">
+                        此容器独立应用左侧配置，不影响外层 Playground 主题
+                      </div>
+                    </div>
+                    <Badge size="sm" tone="brand">
+                      {scopedTheme.surface} · {scopedTheme.radius} · {scopedTheme.density}
+                    </Badge>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Statistic label="响应延迟 P95" value="42" suffix="ms" delta="-18% 优化" sparkline={[68, 61, 55, 50, 46, 42]} />
+                    <Statistic label="活跃工作区" value="1,284" delta="+124 本月" sparkline={[920, 980, 1050, 1140, 1210, 1284]} />
+                  </div>
+
+                  <Card>
+                    <CardHeader>
+                      <div>
+                        <CardTitle>发布配置卡片</CardTitle>
+                        <CardDescription>观察卡片圆角、内边距、边框对比度与字体栈的实时联动变化。</CardDescription>
+                      </div>
+                      <Badge size="sm" tone="success">
+                        就绪
+                      </Badge>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <Input label="项目标识" defaultValue="tokeny-precision-studio" />
+                      <Alert tone="brand" title="支持任意 HEX 主题色自动双主题校准" />
+                      <Progress label="构建进度" value={84} tone="brand" />
+                    </CardContent>
+                    <CardFooter>
+                      <Button variant="secondary">重置</Button>
+                      <Button variant="primary">确认发布</Button>
+                    </CardFooter>
+                  </Card>
+                </div>
+              </ThemeProvider>
+            </div>
+          </div>
+        </DemoBox>
+      </div>
+    );
+  }
 
   if (id === 'ai-embedded') {
     return (

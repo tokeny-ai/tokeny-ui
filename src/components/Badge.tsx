@@ -19,17 +19,17 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const SOFT_TONES: Record<Tone, string> = {
   neutral:
-    'border-line bg-muted/90 text-fg-secondary',
+    'border-transparent bg-muted text-fg-secondary',
   brand:
-    'border-brand-border bg-brand-soft text-brand-text dark:border-brand/35 dark:bg-brand/15',
+    'border-transparent bg-brand-soft text-brand-text dark:bg-brand/18',
   success:
-    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
+    'border-transparent bg-emerald-500/12 text-emerald-700 dark:bg-emerald-500/16 dark:text-emerald-300',
   warning:
-    'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
+    'border-transparent bg-amber-500/14 text-amber-800 dark:bg-amber-500/16 dark:text-amber-300',
   danger:
-    'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300',
+    'border-transparent bg-red-500/12 text-red-700 dark:bg-red-500/16 dark:text-red-300',
   info:
-    'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
+    'border-transparent bg-sky-500/12 text-sky-700 dark:bg-sky-500/16 dark:text-sky-300',
 };
 
 const SOLID_TONES: Record<Tone, string> = {
@@ -92,7 +92,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center whitespace-nowrap rounded-full border font-semibold leading-none tracking-[-0.01em] tabular-nums transition-colors',
+        'inline-flex shrink-0 items-center whitespace-nowrap rounded-full border font-medium leading-none tabular-nums transition-colors',
         BADGE_SIZES[resolvedSize],
         palette,
         className,

@@ -68,11 +68,11 @@ export function Card({
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex items-start justify-between gap-3 p-5 pb-3', className)} {...props} />;
+  return <div className={cn('flex items-start justify-between gap-3 p-tk-card pb-[calc(var(--tkui-pad-card)*0.6)]', className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('tk-heading-balance text-sm font-bold text-fg', className)} {...props} />;
+  return <h3 className={cn('tk-heading-balance text-[15px] font-medium text-fg', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
@@ -80,13 +80,13 @@ export function CardDescription({ className, ...props }: HTMLAttributes<HTMLPara
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('p-5 pt-0', className)} {...props} />;
+  return <div className={cn('p-tk-card pt-0', className)} {...props} />;
 }
 
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('flex items-center justify-end gap-2 border-t border-line px-5 py-3.5', className)}
+      className={cn('flex items-center justify-end gap-2 border-t border-line px-tk-card py-[calc(var(--tkui-pad-card)*0.7)]', className)}
       {...props}
     />
   );
@@ -700,8 +700,8 @@ export function Statistic({
         : 'text-brand';
 
   return (
-    <div className={cn('tk-surface rounded-xl p-4 transition-colors', className)}>
-      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-fg-muted">
+    <div className={cn('tk-surface rounded-xl p-tk-card transition-colors', className)}>
+      <div className="flex items-center justify-between gap-2 text-xs font-normal text-fg-muted">
         <span>{label}</span>
         {icon && (
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-soft/80 text-brand dark:bg-brand/15">
@@ -709,8 +709,8 @@ export function Statistic({
           </span>
         )}
       </div>
-      <div className="mt-2.5 flex items-end justify-between gap-3">
-        <div className="flex items-baseline gap-1 font-mono text-2xl font-bold tracking-tight tabular-nums text-fg">
+      <div className="mt-2 flex items-end justify-between gap-3">
+        <div className="flex items-baseline gap-1 font-mono text-2xl font-semibold tracking-tight tabular-nums text-fg">
           {prefix && <span className="text-sm font-semibold text-fg-muted">{prefix}</span>}
           <span>{value}</span>
           {suffix && <span className="text-xs font-semibold text-fg-muted">{suffix}</span>}
@@ -891,27 +891,27 @@ export function EmptyState({
 
 const ALERT_STYLES: Record<Tone, { box: string; icon: ReactNode }> = {
   neutral: {
-    box: 'border-line bg-subtle text-fg',
+    box: 'border-transparent bg-subtle text-fg',
     icon: <Info size={16} className="text-fg-muted" />,
   },
   brand: {
-    box: 'border-brand-border bg-brand-soft/60 text-brand-text dark:border-brand/35 dark:bg-brand/15',
+    box: 'border-transparent bg-brand-soft/80 text-fg dark:bg-brand/15',
     icon: <Info size={16} className="text-brand-text" />,
   },
   info: {
-    box: 'border-sky-200 bg-sky-50/80 text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200',
+    box: 'border-transparent bg-sky-500/10 text-fg dark:bg-sky-500/15',
     icon: <Info size={16} className="text-sky-600 dark:text-sky-400" />,
   },
   success: {
-    box: 'border-emerald-200 bg-emerald-50/80 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200',
+    box: 'border-transparent bg-emerald-500/10 text-fg dark:bg-emerald-500/15',
     icon: <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />,
   },
   warning: {
-    box: 'border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200',
+    box: 'border-transparent bg-amber-500/12 text-fg dark:bg-amber-500/15',
     icon: <TriangleAlert size={16} className="text-amber-600 dark:text-amber-400" />,
   },
   danger: {
-    box: 'border-red-200 bg-red-50/80 text-red-900 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200',
+    box: 'border-transparent bg-red-500/10 text-fg dark:bg-red-500/15',
     icon: <AlertCircle size={16} className="text-red-600 dark:text-red-400" />,
   },
 };
@@ -950,8 +950,8 @@ export function Alert({
     >
       <span className="mt-0.5 shrink-0">{st.icon}</span>
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-semibold leading-snug">{title}</div>
-        {description && <div className="mt-0.5 text-xs leading-relaxed opacity-85">{description}</div>}
+        <div className="text-[13px] font-medium leading-snug">{title}</div>
+        {description && <div className="mt-0.5 text-xs leading-relaxed text-fg-secondary">{description}</div>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
       {closable && (

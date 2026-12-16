@@ -36,9 +36,9 @@ export interface ColorPickerProps {
 }
 
 const COLOR_TRIGGER_SIZES: Record<Size, string> = {
-  sm: 'h-8 px-2.5 text-xs rounded-lg',
-  md: 'h-9 px-3 text-[13px] rounded-[9px]',
-  lg: 'h-[42px] px-3.5 text-sm rounded-[11px]',
+  sm: 'h-tk-sm px-2.5 text-xs rounded-lg',
+  md: 'h-tk-md px-3 text-[13px] rounded-lg',
+  lg: 'h-tk-lg px-3.5 text-sm rounded-lg',
 };
 
 export function ColorPicker({
@@ -90,13 +90,13 @@ export function ColorPicker({
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex w-full min-w-[144px] items-center justify-between gap-2.5 border bg-surface shadow-tk-inset transition-all',
+          'inline-flex w-full min-w-[144px] items-center justify-between gap-2.5 border transition-colors duration-150',
           COLOR_TRIGGER_SIZES[resolvedSize],
           open
-            ? 'border-brand ring-[3px] ring-brand/15'
+            ? 'border-brand bg-surface'
             : error
-              ? 'border-red-400'
-              : 'border-line-strong hover:border-fg-dim',
+              ? 'border-transparent bg-red-500/[0.08] hover:bg-red-500/[0.12] dark:bg-red-500/[0.12]'
+              : 'border-transparent bg-muted hover:bg-line/70',
           disabled && 'cursor-not-allowed opacity-55',
         )}
       >
@@ -257,22 +257,22 @@ export function TagInput({
     <FormField label={label} htmlFor={id} hint={hint} error={error} className={className}>
       <div
         className={cn(
-          'flex w-full flex-wrap items-center gap-1.5 border bg-surface shadow-tk-inset transition-all',
+          'flex w-full flex-wrap items-center gap-1.5 rounded-lg border transition-colors duration-150',
           resolvedSize === 'sm'
-            ? 'min-h-8 rounded-lg px-2 py-1'
+            ? 'min-h-tk-sm px-2 py-1'
             : resolvedSize === 'lg'
-              ? 'min-h-[42px] rounded-[11px] px-3 py-2'
-              : 'min-h-9 rounded-[9px] px-2.5 py-1.5',
+              ? 'min-h-tk-lg px-3 py-1.5'
+              : 'min-h-tk-md px-2.5 py-1',
           error
-            ? 'border-red-400 focus-within:border-red-500 focus-within:ring-[3px] focus-within:ring-red-500/18'
-            : 'border-line-strong focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15',
-          disabled && 'cursor-not-allowed bg-muted/65 opacity-60',
+            ? 'border-transparent bg-red-500/[0.08] focus-within:border-red-500 focus-within:bg-surface dark:bg-red-500/[0.12]'
+            : 'border-transparent bg-muted hover:bg-line/70 focus-within:border-brand focus-within:bg-surface',
+          disabled && 'cursor-not-allowed bg-subtle opacity-55',
         )}
       >
         {tags.map((tag, idx) => (
           <span
             key={`${tag}-${idx}`}
-            className="inline-flex items-center gap-1 rounded-md border border-brand-border/80 bg-brand-soft/80 px-2 py-0.5 text-xs font-semibold text-brand-text dark:border-brand/35 dark:bg-brand/20"
+            className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-text dark:bg-brand/20"
           >
             <span>{tag}</span>
             {!disabled && (
@@ -546,19 +546,19 @@ export function OtpInput({
             key={idx}
             aria-hidden="true"
             className={cn(
-              'inline-flex items-center justify-center border bg-surface font-mono font-bold tabular-nums text-fg shadow-tk-inset transition-all',
+              'inline-flex items-center justify-center rounded-lg border font-mono font-semibold tabular-nums text-fg transition-colors',
               resolvedSize === 'sm'
-                ? 'h-9 w-8 rounded-lg text-sm'
+                ? 'h-9 w-8 text-sm'
                 : resolvedSize === 'lg'
-                  ? 'h-12 w-11 rounded-xl text-lg'
-                  : 'h-11 w-10 rounded-[10px] text-base',
+                  ? 'h-12 w-11 text-lg'
+                  : 'h-10 w-9 text-base',
               error
                 ? isActive
-                  ? 'border-red-500 ring-[3px] ring-red-500/20'
-                  : 'border-red-400'
+                  ? 'border-red-500 bg-surface'
+                  : 'border-transparent bg-red-500/[0.1]'
                 : isActive
-                  ? 'border-brand ring-[3px] ring-brand/15'
-                  : 'border-line-strong',
+                  ? 'border-brand bg-surface'
+                  : 'border-transparent bg-muted',
               disabled && 'opacity-55',
             )}
           >

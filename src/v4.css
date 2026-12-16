@@ -46,6 +46,23 @@
   --shadow-tk-dark-bevel: none;
   --shadow-tk-dark-md: var(--tkui-shadow-md);
   --shadow-tk-dark-lg: var(--tkui-shadow-lg);
+  --shadow-tk-card: var(--tkui-shadow-card);
+
+  --radius-sm: var(--tkui-radius-xs);
+  --radius-md: var(--tkui-radius-sm);
+  --radius-lg: var(--tkui-radius-md);
+  --radius-xl: var(--tkui-radius-lg);
+  --radius-2xl: var(--tkui-radius-xl);
+
+  --spacing-tk-card: var(--tkui-pad-card);
+  --spacing-tk-panel: var(--tkui-pad-panel);
+  --spacing-tk-section: var(--tkui-gap-section);
+  --spacing-tk-inline: var(--tkui-gap-inline);
+  --spacing-tk-sm: var(--tkui-control-h-sm);
+  --spacing-tk-md: var(--tkui-control-h-md);
+  --spacing-tk-lg: var(--tkui-control-h-lg);
+
+  --font-sans: var(--tkui-font-sans);
 
   --animate-tk-pop-in: tk-pop-in 170ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tk-menu-in: tk-menu-in 170ms cubic-bezier(0.16, 1, 0.3, 1);

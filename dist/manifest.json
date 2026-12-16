@@ -3,11 +3,13 @@
   "package": "@tokeny/ui",
   "version": "1.0.0",
   "designRules": [
-    "Pure Flat Precision Studio aesthetic: NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows on flat buttons, cards, or tags.",
-    "Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`) so Light & 5-tier Obsidian Dark themes stay automatically aligned.",
+    "Pure Flat Neutral Enterprise aesthetic (Arco-calibrated): pure white light (`#FFFFFF` / `#F7F8FA` / `#F2F3F5`) and pure zero-blue charcoal dark (`#17171A` / `#232324` / `#2A2A2B` / `#2E2E30`) by default; NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows.",
+    "Filled-neutral borderless controls by default (`bg-muted` with `border-transparent`, revealing crisp `border-brand` + `bg-surface` on focus) to eliminate nested box-in-box border clutter; reserve `1px` borders for structural cards, dialogs, and outline buttons.",
+    "Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`, `text-brand-text`) so all Light/Dark surfaces stay aligned.",
     "For multi-device workspaces (mobile/embedded/tablet/desktop), prefer `AdaptiveNavigationShell` instead of hand-wiring separate sidebars, rails, and bottom bars.",
     "For modals/forms that must work on mobile and embedded narrow panes, prefer `AdaptiveSheet` (auto BottomSheet on compact, Dialog on medium/expanded).",
     "For embedded or split-pane drawers, use `<Drawer contained />` or `AdaptiveNavigationShell` (defaults to `drawerScope=\"container\"`).",
+    "For conversational AI assistants, use `<AiAssistantShell>` + `<AiPanel>` (DiagramForge 3-state standard: floating FAB launcher -> floating window <-> resizable right-docked sidebar with zero-remount switching, 44px multi-session header, borderless AI prose stream, collapsible thinking/tool rows, and all-in-one bottom composer).",
     "For business-embedded AI, wrap pages in `<AiWorkspaceProvider>`, expose selection via `useAiContext`, register safe frontend mutations via `useAiAction` (with `requiresApproval: true` for writes), mark AI-modified fields with `AiDraftHighlight`, and render structured agent responses with `AiBlockRenderer` (never raw HTML).",
     "Honor keyboard accessibility & CJK IME safety: use built-in `@tokeny/ui` inputs, Popover/FloatingSurface overlays, and `data-slot` / `data-state` attributes for verification."
   ],
@@ -35,74 +37,89 @@
   ],
   "tokens": {
     "light": {
-      "--tkui-brand": "79 70 229",
-      "--tkui-brand-hover": "67 56 202",
-      "--tkui-brand-deep": "55 48 163",
-      "--tkui-brand-soft": "238 242 255",
-      "--tkui-brand-border": "199 210 254",
-      "--tkui-brand-text": "67 56 202",
+      "--tkui-brand": "22 93 255",
+      "--tkui-brand-hover": "64 128 255",
+      "--tkui-brand-deep": "14 66 210",
+      "--tkui-brand-soft": "232 243 255",
+      "--tkui-brand-border": "190 218 255",
+      "--tkui-brand-text": "22 93 255",
       "--tkui-brand-fg": "255 255 255",
-      "--tkui-canvas": "246 246 243",
+      "--tkui-canvas": "255 255 255",
       "--tkui-surface": "255 255 255",
       "--tkui-elevated": "255 255 255",
-      "--tkui-subtle": "249 249 247",
-      "--tkui-muted": "241 242 246",
-      "--tkui-border": "226 228 233",
-      "--tkui-border-strong": "200 205 216",
-      "--tkui-fg": "15 20 32",
-      "--tkui-fg-secondary": "52 62 82",
-      "--tkui-fg-muted": "102 112 133",
-      "--tkui-fg-dim": "148 158 175",
-      "--tkui-scrollbar-thumb": "rgb(130 140 156)",
-      "--tkui-scrollbar-thumb-hover": "rgb(96 107 126)",
+      "--tkui-subtle": "247 248 250",
+      "--tkui-muted": "242 243 245",
+      "--tkui-border": "229 230 235",
+      "--tkui-border-strong": "201 205 212",
+      "--tkui-fg": "29 33 41",
+      "--tkui-fg-secondary": "78 89 105",
+      "--tkui-fg-muted": "134 144 156",
+      "--tkui-fg-dim": "169 174 184",
+      "--tkui-scrollbar-thumb": "rgb(169 174 184)",
+      "--tkui-scrollbar-thumb-hover": "rgb(134 144 156)",
       "--tkui-scrollbar-track": "transparent",
       "--tkui-shadow-xs": "none",
-      "--tkui-shadow-sm": "0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)",
-      "--tkui-shadow-md": "0 10px 28px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05)",
-      "--tkui-shadow-lg": "0 20px 50px -12px rgba(15, 23, 42, 0.22), 0 6px 16px -4px rgba(15, 23, 42, 0.08)",
+      "--tkui-shadow-sm": "0 2px 8px -2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)",
+      "--tkui-shadow-md": "0 6px 20px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04)",
+      "--tkui-shadow-lg": "0 12px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06)",
       "--tkui-shadow-brand": "none",
       "--tkui-shadow-brand-hover": "none",
       "--tkui-shadow-bevel": "none",
-      "--tkui-shadow-inset": "none"
+      "--tkui-shadow-inset": "none",
+      "--tkui-shadow-card": "none",
+      "--tkui-radius-xs": "2px",
+      "--tkui-radius-sm": "2px",
+      "--tkui-radius-md": "4px",
+      "--tkui-radius-lg": "6px",
+      "--tkui-radius-xl": "8px",
+      "--tkui-control-h-sm": "28px",
+      "--tkui-control-h-md": "32px",
+      "--tkui-control-h-lg": "36px",
+      "--tkui-pad-card": "16px",
+      "--tkui-pad-panel": "20px",
+      "--tkui-gap-section": "16px",
+      "--tkui-gap-inline": "8px",
+      "--tkui-font-sans": "Inter, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei\", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
     },
     "dark": {
-      "--tkui-brand": "99 102 241",
-      "--tkui-brand-hover": "120 126 248",
-      "--tkui-brand-deep": "79 70 229",
-      "--tkui-brand-soft": "36 43 92",
-      "--tkui-brand-border": "76 88 172",
-      "--tkui-brand-text": "165 180 252",
+      "--tkui-brand": "60 126 255",
+      "--tkui-brand-hover": "106 161 255",
+      "--tkui-brand-deep": "48 111 232",
+      "--tkui-brand-soft": "28 40 66",
+      "--tkui-brand-border": "52 84 148",
+      "--tkui-brand-text": "106 161 255",
       "--tkui-brand-fg": "255 255 255",
-      "--tkui-canvas": "10 12 18",
-      "--tkui-surface": "18 22 33",
-      "--tkui-subtle": "26 32 46",
-      "--tkui-elevated": "30 37 54",
-      "--tkui-muted": "40 49 71",
-      "--tkui-border": "48 59 84",
-      "--tkui-border-strong": "72 87 120",
-      "--tkui-fg": "244 246 251",
-      "--tkui-fg-secondary": "203 213 229",
-      "--tkui-fg-muted": "148 163 188",
-      "--tkui-fg-dim": "112 126 154",
-      "--tkui-scrollbar-thumb": "rgb(124 140 168)",
-      "--tkui-scrollbar-thumb-hover": "rgb(162 178 206)",
+      "--tkui-canvas": "23 23 26",
+      "--tkui-surface": "35 35 36",
+      "--tkui-subtle": "42 42 43",
+      "--tkui-elevated": "55 55 57",
+      "--tkui-muted": "46 46 48",
+      "--tkui-border": "51 51 53",
+      "--tkui-border-strong": "72 72 73",
+      "--tkui-fg": "242 243 245",
+      "--tkui-fg-secondary": "197 197 199",
+      "--tkui-fg-muted": "146 146 149",
+      "--tkui-fg-dim": "112 112 116",
+      "--tkui-scrollbar-thumb": "rgb(88 88 92)",
+      "--tkui-scrollbar-thumb-hover": "rgb(128 128 134)",
       "--tkui-scrollbar-track": "transparent",
       "--tkui-shadow-xs": "none",
-      "--tkui-shadow-sm": "0 4px 12px -2px rgba(0, 0, 0, 0.35)",
-      "--tkui-shadow-md": "0 12px 32px -6px rgba(0, 0, 0, 0.52)",
-      "--tkui-shadow-lg": "0 24px 60px -12px rgba(0, 0, 0, 0.68)",
+      "--tkui-shadow-sm": "0 4px 12px rgba(0, 0, 0, 0.32)",
+      "--tkui-shadow-md": "0 8px 24px rgba(0, 0, 0, 0.45)",
+      "--tkui-shadow-lg": "0 16px 44px rgba(0, 0, 0, 0.62)",
       "--tkui-shadow-brand": "none",
       "--tkui-shadow-brand-hover": "none",
       "--tkui-shadow-bevel": "none",
-      "--tkui-shadow-inset": "none"
+      "--tkui-shadow-inset": "none",
+      "--tkui-shadow-card": "none"
     }
   },
   "stats": {
-    "components": 117,
-    "hooks": 10,
-    "utilities": 15,
-    "constants": 13,
-    "types": 190,
+    "components": 120,
+    "hooks": 11,
+    "utilities": 26,
+    "constants": 22,
+    "types": 222,
     "generativeUiBlocks": 13
   },
   "components": [
@@ -166,7 +183,7 @@
         },
         {
           "name": "compactCreatePlacement",
-          "type": "\"fab\" | \"topbar\" | \"none\" | undefined",
+          "type": "\"none\" | \"fab\" | \"topbar\" | undefined",
           "required": false,
           "description": "移动端创建入口位置：fab 右下悬浮（默认）/ topbar 顶栏按钮 / none 隐藏"
         },
@@ -299,7 +316,7 @@
         },
         {
           "name": "tone",
-          "type": "\"danger\" | \"default\" | \"warning\" | undefined",
+          "type": "\"default\" | \"danger\" | \"warning\" | undefined",
           "required": false
         },
         {
@@ -558,6 +575,140 @@
       ]
     },
     {
+      "name": "AiAssistantShell",
+      "file": "src/components/AiAssistantShell.tsx",
+      "category": "AI & Copilot",
+      "description": "绘界（DiagramForge）标准三态 AI 对话助手容器： - `closed`：右下角悬浮唤醒胶囊 / 圆形图标（含后台运行呼吸指示点） - `floating`：右下角圆角浮窗，支持一键「停靠到右侧」；移动端自动以居中悬浮浮层展示 - `docked`：固定停靠右侧栏（默认 380px），左侧边缘支持拖拽与键盘调整宽度、双击恢复默认，支持一键「切换为浮窗」 浮窗与停靠态共享同一 React 节点位置，切换停靠状态不会卸载内部面板、不会打断流式对话。",
+      "props": [
+        {
+          "name": "mode",
+          "type": "AiAssistantMode | undefined",
+          "required": false,
+          "description": "受控展开模式：closed（悬浮图标） / floating（右下角浮窗） / docked（停靠右侧可调宽）"
+        },
+        {
+          "name": "defaultMode",
+          "type": "AiAssistantMode | undefined",
+          "required": false
+        },
+        {
+          "name": "onModeChange",
+          "type": "((mode: AiAssistantMode) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "openMode",
+          "type": "\"floating\" | \"docked\" | undefined",
+          "required": false,
+          "description": "点击悬浮图标后默认展开形态（默认 floating）"
+        },
+        {
+          "name": "dockWidth",
+          "type": "number | undefined",
+          "required": false,
+          "description": "停靠右侧时的宽度（受控或默认 380px）"
+        },
+        {
+          "name": "defaultDockWidth",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "minDockWidth",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "maxDockWidth",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "onDockWidthChange",
+          "type": "((width: number) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "position",
+          "type": "\"fixed\" | \"contained\" | undefined",
+          "required": false,
+          "description": "定位作用域： - `fixed`（默认）：悬浮图标与浮窗固定在视口右下角，停靠态作为右侧弹性栏渲染（与绘界 DiagramForge 相同） - `contained`：包裹 `children` 工作区，悬浮图标与浮窗限定在容器内，停靠态推挤右侧分栏（适用于嵌入画布与预览沙箱）"
+        },
+        {
+          "name": "launcherVariant",
+          "type": "\"pill\" | \"icon\" | undefined",
+          "required": false,
+          "description": "悬浮触发器形态：pill（图标 + 文案胶囊，移动端自动降级为圆形图标）或 icon（纯圆形图标）"
+        },
+        {
+          "name": "launcherTitle",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "launcherSubtitle",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "streaming",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "AI 正在后台运行时在悬浮图标右上角显示绿色呼吸点"
+        },
+        {
+          "name": "keepMounted",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "收起为悬浮图标时是否保持内部面板挂载以保留输入草稿与流式会话（默认 true）"
+        },
+        {
+          "name": "hidden",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "隐藏整个助手入口（如演示/全屏模式）"
+        },
+        {
+          "name": "panelProps",
+          "type": "AiPanelProps | undefined",
+          "required": false,
+          "description": "直接透传给内置 <AiPanel /> 的属性（与 renderPanel 二选一）"
+        },
+        {
+          "name": "renderPanel",
+          "type": "((ctx: AiAssistantRenderContext) => ReactNode) | undefined",
+          "required": false,
+          "description": "自定义面板渲染函数（可完全替换内部面板，仍保留零卸载浮窗/停靠切换与拖拽调宽）"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "`position=\"contained\"` 时的主业务画布内容"
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "panelClassName",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": false
+        },
+        {
+          "name": "testId",
+          "type": "string | undefined",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "AiBlockRenderer",
       "file": "src/components/AiBlockRenderer.tsx",
       "category": "AI & Copilot",
@@ -654,6 +805,12 @@
           "name": "needsSetup",
           "type": "boolean | undefined",
           "required": false
+        },
+        {
+          "name": "headerExtra",
+          "type": "ReactNode",
+          "required": false,
+          "description": "可选头部右侧扩展插槽（如紧凑型 CreditsPill 积分胶囊）"
         },
         {
           "name": "onSwitchSession",
@@ -1010,6 +1167,24 @@
           "required": false
         },
         {
+          "name": "emptyTitle",
+          "type": "string | undefined",
+          "required": false,
+          "description": "空会话欢迎标题"
+        },
+        {
+          "name": "emptyDescription",
+          "type": "string | undefined",
+          "required": false,
+          "description": "空会话欢迎说明"
+        },
+        {
+          "name": "starterPrompts",
+          "type": "AiStarterPrompt[] | undefined",
+          "required": false,
+          "description": "空会话推荐场景卡片（绘界标准空态体验）"
+        },
+        {
           "name": "points",
           "type": "number | null | undefined",
           "required": false
@@ -1035,6 +1210,89 @@
           "required": false
         },
         {
+          "name": "onClearContext",
+          "type": "(() => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "sessions",
+          "type": "AiCopilotSession[] | undefined",
+          "required": false,
+          "description": "多会话列表（传入后启用绘界标准 44px 多会话头部下拉、重命名、新建与删除）"
+        },
+        {
+          "name": "activeSessionId",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "onSwitchSession",
+          "type": "((id: string) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "onCreateSession",
+          "type": "(() => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "onRenameSession",
+          "type": "((id: string, nextTitle: string) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "onDeleteSession",
+          "type": "((id: string) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "docked",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "停靠右侧 / 浮窗切换状态与回调（与 AiAssistantShell 无缝配合）"
+        },
+        {
+          "name": "hideDockToggle",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "onToggleDock",
+          "type": "(() => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "onClose",
+          "type": "(() => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "showSettings",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "顶部模型/BYOK 设置按钮与折叠面板插槽"
+        },
+        {
+          "name": "settingsOpen",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "needsSetup",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "onToggleSettings",
+          "type": "(() => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "settingsContent",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "model",
           "type": "string | undefined",
           "required": false
@@ -1050,6 +1308,12 @@
           "required": false
         },
         {
+          "name": "onManageModels",
+          "type": "(() => void) | undefined",
+          "required": false,
+          "description": "模型下拉底部的管理/新增入口"
+        },
+        {
           "name": "messages",
           "type": "AiMessage[] | undefined",
           "required": false
@@ -1057,6 +1321,40 @@
         {
           "name": "prompts",
           "type": "string[] | undefined",
+          "required": false,
+          "description": "快捷提示词胶囊（会话非空时显示在输入框上方上下文栏；空态且未提供 starterPrompts 时显示为推荐卡片）"
+        },
+        {
+          "name": "tools",
+          "type": "AiPanelToolItem[] | undefined",
+          "required": false,
+          "description": "输入框左下角「工具」菜单项（如一键美化排版、体检、导出文档等）"
+        },
+        {
+          "name": "allowImageUpload",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "启用图片粘贴/拖拽/上传附件（默认 false）"
+        },
+        {
+          "name": "maxImages",
+          "type": "number | undefined",
+          "required": false
+        },
+        {
+          "name": "queuedMessages",
+          "type": "AiQueuedMessage[] | undefined",
+          "required": false,
+          "description": "运行中排队追问消息列表"
+        },
+        {
+          "name": "onRemoveQueuedMessage",
+          "type": "((id: string) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "string | undefined",
           "required": false
         },
         {
@@ -1065,8 +1363,13 @@
           "required": false
         },
         {
+          "name": "liveHeadline",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
           "name": "onSend",
-          "type": "((text: string) => void) | undefined",
+          "type": "((text: string, attachments?: AiAttachmentImage[] | undefined) => void) | undefined",
           "required": false
         },
         {
@@ -1081,6 +1384,16 @@
         },
         {
           "name": "onRegenerate",
+          "type": "((message: AiMessage) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "onBranch",
+          "type": "((message: AiMessage) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "onUndoMessage",
           "type": "((message: AiMessage) => void) | undefined",
           "required": false
         },
@@ -1530,7 +1843,7 @@
       "props": [
         {
           "name": "tone",
-          "type": "\"danger\" | \"brand\" | \"success\" | \"warning\" | \"info\" | undefined",
+          "type": "\"success\" | \"danger\" | \"info\" | \"brand\" | \"warning\" | undefined",
           "required": false
         },
         {
@@ -2108,7 +2421,7 @@
         },
         {
           "name": "columns",
-          "type": "3 | 2 | 1 | undefined",
+          "type": "2 | 1 | 3 | undefined",
           "required": false
         },
         {
@@ -2199,7 +2512,7 @@
         },
         {
           "name": "tone",
-          "type": "\"danger\" | \"brand\" | \"success\" | \"warning\" | undefined",
+          "type": "\"success\" | \"danger\" | \"brand\" | \"warning\" | undefined",
           "required": false
         },
         {
@@ -2320,7 +2633,7 @@
         },
         {
           "name": "deltaTone",
-          "type": "\"danger\" | \"neutral\" | \"success\" | undefined",
+          "type": "\"neutral\" | \"success\" | \"danger\" | undefined",
           "required": false
         },
         {
@@ -3478,7 +3791,7 @@
         },
         {
           "name": "variant",
-          "type": "\"ghost\" | \"default\" | \"pill\" | undefined",
+          "type": "\"default\" | \"ghost\" | \"pill\" | undefined",
           "required": false
         },
         {
@@ -4488,7 +4801,7 @@
         },
         {
           "name": "tone",
-          "type": "\"danger\" | \"default\" | \"warning\" | undefined",
+          "type": "\"default\" | \"danger\" | \"warning\" | undefined",
           "required": false
         },
         {
@@ -4990,10 +5303,123 @@
       ]
     },
     {
+      "name": "ThemeCustomizer",
+      "file": "src/components/ThemeCustomizer.tsx",
+      "category": "Foundation",
+      "props": [
+        {
+          "name": "value",
+          "type": "ThemeConfig | undefined",
+          "required": false,
+          "description": "受控主题配置；缺省时自动绑定外层 <ThemeProvider config={...} onConfigChange={...}>"
+        },
+        {
+          "name": "onChange",
+          "type": "((next: ThemeConfig) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"panel\" | \"drawer\" | undefined",
+          "required": false,
+          "description": "展示形态：panel 嵌入式面板（用于设置页/令牌页）/ drawer 侧滑抽屉"
+        },
+        {
+          "name": "open",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "variant=\"drawer\" 时的开关状态"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "((open: boolean) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "hideExport",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "隐藏底部 JSON/CSS 复制操作（默认 false）"
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "testId",
+          "type": "string | undefined",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "ThemeEditor",
+      "file": "src/components/ThemeEditor.tsx",
+      "category": "Foundation",
+      "props": [
+        {
+          "name": "value",
+          "type": "ThemeConfig | undefined",
+          "required": false,
+          "description": "受控主题配置；缺省时自动绑定外层 <ThemeProvider config={...} onConfigChange={...}>"
+        },
+        {
+          "name": "onChange",
+          "type": "((next: ThemeConfig) => void) | undefined",
+          "required": false
+        },
+        {
+          "name": "onNotice",
+          "type": "((message: string, tone?: \"success\" | \"danger\" | \"info\" | undefined) => void) | undefined",
+          "required": false,
+          "description": "导出或导入完成后的可选回调（可用于接入 Toast 提示）"
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": false
+        },
+        {
+          "name": "testId",
+          "type": "string | undefined",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "ThemeProvider",
       "file": "src/components/ThemeProvider.tsx",
       "category": "Foundation",
       "props": [
+        {
+          "name": "config",
+          "type": "Partial<ThemeConfig> | undefined",
+          "required": false,
+          "description": "统一主题配置对象（可与 usePersistedTheme / ThemeCustomizer 无缝联动）"
+        },
+        {
+          "name": "onConfigChange",
+          "type": "((next: ThemeConfig) => void) | undefined",
+          "required": false,
+          "description": "主题配置变更回调（传入后，子树内 <ThemeCustomizer /> 自动绑定生效）"
+        },
+        {
+          "name": "themePreset",
+          "type": "ThemePresetKey | undefined",
+          "required": false,
+          "description": "一键应用完整风格预设（tokeny / linear / paper / blueprint / cloud）"
+        },
         {
           "name": "theme",
           "type": "ThemeMode | undefined",
@@ -5006,12 +5432,53 @@
         },
         {
           "name": "brandPreset",
-          "type": "\"indigo\" | \"amber\" | \"teal\" | \"violet\" | \"rose\" | undefined",
+          "type": "\"blue\" | \"indigo\" | \"amber\" | \"teal\" | \"violet\" | \"rose\" | undefined",
           "required": false
+        },
+        {
+          "name": "accentHex",
+          "type": "string | undefined",
+          "required": false,
+          "description": "任意合法 #HEX 自定义主题强调色（自动推算浅/深双套和谐色阶）"
         },
         {
           "name": "brandTokens",
           "type": "Partial<BrandTokens> | undefined",
+          "required": false
+        },
+        {
+          "name": "surface",
+          "type": "SurfacePresetKey | undefined",
+          "required": false
+        },
+        {
+          "name": "radius",
+          "type": "RadiusPreset | undefined",
+          "required": false
+        },
+        {
+          "name": "density",
+          "type": "DensityPreset | undefined",
+          "required": false
+        },
+        {
+          "name": "borderStyle",
+          "type": "BorderStylePreset | undefined",
+          "required": false
+        },
+        {
+          "name": "elevation",
+          "type": "ElevationPreset | undefined",
+          "required": false
+        },
+        {
+          "name": "font",
+          "type": "FontPreset | undefined",
+          "required": false
+        },
+        {
+          "name": "motion",
+          "type": "MotionPreset | undefined",
           "required": false
         },
         {
@@ -5500,7 +5967,7 @@
         },
         {
           "name": "variant",
-          "type": "\"primary\" | \"secondary\" | \"soft\" | \"ghost\" | \"danger\" | \"outline\" | undefined",
+          "type": "\"soft\" | \"danger\" | \"primary\" | \"secondary\" | \"ghost\" | \"outline\" | undefined",
           "required": false
         },
         {
@@ -6789,7 +7256,7 @@
         },
         {
           "name": "columns",
-          "type": "3 | 2 | 4 | undefined",
+          "type": "2 | 3 | 4 | undefined",
           "required": false
         },
         {
@@ -7018,6 +7485,12 @@
       "description": "Coordinates Escape-key handling across nested modals, drawers, popovers, and context menus. Higher priority (or later registration at equal priority) consumes Escape first so inner menus close without dismissing outer dialogs."
     },
     {
+      "name": "usePersistedTheme",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(storageKey?: string, initialOverrides?: Partial<ThemeConfig> | undefined): { config: ThemeConfig; setConfig: Dispatch<SetStateAction<ThemeConfig>>; updateConfig: (patch: Partial<...>) => void; applyPreset: (presetId: ThemePresetKey) => void; resetConfig: () => void; }"
+    },
+    {
       "name": "useToast",
       "file": "src/components/Overlay.tsx",
       "category": "Feedback & Overlay",
@@ -7082,6 +7555,13 @@
       "signature": "(text: string): Promise<boolean>"
     },
     {
+      "name": "downloadThemeFile",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(content: string, filename: string, mimeType?: string): void",
+      "description": "浏览器端触发主题配置文件下载（.json / .css / .ts）。"
+    },
+    {
       "name": "formatDisplayDate",
       "file": "src/components/Calendar.tsx",
       "category": "Data Entry",
@@ -7101,11 +7581,52 @@
       "signature": "(date: Date): string"
     },
     {
+      "name": "formatThemeCss",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(config: Partial<ThemeConfig>, meta?: ThemeExportMeta | undefined): string",
+      "description": "将 ThemeConfig 导出为可直接粘贴进任意项目全局样式表的 CSS Variables 文件内容。"
+    },
+    {
+      "name": "formatThemeJson",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(config: Partial<ThemeConfig>, meta?: ThemeExportMeta | undefined): string",
+      "description": "将 ThemeConfig 导出为带元信息与双主题令牌快照的 JSON 配置文件（支持重新导入主题编辑器）。"
+    },
+    {
+      "name": "formatThemeTs",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(config: Partial<ThemeConfig>, meta?: ThemeExportMeta | undefined): string",
+      "description": "将 ThemeConfig 导出为强类型 TypeScript 配置文件，可直接传入 <ThemeProvider config={themeConfig} />。"
+    },
+    {
       "name": "formatTokenyCredits",
       "file": "src/components/TokenyShell.tsx",
       "category": "Tokeny Ecosystem",
       "signature": "(points: number | null | undefined, pointsPerCredit?: number | undefined): string",
       "description": "Tokeny 账本内部以 points 存储（100 points = 1 credit），UI 统一换算展示"
+    },
+    {
+      "name": "generateBrandPaletteFromHex",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(hex: string): GeneratedBrandPalette | null",
+      "description": "根据任意合法 #HEX 颜色自动推算浅色与深色双套高对比度品牌 Token。"
+    },
+    {
+      "name": "getContrastRatio",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(fgTriplet: string, bgTriplet: string): number",
+      "description": "计算两个 RGB 三元组（如 `\"22 93 255\"` 与 `\"255 255 255\"`）的 WCAG 2.1 对比度比值（1–21）。"
+    },
+    {
+      "name": "hexToRgbTriplet",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(hex: string): string | null"
     },
     {
       "name": "isImeComposing",
@@ -7125,6 +7646,31 @@
       "file": "src/components/Calendar.tsx",
       "category": "Data Entry",
       "signature": "(raw: string): string | null"
+    },
+    {
+      "name": "parseThemeConfigFile",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(raw: string): { ok: true; config: ThemeConfig; name?: string | undefined; } | { ok: false; error: string; }",
+      "description": "安全解析导出的 tokeny-theme.json 文件或裸 ThemeConfig JSON 文本。"
+    },
+    {
+      "name": "resolveThemeCssVars",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(config: Partial<ThemeConfig>, resolvedMode: \"light\" | \"dark\", brandTokensOverride?: Partial<BrandTokens> | undefined): Record<...>"
+    },
+    {
+      "name": "rgbTripletToHex",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(triplet: string): string"
+    },
+    {
+      "name": "slugifyThemeFilename",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation",
+      "signature": "(name?: string | undefined): string"
     },
     {
       "name": "stepZoom",
@@ -7158,9 +7704,19 @@
       "category": "Foundation"
     },
     {
+      "name": "DEFAULT_AI_DOCK_WIDTH",
+      "file": "src/components/AiAssistantShell.tsx",
+      "category": "AI & Copilot"
+    },
+    {
       "name": "DEFAULT_POINTS_PER_CREDIT",
       "file": "src/components/TokenyShell.tsx",
       "category": "Tokeny Ecosystem"
+    },
+    {
+      "name": "DEFAULT_THEME_CONFIG",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
     },
     {
       "name": "DEFAULT_ZOOM_PRESETS",
@@ -7171,6 +7727,41 @@
       "name": "DEFAULT_ZOOM_STEPS",
       "file": "src/components/EditorPrimitives.tsx",
       "category": "Editor & Canvas"
+    },
+    {
+      "name": "DENSITY_PRESETS",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "FONT_PRESETS",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "MAX_AI_DOCK_WIDTH",
+      "file": "src/components/AiAssistantShell.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "MIN_AI_DOCK_WIDTH",
+      "file": "src/components/AiAssistantShell.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "RADIUS_PRESETS",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "SURFACE_PRESETS",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "THEME_PRESETS",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
     },
     {
       "name": "TOKENY_CONNECTORS",
@@ -7263,6 +7854,26 @@
     {
       "name": "AiApprovalBarProps",
       "file": "src/components/AiInline.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "AiAssistantMode",
+      "file": "src/components/AiAssistantShell.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "AiAssistantRenderContext",
+      "file": "src/components/AiAssistantShell.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "AiAssistantShellProps",
+      "file": "src/components/AiAssistantShell.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "AiAttachmentImage",
+      "file": "src/components/AiPanel.tsx",
       "category": "AI & Copilot"
     },
     {
@@ -7376,12 +7987,27 @@
       "category": "AI & Copilot"
     },
     {
+      "name": "AiMessageStats",
+      "file": "src/components/AiPanel.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "AiMessageUsage",
+      "file": "src/components/AiPanel.tsx",
+      "category": "AI & Copilot"
+    },
+    {
       "name": "AiMetricsBlock",
       "file": "src/components/AiBlockRenderer.tsx",
       "category": "AI & Copilot"
     },
     {
       "name": "AiPanelProps",
+      "file": "src/components/AiPanel.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "AiPanelToolItem",
       "file": "src/components/AiPanel.tsx",
       "category": "AI & Copilot"
     },
@@ -7421,6 +8047,11 @@
       "category": "AI & Copilot"
     },
     {
+      "name": "AiQueuedMessage",
+      "file": "src/components/AiPanel.tsx",
+      "category": "AI & Copilot"
+    },
+    {
       "name": "AiReference",
       "file": "src/components/AiPanel.tsx",
       "category": "AI & Copilot"
@@ -7443,6 +8074,11 @@
     {
       "name": "AiStackBlock",
       "file": "src/components/AiBlockRenderer.tsx",
+      "category": "AI & Copilot"
+    },
+    {
+      "name": "AiStarterPrompt",
+      "file": "src/components/AiPanel.tsx",
       "category": "AI & Copilot"
     },
     {
@@ -7521,6 +8157,11 @@
       "category": "Data Display"
     },
     {
+      "name": "BorderStylePreset",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
       "name": "BottomNavigationBarProps",
       "file": "src/components/Adaptive.tsx",
       "category": "Adaptive & Mobile"
@@ -7534,6 +8175,11 @@
       "name": "BottomSheetProps",
       "file": "src/components/Adaptive.tsx",
       "category": "Adaptive & Mobile"
+    },
+    {
+      "name": "BrandPresetKey",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
     },
     {
       "name": "BrandTokens",
@@ -7686,6 +8332,16 @@
       "category": "Data Entry"
     },
     {
+      "name": "DensityPreset",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "DensityScaleDef",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
       "name": "DescriptionItem",
       "file": "src/components/RichDisplay.tsx",
       "category": "Data Display"
@@ -7726,6 +8382,11 @@
       "category": "Editor & Canvas"
     },
     {
+      "name": "ElevationPreset",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
       "name": "ErrorBoundaryProps",
       "file": "src/components/ErrorBoundary.tsx",
       "category": "Feedback & Overlay"
@@ -7746,9 +8407,19 @@
       "category": "Feedback & Overlay"
     },
     {
+      "name": "FontPreset",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
       "name": "FormFieldProps",
       "file": "src/components/FormField.tsx",
       "category": "Data Entry"
+    },
+    {
+      "name": "GeneratedBrandPalette",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
     },
     {
       "name": "IconButtonProps",
@@ -7819,6 +8490,16 @@
       "name": "MemberPickerProps",
       "file": "src/components/EcosystemBlocks.tsx",
       "category": "Tokeny Ecosystem"
+    },
+    {
+      "name": "MotionPreset",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "NamedThemePreset",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
     },
     {
       "name": "NavigationRailProps",
@@ -7904,6 +8585,16 @@
       "name": "RadioOption",
       "file": "src/components/Controls.tsx",
       "category": "Data Entry"
+    },
+    {
+      "name": "RadiusPreset",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "RadiusScaleDef",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
     },
     {
       "name": "RateProps",
@@ -8011,6 +8702,31 @@
       "category": "Navigation"
     },
     {
+      "name": "SurfaceColorOverrides",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "SurfaceOverrideKey",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "SurfacePalette",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "SurfacePresetDef",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "SurfacePresetKey",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
       "name": "SwitchProps",
       "file": "src/components/Controls.tsx",
       "category": "Data Entry"
@@ -8061,8 +8777,43 @@
       "category": "Data Entry"
     },
     {
+      "name": "ThemeConfig",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "ThemeConfigFilePayload",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "ThemeContextValue",
+      "file": "src/components/ThemeProvider.tsx",
+      "category": "Foundation"
+    },
+    {
+      "name": "ThemeCustomizerProps",
+      "file": "src/components/ThemeCustomizer.tsx",
+      "category": "Foundation"
+    },
+    {
+      "name": "ThemeEditorProps",
+      "file": "src/components/ThemeEditor.tsx",
+      "category": "Foundation"
+    },
+    {
+      "name": "ThemeExportMeta",
+      "file": "src/lib/themeSystem.ts",
+      "category": "Foundation"
+    },
+    {
       "name": "ThemeMode",
       "file": "src/lib/types.ts",
+      "category": "Foundation"
+    },
+    {
+      "name": "ThemePresetKey",
+      "file": "src/lib/themeSystem.ts",
       "category": "Foundation"
     },
     {

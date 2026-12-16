@@ -1,7 +1,10 @@
 import './styles.css';
 export { cn } from './lib/cn';
 export { BRAND_PRESETS, CONTROL_HEIGHT, type BrandTokens, type Size, type ThemeMode, type Tone } from './lib/types';
-export { ThemeProvider, useTokenyTheme, type ThemeProviderProps } from './components/ThemeProvider';
+export { DEFAULT_THEME_CONFIG, DENSITY_PRESETS, FONT_PRESETS, RADIUS_PRESETS, SURFACE_PRESETS, THEME_PRESETS, downloadThemeFile, formatThemeCss, formatThemeJson, formatThemeTs, generateBrandPaletteFromHex, getContrastRatio, hexToRgbTriplet, parseThemeConfigFile, resolveThemeCssVars, rgbTripletToHex, slugifyThemeFilename, usePersistedTheme, type BorderStylePreset, type BrandPresetKey, type DensityPreset, type DensityScaleDef, type ElevationPreset, type FontPreset, type GeneratedBrandPalette, type MotionPreset, type NamedThemePreset, type RadiusPreset, type RadiusScaleDef, type SurfaceColorOverrides, type SurfaceOverrideKey, type SurfacePalette, type SurfacePresetDef, type SurfacePresetKey, type ThemeConfig, type ThemeConfigFilePayload, type ThemeExportMeta, type ThemePresetKey, } from './lib/themeSystem';
+export { ThemeProvider, useTokenyTheme, type ThemeContextValue, type ThemeProviderProps, } from './components/ThemeProvider';
+export { ThemeCustomizer, type ThemeCustomizerProps } from './components/ThemeCustomizer';
+export { ThemeEditor, type ThemeEditorProps } from './components/ThemeEditor';
 export { Button, ButtonGroup, IconButton, type ButtonGroupProps, type ButtonProps, type ButtonShape, type ButtonVariant, type IconButtonProps, } from './components/Button';
 export { Badge, CheckableTag, CountBadge, Tag, type BadgeProps, type BadgeVariant, type CheckableTagProps, type CountBadgeProps, } from './components/Badge';
 export { CodeBlock, CopyableText, Divider, Kbd, Splitter, type CodeBlockProps, type CopyableTextProps, type DividerProps, type SplitterProps, } from './components/Layout';
@@ -18,7 +21,8 @@ export { Alert, Avatar, AvatarGroup, Card, CardContent, CardDescription, CardFoo
 export { Banner, Descriptions, ImagePreview, Result, Timeline, type BannerProps, type DescriptionItem, type DescriptionsProps, type ImagePreviewItem, type ImagePreviewProps, type ResultProps, type ResultStatus, type TimelineItem, } from './components/RichDisplay';
 export { CommandPalette, ConfirmDialog, Dialog, Drawer, DropdownMenu, Popconfirm, Popover, PromptDialog, ToastProvider, ToastViewport, Tooltip, useToast, type CommandItem, type ConfirmDialogProps, type DialogProps, type DialogSize, type DrawerProps, type DropdownMenuItem, type PopconfirmProps, type PromptDialogProps, type ToastItem, type ToastViewportProps, } from './components/Overlay';
 export { TOKENY_MEMBERSHIP_URL, TOKENY_SITE_URL, TOKENY_SSO_URL, TOKENY_ECOSYSTEM_APPS, DEFAULT_POINTS_PER_CREDIT, formatDisplayEmail, formatTokenyCredits, AppSwitcher, CreditsPill, EditorShell, LandingHeader, TokenyLogoMark, TokenyUserMenu, UserPill, WorkspaceShell, type CreditsPillProps, type TokenyAppItem, type TokenyUserMenuProps, type WorkspaceNavItem, } from './components/TokenyShell';
-export { AiPanel, type AiConfirmation, type AiMessage, type AiPanelProps, type AiReference, type AiToolStep, } from './components/AiPanel';
+export { AiPanel, type AiAttachmentImage, type AiConfirmation, type AiMessage, type AiMessageStats, type AiMessageUsage, type AiPanelProps, type AiPanelToolItem, type AiQueuedMessage, type AiReference, type AiStarterPrompt, type AiToolStep, } from './components/AiPanel';
+export { AiAssistantShell, DEFAULT_AI_DOCK_WIDTH, MAX_AI_DOCK_WIDTH, MIN_AI_DOCK_WIDTH, type AiAssistantMode, type AiAssistantRenderContext, type AiAssistantShellProps, } from './components/AiAssistantShell';
 export type { FloatingPlacement } from './lib/useFloating';
 export { AiImagePanel, type AiImageAspectOption, type AiImageGeneratePayload, type AiImagePanelProps, type AiImageReference, type AiImageResult, } from './components/AiImagePanel';
 export { useEscapeStack } from './lib/useEscapeStack';

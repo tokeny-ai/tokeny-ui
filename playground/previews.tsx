@@ -510,6 +510,25 @@ export function ComponentMiniPreview({ id }: { id: string }): ReactNode {
         </div>
       );
 
+    case 'theme-system':
+      return (
+        <div className="w-44 space-y-1.5 rounded-lg border border-line bg-surface p-2">
+          <div className="flex items-center justify-between">
+            <div className="flex gap-1">
+              <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-teal-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+            </div>
+            <span className="font-mono text-[8px] text-fg-dim">0px · 8px · 14px</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            <span className="h-4 rounded-none border border-line-strong bg-subtle" />
+            <span className="h-4 rounded-md border border-brand bg-brand-soft" />
+            <span className="h-4 rounded-xl border border-line-strong bg-subtle" />
+          </div>
+        </div>
+      );
+
     case 'divider':
       return (
         <div className="flex w-40 flex-col gap-3">

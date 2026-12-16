@@ -634,7 +634,7 @@ export function DataTable<T extends { id?: string | number }>({
                   aria-expanded={colMenuOpen}
                   onClick={() => setColMenuOpen((o) => !o)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 font-semibold text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
+                    'inline-flex items-center gap-1.5 border border-transparent bg-muted px-3 font-medium text-fg-secondary transition-colors hover:bg-line/80 hover:text-fg',
                     ctlH,
                   )}
                 >
@@ -726,7 +726,7 @@ export function DataTable<T extends { id?: string | number }>({
                 type="button"
                 onClick={triggerExport}
                 className={cn(
-                  'inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 font-semibold text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
+                  'inline-flex items-center gap-1.5 border border-transparent bg-muted px-3 font-medium text-fg-secondary transition-colors hover:bg-line/80 hover:text-fg',
                   ctlH,
                 )}
               >
@@ -742,7 +742,7 @@ export function DataTable<T extends { id?: string | number }>({
                 title="刷新数据"
                 onClick={onRefresh}
                 className={cn(
-                  'inline-flex items-center justify-center border border-line-strong bg-surface px-2.5 text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
+                  'inline-flex items-center justify-center border border-transparent bg-muted px-2.5 text-fg-secondary transition-colors hover:bg-line/80 hover:text-fg',
                   ctlH,
                 )}
               >
@@ -757,7 +757,7 @@ export function DataTable<T extends { id?: string | number }>({
                 title={fullscreen ? '退出全屏 (Esc)' : '全屏查看'}
                 onClick={() => setFullscreen((f) => !f)}
                 className={cn(
-                  'inline-flex items-center justify-center border border-line-strong bg-surface px-2.5 text-fg-secondary transition hover:border-fg-dim hover:bg-subtle hover:text-fg',
+                  'inline-flex items-center justify-center border border-transparent bg-muted px-2.5 text-fg-secondary transition-colors hover:bg-line/80 hover:text-fg',
                   ctlH,
                 )}
               >

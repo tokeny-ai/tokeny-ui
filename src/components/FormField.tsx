@@ -33,7 +33,7 @@ export function FormField({
       {label !== undefined && label !== null && (
         <label
           htmlFor={htmlFor}
-          className="mb-1.5 flex min-h-[18px] items-center gap-1 text-xs font-semibold text-fg-secondary"
+          className="mb-1.5 flex min-h-[18px] items-center gap-1 text-[13px] font-normal text-fg-secondary"
         >
           <span>{label}</span>
           {required && <span className="text-red-500" aria-hidden="true">*</span>}

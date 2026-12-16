@@ -23,89 +23,110 @@
 }
 
 @layer base {
-  /* Tokeny Precision Studio — Warm Porcelain Light */
+  /* Tokeny Clean Studio — Crisp White Light (Arco-calibrated neutral scale) */
   :root,
   [data-theme="light"] {
     color-scheme: light;
-    --tkui-brand: 79 70 229;
-    --tkui-brand-hover: 67 56 202;
-    --tkui-brand-deep: 55 48 163;
-    --tkui-brand-soft: 238 242 255;
-    --tkui-brand-border: 199 210 254;
-    --tkui-brand-text: 67 56 202;
+    --tkui-brand: 22 93 255;
+    --tkui-brand-hover: 64 128 255;
+    --tkui-brand-deep: 14 66 210;
+    --tkui-brand-soft: 232 243 255;
+    --tkui-brand-border: 190 218 255;
+    --tkui-brand-text: 22 93 255;
     --tkui-brand-fg: 255 255 255;
 
-    --tkui-canvas: 246 246 243;
+    --tkui-canvas: 255 255 255;
     --tkui-surface: 255 255 255;
     --tkui-elevated: 255 255 255;
-    --tkui-subtle: 249 249 247;
-    --tkui-muted: 241 242 246;
+    --tkui-subtle: 247 248 250;
+    --tkui-muted: 242 243 245;
 
-    --tkui-border: 226 228 233;
-    --tkui-border-strong: 200 205 216;
+    --tkui-border: 229 230 235;
+    --tkui-border-strong: 201 205 212;
 
-    --tkui-fg: 15 20 32;
-    --tkui-fg-secondary: 52 62 82;
-    --tkui-fg-muted: 102 112 133;
-    --tkui-fg-dim: 148 158 175;
+    --tkui-fg: 29 33 41;
+    --tkui-fg-secondary: 78 89 105;
+    --tkui-fg-muted: 134 144 156;
+    --tkui-fg-dim: 169 174 184;
 
     /* >= 3:1 contrast against surface/canvas (WCAG 1.4.11) */
-    --tkui-scrollbar-thumb: rgb(130 140 156);
-    --tkui-scrollbar-thumb-hover: rgb(96 107 126);
+    --tkui-scrollbar-thumb: rgb(169 174 184);
+    --tkui-scrollbar-thumb-hover: rgb(134 144 156);
     --tkui-scrollbar-track: transparent;
 
-    /* Flat Precision Studio Shadows (Light — zero glossy bevels, pure soft elevation for overlays) */
+    /* Clean Flat Studio Shadows (zero glossy bevels, subtle ambient elevation for overlays only) */
     --tkui-shadow-xs: none;
-    --tkui-shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-    --tkui-shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
-    --tkui-shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.22), 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+    --tkui-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --tkui-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    --tkui-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);
     --tkui-shadow-brand: none;
     --tkui-shadow-brand-hover: none;
     --tkui-shadow-bevel: none;
     --tkui-shadow-inset: none;
+    --tkui-shadow-card: none;
+
+    /* Border Radius Scale (default: sm = 4px crisp enterprise geometry) */
+    --tkui-radius-xs: 2px;
+    --tkui-radius-sm: 2px;
+    --tkui-radius-md: 4px;
+    --tkui-radius-lg: 6px;
+    --tkui-radius-xl: 8px;
+
+    /* Density & Spacing Scale (default: comfortable = 28 / 32 / 36px) */
+    --tkui-control-h-sm: 28px;
+    --tkui-control-h-md: 32px;
+    --tkui-control-h-lg: 36px;
+    --tkui-pad-card: 16px;
+    --tkui-pad-panel: 20px;
+    --tkui-gap-section: 16px;
+    --tkui-gap-inline: 8px;
+
+    /* Typography Stack */
+    --tkui-font-sans: Inter, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
     accent-color: rgb(var(--tkui-brand));
   }
 
-  /* Tokeny Precision Studio — Obsidian Forge Dark (5-tier flat tonal elevation) */
+  /* Tokeny Clean Studio — Pure Neutral Charcoal Dark (Arco-calibrated 5-tier scale) */
   .dark,
   [data-theme="dark"] {
     color-scheme: dark;
-    --tkui-brand: 99 102 241;
-    --tkui-brand-hover: 120 126 248;
-    --tkui-brand-deep: 79 70 229;
-    --tkui-brand-soft: 36 43 92;
-    --tkui-brand-border: 76 88 172;
-    --tkui-brand-text: 165 180 252;
+    --tkui-brand: 60 126 255;
+    --tkui-brand-hover: 106 161 255;
+    --tkui-brand-deep: 48 111 232;
+    --tkui-brand-soft: 28 40 66;
+    --tkui-brand-border: 52 84 148;
+    --tkui-brand-text: 106 161 255;
     --tkui-brand-fg: 255 255 255;
 
-    --tkui-canvas: 10 12 18;
-    --tkui-surface: 18 22 33;
-    --tkui-subtle: 26 32 46;
-    --tkui-elevated: 30 37 54;
-    --tkui-muted: 40 49 71;
+    --tkui-canvas: 23 23 26;
+    --tkui-surface: 35 35 36;
+    --tkui-subtle: 42 42 43;
+    --tkui-elevated: 55 55 57;
+    --tkui-muted: 46 46 48;
 
-    --tkui-border: 48 59 84;
-    --tkui-border-strong: 72 87 120;
+    --tkui-border: 51 51 53;
+    --tkui-border-strong: 72 72 73;
 
-    --tkui-fg: 244 246 251;
-    --tkui-fg-secondary: 203 213 229;
-    --tkui-fg-muted: 148 163 188;
-    --tkui-fg-dim: 112 126 154;
+    --tkui-fg: 242 243 245;
+    --tkui-fg-secondary: 197 197 199;
+    --tkui-fg-muted: 146 146 149;
+    --tkui-fg-dim: 112 112 116;
 
-    --tkui-scrollbar-thumb: rgb(124 140 168);
-    --tkui-scrollbar-thumb-hover: rgb(162 178 206);
+    --tkui-scrollbar-thumb: rgb(88 88 92);
+    --tkui-scrollbar-thumb-hover: rgb(128 128 134);
     --tkui-scrollbar-track: transparent;
 
-    /* Flat Precision Studio Shadows (Dark — zero top white bevels, pure soft ambient elevation) */
+    /* Clean Flat Studio Shadows (Dark — zero blue cast, zero glossy bevels) */
     --tkui-shadow-xs: none;
-    --tkui-shadow-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
-    --tkui-shadow-md: 0 12px 32px -6px rgba(0, 0, 0, 0.52);
-    --tkui-shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.68);
+    --tkui-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+    --tkui-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --tkui-shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.62);
     --tkui-shadow-brand: none;
     --tkui-shadow-brand-hover: none;
     --tkui-shadow-bevel: none;
     --tkui-shadow-inset: none;
+    --tkui-shadow-card: none;
 
     accent-color: rgb(var(--tkui-brand));
   }
@@ -117,35 +138,35 @@
 
   @media (prefers-color-scheme: dark) {
     [data-theme="system"] {
-      --tkui-brand: 99 102 241;
-      --tkui-brand-hover: 120 126 248;
-      --tkui-brand-deep: 79 70 229;
-      --tkui-brand-soft: 36 43 92;
-      --tkui-brand-border: 76 88 172;
-      --tkui-brand-text: 165 180 252;
+      --tkui-brand: 60 126 255;
+      --tkui-brand-hover: 106 161 255;
+      --tkui-brand-deep: 48 111 232;
+      --tkui-brand-soft: 28 40 66;
+      --tkui-brand-border: 52 84 148;
+      --tkui-brand-text: 106 161 255;
       --tkui-brand-fg: 255 255 255;
 
-      --tkui-canvas: 10 12 18;
-      --tkui-surface: 18 22 33;
-      --tkui-subtle: 26 32 46;
-      --tkui-elevated: 30 37 54;
-      --tkui-muted: 40 49 71;
+      --tkui-canvas: 23 23 26;
+      --tkui-surface: 35 35 36;
+      --tkui-subtle: 42 42 43;
+      --tkui-elevated: 55 55 57;
+      --tkui-muted: 46 46 48;
 
-      --tkui-border: 48 59 84;
-      --tkui-border-strong: 72 87 120;
+      --tkui-border: 51 51 53;
+      --tkui-border-strong: 72 72 73;
 
-      --tkui-fg: 244 246 251;
-      --tkui-fg-secondary: 203 213 229;
-      --tkui-fg-muted: 148 163 188;
-      --tkui-fg-dim: 112 126 154;
+      --tkui-fg: 242 243 245;
+      --tkui-fg-secondary: 197 197 199;
+      --tkui-fg-muted: 146 146 149;
+      --tkui-fg-dim: 112 112 116;
 
-      --tkui-scrollbar-thumb: rgb(124 140 168);
-      --tkui-scrollbar-thumb-hover: rgb(162 178 206);
+      --tkui-scrollbar-thumb: rgb(88 88 92);
+      --tkui-scrollbar-thumb-hover: rgb(128 128 134);
 
       --tkui-shadow-xs: none;
-      --tkui-shadow-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
-      --tkui-shadow-md: 0 12px 32px -6px rgba(0, 0, 0, 0.52);
-      --tkui-shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.68);
+      --tkui-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+      --tkui-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --tkui-shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.62);
       --tkui-shadow-brand: none;
       --tkui-shadow-brand-hover: none;
       --tkui-shadow-bevel: none;
@@ -155,10 +176,11 @@
 }
 
 @layer components {
-  /* Tokeny 精工扁平表面：清晰描边 + 明度层级（无拟物高光边） */
+  /* Tokeny 精工扁平表面：清晰描边 + 明度层级（支持 elevation="soft" 柔和投影） */
   .tk-surface {
     background-color: rgb(var(--tkui-surface));
     border: 1px solid rgb(var(--tkui-border));
+    box-shadow: var(--tkui-shadow-card, none);
   }
 
   /* 精工点阵背景（文档 Hero、编辑器画布、预览容器） */
@@ -922,6 +944,24 @@
 
 .tk-color-swatch {
   forced-color-adjust: none;
+}
+
+/* ============================================================================
+ * Theme Motion Presets (snappy / reduced)
+ * ============================================================================ */
+[data-motion="snappy"] :not([data-dragging="true"]),
+[data-motion="snappy"] *::before,
+[data-motion="snappy"] *::after {
+  transition-duration: 95ms !important;
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* ============================================================================

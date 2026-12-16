@@ -3,11 +3,13 @@
 > Auto-generated from TypeScript AST (`src/index.ts`). Treat this file as the exact source of truth for imports, props, hooks, and Generative UI schemas.
 
 ## Design Rules
-- Pure Flat Precision Studio aesthetic: NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows on flat buttons, cards, or tags.
-- Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`) so Light & 5-tier Obsidian Dark themes stay automatically aligned.
+- Pure Flat Neutral Enterprise aesthetic (Arco-calibrated): pure white light (`#FFFFFF` / `#F7F8FA` / `#F2F3F5`) and pure zero-blue charcoal dark (`#17171A` / `#232324` / `#2A2A2B` / `#2E2E30`) by default; NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows.
+- Filled-neutral borderless controls by default (`bg-muted` with `border-transparent`, revealing crisp `border-brand` + `bg-surface` on focus) to eliminate nested box-in-box border clutter; reserve `1px` borders for structural cards, dialogs, and outline buttons.
+- Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`, `text-brand-text`) so all Light/Dark surfaces stay aligned.
 - For multi-device workspaces (mobile/embedded/tablet/desktop), prefer `AdaptiveNavigationShell` instead of hand-wiring separate sidebars, rails, and bottom bars.
 - For modals/forms that must work on mobile and embedded narrow panes, prefer `AdaptiveSheet` (auto BottomSheet on compact, Dialog on medium/expanded).
 - For embedded or split-pane drawers, use `<Drawer contained />` or `AdaptiveNavigationShell` (defaults to `drawerScope="container"`).
+- For conversational AI assistants, use `<AiAssistantShell>` + `<AiPanel>` (DiagramForge 3-state standard: floating FAB launcher -> floating window <-> resizable right-docked sidebar with zero-remount switching, 44px multi-session header, borderless AI prose stream, collapsible thinking/tool rows, and all-in-one bottom composer).
 - For business-embedded AI, wrap pages in `<AiWorkspaceProvider>`, expose selection via `useAiContext`, register safe frontend mutations via `useAiAction` (with `requiresApproval: true` for writes), mark AI-modified fields with `AiDraftHighlight`, and render structured agent responses with `AiBlockRenderer` (never raw HTML).
 - Honor keyboard accessibility & CJK IME safety: use built-in `@tokeny/ui` inputs, Popover/FloatingSurface overlays, and `data-slot` / `data-state` attributes for verification.
 
@@ -26,7 +28,7 @@
   - `createLoading?: boolean | undefined` — 新建主按钮加载态
   - `createDisabled?: boolean | undefined` — 新建主按钮禁用态
   - `createSlot?: AdaptiveShellSlot` — 自定义创建区插槽（如模板下拉 Split Button），传值后替换默认新建按钮
-  - `compactCreatePlacement?: "fab" | "topbar" | "none" | undefined` — 移动端创建入口位置：fab 右下悬浮（默认）/ topbar 顶栏按钮 / none 隐藏
+  - `compactCreatePlacement?: "none" | "fab" | "topbar" | undefined` — 移动端创建入口位置：fab 右下悬浮（默认）/ topbar 顶栏按钮 / none 隐藏
   - `breakpoints?: WindowBreakpoints | undefined` — 自定义容器尺寸断点（默认 medium: 600, expanded: 840；对齐 Tailwind lg 可设 expanded: 1024）
   - `collapsible?: boolean | undefined` — 允许桌面端在 240px 侧栏与 76px 导航轨之间收起/展开
   - `collapsed?: boolean | undefined` — 受控桌面侧栏收起态
@@ -53,7 +55,7 @@
   - `description?: ReactNode`
   - `headerExtra?: ReactNode`
   - `size?: DialogSize | undefined`
-  - `tone?: "danger" | "default" | "warning" | undefined`
+  - `tone?: "default" | "danger" | "warning" | undefined`
   - `presentation?: "auto" | "sheet" | "dialog" | undefined` — 呈现形态：auto 按视口切换 / sheet 强制底部抽屉 / dialog 强制居中弹窗
   - `height?: BottomSheetHeight | undefined` — BottomSheet 模式下的高度预设
   - `dismissible?: boolean | undefined` — 是否允许遮罩/Esc/下拉关闭（默认 true）
@@ -114,6 +116,34 @@
   - `className?: string | undefined`
   - `testId?: string | undefined`
 
+### AiAssistantShell
+- Category: AI & Copilot | Source: `src/components/AiAssistantShell.tsx`
+- Summary: 绘界（DiagramForge）标准三态 AI 对话助手容器： - `closed`：右下角悬浮唤醒胶囊 / 圆形图标（含后台运行呼吸指示点） - `floating`：右下角圆角浮窗，支持一键「停靠到右侧」；移动端自动以居中悬浮浮层展示 - `docked`：固定停靠右侧栏（默认 380px），左侧边缘支持拖拽与键盘调整宽度、双击恢复默认，支持一键「切换为浮窗」 浮窗与停靠态共享同一 React 节点位置，切换停靠状态不会卸载内部面板、不会打断流式对话。
+- Props:
+  - `mode?: AiAssistantMode | undefined` — 受控展开模式：closed（悬浮图标） / floating（右下角浮窗） / docked（停靠右侧可调宽）
+  - `defaultMode?: AiAssistantMode | undefined`
+  - `onModeChange?: ((mode: AiAssistantMode) => void) | undefined`
+  - `openMode?: "floating" | "docked" | undefined` — 点击悬浮图标后默认展开形态（默认 floating）
+  - `dockWidth?: number | undefined` — 停靠右侧时的宽度（受控或默认 380px）
+  - `defaultDockWidth?: number | undefined`
+  - `minDockWidth?: number | undefined`
+  - `maxDockWidth?: number | undefined`
+  - `onDockWidthChange?: ((width: number) => void) | undefined`
+  - `position?: "fixed" | "contained" | undefined` — 定位作用域： - `fixed`（默认）：悬浮图标与浮窗固定在视口右下角，停靠态作为右侧弹性栏渲染（与绘界 DiagramForge 相同） - `contained`：包裹 `children` 工作区，悬浮图标与浮窗限定在容器内，停靠态推挤右侧分栏（适用于嵌入画布与预览沙箱）
+  - `launcherVariant?: "pill" | "icon" | undefined` — 悬浮触发器形态：pill（图标 + 文案胶囊，移动端自动降级为圆形图标）或 icon（纯圆形图标）
+  - `launcherTitle?: string | undefined`
+  - `launcherSubtitle?: string | undefined`
+  - `streaming?: boolean | undefined` — AI 正在后台运行时在悬浮图标右上角显示绿色呼吸点
+  - `keepMounted?: boolean | undefined` — 收起为悬浮图标时是否保持内部面板挂载以保留输入草稿与流式会话（默认 true）
+  - `hidden?: boolean | undefined` — 隐藏整个助手入口（如演示/全屏模式）
+  - `panelProps?: AiPanelProps | undefined` — 直接透传给内置 <AiPanel /> 的属性（与 renderPanel 二选一）
+  - `renderPanel?: ((ctx: AiAssistantRenderContext) => ReactNode) | undefined` — 自定义面板渲染函数（可完全替换内部面板，仍保留零卸载浮窗/停靠切换与拖拽调宽）
+  - `children?: ReactNode` — `position="contained"` 时的主业务画布内容
+  - `className?: string | undefined`
+  - `panelClassName?: string | undefined`
+  - `style?: CSSProperties | undefined`
+  - `testId?: string | undefined`
+
 ### AiBlockRenderer
 - Category: AI & Copilot | Source: `src/components/AiBlockRenderer.tsx`
 - Props:
@@ -137,6 +167,7 @@
   - `showSettings?: boolean | undefined`
   - `settingsOpen?: boolean | undefined`
   - `needsSetup?: boolean | undefined`
+  - `headerExtra?: ReactNode` — 可选头部右侧扩展插槽（如紧凑型 CreditsPill 积分胶囊）
   - `onSwitchSession: (id: string) => void` *(required)*
   - `onCreateSession: () => void` *(required)*
   - `onRenameSession?: ((id: string, nextTitle: string) => void) | undefined`
@@ -218,21 +249,50 @@
   - `title?: string | undefined`
   - `subtitle?: string | undefined`
   - `status?: "offline" | "ready" | "thinking" | undefined`
+  - `emptyTitle?: string | undefined` — 空会话欢迎标题
+  - `emptyDescription?: string | undefined` — 空会话欢迎说明
+  - `starterPrompts?: AiStarterPrompt[] | undefined` — 空会话推荐场景卡片（绘界标准空态体验）
   - `points?: number | null | undefined`
   - `pointsPerCredit?: number | undefined`
   - `quotaExhausted?: boolean | undefined`
   - `onRecharge?: (() => void) | undefined`
   - `contextItems?: { label: string; value: string; }[] | undefined`
+  - `onClearContext?: (() => void) | undefined`
+  - `sessions?: AiCopilotSession[] | undefined` — 多会话列表（传入后启用绘界标准 44px 多会话头部下拉、重命名、新建与删除）
+  - `activeSessionId?: string | undefined`
+  - `onSwitchSession?: ((id: string) => void) | undefined`
+  - `onCreateSession?: (() => void) | undefined`
+  - `onRenameSession?: ((id: string, nextTitle: string) => void) | undefined`
+  - `onDeleteSession?: ((id: string) => void) | undefined`
+  - `docked?: boolean | undefined` — 停靠右侧 / 浮窗切换状态与回调（与 AiAssistantShell 无缝配合）
+  - `hideDockToggle?: boolean | undefined`
+  - `onToggleDock?: (() => void) | undefined`
+  - `onClose?: (() => void) | undefined`
+  - `showSettings?: boolean | undefined` — 顶部模型/BYOK 设置按钮与折叠面板插槽
+  - `settingsOpen?: boolean | undefined`
+  - `needsSetup?: boolean | undefined`
+  - `onToggleSettings?: (() => void) | undefined`
+  - `settingsContent?: ReactNode`
   - `model?: string | undefined`
   - `modelOptions?: SelectOption[] | undefined`
   - `onModelChange?: ((model: string) => void) | undefined`
+  - `onManageModels?: (() => void) | undefined` — 模型下拉底部的管理/新增入口
   - `messages?: AiMessage[] | undefined`
-  - `prompts?: string[] | undefined`
+  - `prompts?: string[] | undefined` — 快捷提示词胶囊（会话非空时显示在输入框上方上下文栏；空态且未提供 starterPrompts 时显示为推荐卡片）
+  - `tools?: AiPanelToolItem[] | undefined` — 输入框左下角「工具」菜单项（如一键美化排版、体检、导出文档等）
+  - `allowImageUpload?: boolean | undefined` — 启用图片粘贴/拖拽/上传附件（默认 false）
+  - `maxImages?: number | undefined`
+  - `queuedMessages?: AiQueuedMessage[] | undefined` — 运行中排队追问消息列表
+  - `onRemoveQueuedMessage?: ((id: string) => void) | undefined`
+  - `placeholder?: string | undefined`
   - `busy?: boolean | undefined`
-  - `onSend?: ((text: string) => void) | undefined`
+  - `liveHeadline?: string | undefined`
+  - `onSend?: ((text: string, attachments?: AiAttachmentImage[] | undefined) => void) | undefined`
   - `onStop?: (() => void) | undefined`
   - `onClear?: (() => void) | undefined`
   - `onRegenerate?: ((message: AiMessage) => void) | undefined`
+  - `onBranch?: ((message: AiMessage) => void) | undefined`
+  - `onUndoMessage?: ((message: AiMessage) => void) | undefined`
   - `onFeedback?: ((message: AiMessage, rating: "up" | "down") => void) | undefined`
   - `onConfirm?: ((message: AiMessage) => void) | undefined`
   - `onReject?: ((message: AiMessage) => void) | undefined`
@@ -347,7 +407,7 @@
 ### Banner
 - Category: Data Display | Source: `src/components/RichDisplay.tsx`
 - Props:
-  - `tone?: "danger" | "brand" | "success" | "warning" | "info" | undefined`
+  - `tone?: "success" | "danger" | "info" | "brand" | "warning" | undefined`
   - `icon?: ReactNode`
   - `children: ReactNode` *(required)*
   - `action?: ReactNode`
@@ -486,7 +546,7 @@
   - `title?: ReactNode`
   - `extra?: ReactNode`
   - `items: DescriptionItem[]` *(required)*
-  - `columns?: 3 | 2 | 1 | undefined`
+  - `columns?: 2 | 1 | 3 | undefined`
   - `bordered?: boolean | undefined`
   - `className?: string | undefined`
 
@@ -512,7 +572,7 @@
 - Props:
   - `value: number` *(required)*
   - `label?: ReactNode`
-  - `tone?: "danger" | "brand" | "success" | "warning" | undefined`
+  - `tone?: "success" | "danger" | "brand" | "warning" | undefined`
   - `size?: Size | undefined`
   - `variant?: "line" | "circle" | undefined`
   - `striped?: boolean | undefined`
@@ -544,7 +604,7 @@
   - `prefix?: ReactNode`
   - `suffix?: ReactNode`
   - `delta?: ReactNode`
-  - `deltaTone?: "danger" | "neutral" | "success" | undefined`
+  - `deltaTone?: "neutral" | "success" | "danger" | undefined`
   - `icon?: ReactNode`
   - `sparkline?: number[] | undefined`
   - `className?: string | undefined`
@@ -820,7 +880,7 @@
   - `footer?: ReactNode | ((close: () => void) => ReactNode)` — 菜单底部操作区，支持直接传入节点或接收 close 回调
   - `disabled?: boolean | undefined`
   - `size?: Size | "xs" | undefined` — 支持 xs(26px 紧凑工具栏) 与标准 sm/md/lg
-  - `variant?: "ghost" | "default" | "pill" | undefined`
+  - `variant?: "default" | "ghost" | "pill" | undefined`
   - `leadingIcon?: ReactNode`
   - `align?: "start" | "end" | undefined`
   - `minMenuWidth?: number | undefined`
@@ -1066,7 +1126,7 @@
   - `headerExtra?: ReactNode`
   - `hideHeader?: boolean | undefined`
   - `size?: DialogSize | undefined`
-  - `tone?: "danger" | "default" | "warning" | undefined`
+  - `tone?: "default" | "danger" | "warning" | undefined`
   - `closeOnBackdrop?: boolean | undefined`
   - `closeOnEsc?: boolean | undefined`
   - `mobileSheet?: boolean | undefined` — 移动端/窄嵌入屏 (<600px) 自动变为 Android BottomSheet 底部滑出形态（默认 true）
@@ -1193,13 +1253,47 @@
   - `placement?: FloatingPlacement | undefined`
   - `children: ReactNode` *(required)*
 
+### ThemeCustomizer
+- Category: Foundation | Source: `src/components/ThemeCustomizer.tsx`
+- Props:
+  - `value?: ThemeConfig | undefined` — 受控主题配置；缺省时自动绑定外层 <ThemeProvider config={...} onConfigChange={...}>
+  - `onChange?: ((next: ThemeConfig) => void) | undefined`
+  - `variant?: "panel" | "drawer" | undefined` — 展示形态：panel 嵌入式面板（用于设置页/令牌页）/ drawer 侧滑抽屉
+  - `open?: boolean | undefined` — variant="drawer" 时的开关状态
+  - `onOpenChange?: ((open: boolean) => void) | undefined`
+  - `title?: string | undefined`
+  - `description?: string | undefined`
+  - `hideExport?: boolean | undefined` — 隐藏底部 JSON/CSS 复制操作（默认 false）
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
+### ThemeEditor
+- Category: Foundation | Source: `src/components/ThemeEditor.tsx`
+- Props:
+  - `value?: ThemeConfig | undefined` — 受控主题配置；缺省时自动绑定外层 <ThemeProvider config={...} onConfigChange={...}>
+  - `onChange?: ((next: ThemeConfig) => void) | undefined`
+  - `onNotice?: ((message: string, tone?: "success" | "danger" | "info" | undefined) => void) | undefined` — 导出或导入完成后的可选回调（可用于接入 Toast 提示）
+  - `className?: string | undefined`
+  - `testId?: string | undefined`
+
 ### ThemeProvider
 - Category: Foundation | Source: `src/components/ThemeProvider.tsx`
 - Props:
+  - `config?: Partial<ThemeConfig> | undefined` — 统一主题配置对象（可与 usePersistedTheme / ThemeCustomizer 无缝联动）
+  - `onConfigChange?: ((next: ThemeConfig) => void) | undefined` — 主题配置变更回调（传入后，子树内 <ThemeCustomizer /> 自动绑定生效）
+  - `themePreset?: ThemePresetKey | undefined` — 一键应用完整风格预设（tokeny / linear / paper / blueprint / cloud）
   - `theme?: ThemeMode | undefined`
   - `size?: Size | undefined`
-  - `brandPreset?: "indigo" | "amber" | "teal" | "violet" | "rose" | undefined`
+  - `brandPreset?: "blue" | "indigo" | "amber" | "teal" | "violet" | "rose" | undefined`
+  - `accentHex?: string | undefined` — 任意合法 #HEX 自定义主题强调色（自动推算浅/深双套和谐色阶）
   - `brandTokens?: Partial<BrandTokens> | undefined`
+  - `surface?: SurfacePresetKey | undefined`
+  - `radius?: RadiusPreset | undefined`
+  - `density?: DensityPreset | undefined`
+  - `borderStyle?: BorderStylePreset | undefined`
+  - `elevation?: ElevationPreset | undefined`
+  - `font?: FontPreset | undefined`
+  - `motion?: MotionPreset | undefined`
   - `viewportOverride?: WindowWidthClass | undefined` — 可选覆写响应式尺寸阶梯（compact/medium/expanded），用于嵌入预览或多端模拟器
   - `syncDocument?: boolean | undefined`
   - `defaultValue?: string | number | readonly string[] | undefined`
@@ -1314,7 +1408,7 @@
 - Category: General | Source: `src/components/Button.tsx`
 - Props:
   - `label: string` *(required)*
-  - `variant?: "primary" | "secondary" | "soft" | "ghost" | "danger" | "outline" | undefined`
+  - `variant?: "soft" | "danger" | "primary" | "secondary" | "ghost" | "outline" | undefined`
   - `size?: Size | undefined`
   - `shape?: ButtonShape | undefined`
   - `loading?: boolean | undefined`
@@ -1638,7 +1732,7 @@
   - `onSelect: (template: TemplateGalleryItem) => void` *(required)*
   - `onPreview?: ((template: TemplateGalleryItem) => void) | undefined`
   - `searchable?: boolean | undefined`
-  - `columns?: 3 | 2 | 4 | undefined`
+  - `columns?: 2 | 3 | 4 | undefined`
   - `emptyText?: string | undefined`
   - `className?: string | undefined`
 
@@ -1694,6 +1788,7 @@
 - `useAiWorkspaceOptional(): AiWorkspaceValue | null` (`src/lib/aiWorkspace.tsx`) — 读取可选的 AiWorkspace 上下文（在 Provider 外安全返回 null）
 - `useContainerSizeClass(ref: RefObject<HTMLElement | null>, fallbackToWindow?: boolean, breakpoints?: WindowBreakpoints | undefined): WindowSizeInfo` (`src/lib/useWindowSizeClass.ts`) — 容器级自适应 Hook（基于 ResizeObserver）： 专为嵌入 Tokeny 桌面端/侧栏预览或分栏容器设计，即使外层浏览器宽 1920px， 只要当前容器只有 460px 宽，也能精准识别为 `compact`。
 - `useEscapeStack(active: boolean, onEscape: () => void, priority?: number): void` (`src/lib/useEscapeStack.ts`) — Coordinates Escape-key handling across nested modals, drawers, popovers, and context menus. Higher priority (or later registration at equal priority) consumes Escape first so inner menus close without dismissing outer dialogs.
+- `usePersistedTheme(storageKey?: string, initialOverrides?: Partial<ThemeConfig> | undefined): { config: ThemeConfig; setConfig: Dispatch<SetStateAction<ThemeConfig>>; updateConfig: (patch: Partial<...>) => void; applyPreset: (presetId: ThemePresetKey) => void; resetConfig: () => void; }` (`src/lib/themeSystem.ts`)
 - `useToast(): ToastContextValue` (`src/components/Overlay.tsx`)
 - `useTokenyTheme(): ThemeContextValue` (`src/components/ThemeProvider.tsx`)
 - `useWheelZoom(containerRef: RefObject<HTMLElement | null>, setZoom: Dispatch<SetStateAction<number>>, options?: { min?: number | undefined; max?: number | undefined; enabled?: boolean | undefined; }): void` (`src/components/EditorPrimitives.tsx`)
@@ -1706,21 +1801,41 @@
 - `classifyWidth(width: number, breakpoints?: WindowBreakpoints | undefined): WindowWidthClass` (`src/lib/useWindowSizeClass.ts`)
 - `cn(...inputs: ClassValue[]): string` (`src/lib/cn.ts`)
 - `copyTextToClipboard(text: string): Promise<boolean>` (`src/lib/webPlatform.ts`)
+- `downloadThemeFile(content: string, filename: string, mimeType?: string): void` (`src/lib/themeSystem.ts`)
 - `formatDisplayDate(iso: string | null | undefined): string` (`src/components/Calendar.tsx`)
 - `formatDisplayEmail(email?: string | null | undefined, fallback?: string): string` (`src/components/TokenyShell.tsx`)
 - `formatIsoDate(date: Date): string` (`src/components/Calendar.tsx`)
+- `formatThemeCss(config: Partial<ThemeConfig>, meta?: ThemeExportMeta | undefined): string` (`src/lib/themeSystem.ts`)
+- `formatThemeJson(config: Partial<ThemeConfig>, meta?: ThemeExportMeta | undefined): string` (`src/lib/themeSystem.ts`)
+- `formatThemeTs(config: Partial<ThemeConfig>, meta?: ThemeExportMeta | undefined): string` (`src/lib/themeSystem.ts`)
 - `formatTokenyCredits(points: number | null | undefined, pointsPerCredit?: number | undefined): string` (`src/components/TokenyShell.tsx`)
+- `generateBrandPaletteFromHex(hex: string): GeneratedBrandPalette | null` (`src/lib/themeSystem.ts`)
+- `getContrastRatio(fgTriplet: string, bgTriplet: string): number` (`src/lib/themeSystem.ts`)
+- `hexToRgbTriplet(hex: string): string | null` (`src/lib/themeSystem.ts`)
 - `isImeComposing(event: { isComposing?: boolean | undefined; keyCode?: number | undefined; nativeEvent?: KeyboardEvent | undefined; }): boolean` (`src/lib/webPlatform.ts`)
 - `parseAiBlocks(input: unknown): AiBlockNode[]` (`src/components/AiBlockRenderer.tsx`)
 - `parseFlexibleDate(raw: string): string | null` (`src/components/Calendar.tsx`)
+- `parseThemeConfigFile(raw: string): { ok: true; config: ThemeConfig; name?: string | undefined; } | { ok: false; error: string; }` (`src/lib/themeSystem.ts`)
+- `resolveThemeCssVars(config: Partial<ThemeConfig>, resolvedMode: "light" | "dark", brandTokensOverride?: Partial<BrandTokens> | undefined): Record<...>` (`src/lib/themeSystem.ts`)
+- `rgbTripletToHex(triplet: string): string` (`src/lib/themeSystem.ts`)
+- `slugifyThemeFilename(name?: string | undefined): string` (`src/lib/themeSystem.ts`)
 - `stepZoom(current: number, dir: 1 | -1, steps?: number[]): number` (`src/components/EditorPrimitives.tsx`)
 - `watchTokenyClientLaunch(onMissing: () => void, windowMs?: number): () => void` (`src/components/TokenyConnect.tsx`)
 - `AI_BLOCK_CATALOG_SCHEMA` (`src/components/AiBlockRenderer.tsx`)
 - `BRAND_PRESETS` (`src/lib/types.ts`)
 - `CONTROL_HEIGHT` (`src/lib/types.ts`)
+- `DEFAULT_AI_DOCK_WIDTH` (`src/components/AiAssistantShell.tsx`)
 - `DEFAULT_POINTS_PER_CREDIT` (`src/components/TokenyShell.tsx`)
+- `DEFAULT_THEME_CONFIG` (`src/lib/themeSystem.ts`)
 - `DEFAULT_ZOOM_PRESETS` (`src/components/EditorPrimitives.tsx`)
 - `DEFAULT_ZOOM_STEPS` (`src/components/EditorPrimitives.tsx`)
+- `DENSITY_PRESETS` (`src/lib/themeSystem.ts`)
+- `FONT_PRESETS` (`src/lib/themeSystem.ts`)
+- `MAX_AI_DOCK_WIDTH` (`src/components/AiAssistantShell.tsx`)
+- `MIN_AI_DOCK_WIDTH` (`src/components/AiAssistantShell.tsx`)
+- `RADIUS_PRESETS` (`src/lib/themeSystem.ts`)
+- `SURFACE_PRESETS` (`src/lib/themeSystem.ts`)
+- `THEME_PRESETS` (`src/lib/themeSystem.ts`)
 - `TOKENY_CONNECTORS` (`src/components/TokenyConnect.tsx`)
 - `TOKENY_DOWNLOAD_URL` (`src/components/TokenyConnect.tsx`)
 - `TOKENY_ECOSYSTEM_APPS` (`src/components/TokenyShell.tsx`)
@@ -1746,62 +1861,77 @@
 
 ## Semantic CSS Tokens (`src/tokens.css`)
 ### Light Theme (`:root`, `[data-theme="light"]`)
-- `--tkui-brand: 79 70 229`
-- `--tkui-brand-hover: 67 56 202`
-- `--tkui-brand-deep: 55 48 163`
-- `--tkui-brand-soft: 238 242 255`
-- `--tkui-brand-border: 199 210 254`
-- `--tkui-brand-text: 67 56 202`
+- `--tkui-brand: 22 93 255`
+- `--tkui-brand-hover: 64 128 255`
+- `--tkui-brand-deep: 14 66 210`
+- `--tkui-brand-soft: 232 243 255`
+- `--tkui-brand-border: 190 218 255`
+- `--tkui-brand-text: 22 93 255`
 - `--tkui-brand-fg: 255 255 255`
-- `--tkui-canvas: 246 246 243`
+- `--tkui-canvas: 255 255 255`
 - `--tkui-surface: 255 255 255`
 - `--tkui-elevated: 255 255 255`
-- `--tkui-subtle: 249 249 247`
-- `--tkui-muted: 241 242 246`
-- `--tkui-border: 226 228 233`
-- `--tkui-border-strong: 200 205 216`
-- `--tkui-fg: 15 20 32`
-- `--tkui-fg-secondary: 52 62 82`
-- `--tkui-fg-muted: 102 112 133`
-- `--tkui-fg-dim: 148 158 175`
-- `--tkui-scrollbar-thumb: rgb(130 140 156)`
-- `--tkui-scrollbar-thumb-hover: rgb(96 107 126)`
+- `--tkui-subtle: 247 248 250`
+- `--tkui-muted: 242 243 245`
+- `--tkui-border: 229 230 235`
+- `--tkui-border-strong: 201 205 212`
+- `--tkui-fg: 29 33 41`
+- `--tkui-fg-secondary: 78 89 105`
+- `--tkui-fg-muted: 134 144 156`
+- `--tkui-fg-dim: 169 174 184`
+- `--tkui-scrollbar-thumb: rgb(169 174 184)`
+- `--tkui-scrollbar-thumb-hover: rgb(134 144 156)`
 - `--tkui-scrollbar-track: transparent`
 - `--tkui-shadow-xs: none`
-- `--tkui-shadow-sm: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)`
-- `--tkui-shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05)`
-- `--tkui-shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.22), 0 6px 16px -4px rgba(15, 23, 42, 0.08)`
+- `--tkui-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)`
+- `--tkui-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04)`
+- `--tkui-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06)`
 - `--tkui-shadow-brand: none`
 - `--tkui-shadow-brand-hover: none`
 - `--tkui-shadow-bevel: none`
 - `--tkui-shadow-inset: none`
+- `--tkui-shadow-card: none`
+- `--tkui-radius-xs: 2px`
+- `--tkui-radius-sm: 2px`
+- `--tkui-radius-md: 4px`
+- `--tkui-radius-lg: 6px`
+- `--tkui-radius-xl: 8px`
+- `--tkui-control-h-sm: 28px`
+- `--tkui-control-h-md: 32px`
+- `--tkui-control-h-lg: 36px`
+- `--tkui-pad-card: 16px`
+- `--tkui-pad-panel: 20px`
+- `--tkui-gap-section: 16px`
+- `--tkui-gap-inline: 8px`
+- `--tkui-font-sans: Inter, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
 ### Dark Theme (`.dark`, `[data-theme="dark"]`)
-- `--tkui-brand: 99 102 241`
-- `--tkui-brand-hover: 120 126 248`
-- `--tkui-brand-deep: 79 70 229`
-- `--tkui-brand-soft: 36 43 92`
-- `--tkui-brand-border: 76 88 172`
-- `--tkui-brand-text: 165 180 252`
+- `--tkui-brand: 60 126 255`
+- `--tkui-brand-hover: 106 161 255`
+- `--tkui-brand-deep: 48 111 232`
+- `--tkui-brand-soft: 28 40 66`
+- `--tkui-brand-border: 52 84 148`
+- `--tkui-brand-text: 106 161 255`
 - `--tkui-brand-fg: 255 255 255`
-- `--tkui-canvas: 10 12 18`
-- `--tkui-surface: 18 22 33`
-- `--tkui-subtle: 26 32 46`
-- `--tkui-elevated: 30 37 54`
-- `--tkui-muted: 40 49 71`
-- `--tkui-border: 48 59 84`
-- `--tkui-border-strong: 72 87 120`
-- `--tkui-fg: 244 246 251`
-- `--tkui-fg-secondary: 203 213 229`
-- `--tkui-fg-muted: 148 163 188`
-- `--tkui-fg-dim: 112 126 154`
-- `--tkui-scrollbar-thumb: rgb(124 140 168)`
-- `--tkui-scrollbar-thumb-hover: rgb(162 178 206)`
+- `--tkui-canvas: 23 23 26`
+- `--tkui-surface: 35 35 36`
+- `--tkui-subtle: 42 42 43`
+- `--tkui-elevated: 55 55 57`
+- `--tkui-muted: 46 46 48`
+- `--tkui-border: 51 51 53`
+- `--tkui-border-strong: 72 72 73`
+- `--tkui-fg: 242 243 245`
+- `--tkui-fg-secondary: 197 197 199`
+- `--tkui-fg-muted: 146 146 149`
+- `--tkui-fg-dim: 112 112 116`
+- `--tkui-scrollbar-thumb: rgb(88 88 92)`
+- `--tkui-scrollbar-thumb-hover: rgb(128 128 134)`
 - `--tkui-scrollbar-track: transparent`
 - `--tkui-shadow-xs: none`
-- `--tkui-shadow-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.35)`
-- `--tkui-shadow-md: 0 12px 32px -6px rgba(0, 0, 0, 0.52)`
-- `--tkui-shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.68)`
+- `--tkui-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32)`
+- `--tkui-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45)`
+- `--tkui-shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.62)`
 - `--tkui-shadow-brand: none`
 - `--tkui-shadow-brand-hover: none`
 - `--tkui-shadow-bevel: none`
 - `--tkui-shadow-inset: none`
+- `--tkui-shadow-card: none`

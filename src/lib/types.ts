@@ -22,7 +22,24 @@ export interface BrandTokens {
   };
 }
 
-export const BRAND_PRESETS: Record<'indigo' | 'amber' | 'teal' | 'violet' | 'rose', BrandTokens> = {
+export const BRAND_PRESETS: Record<'blue' | 'indigo' | 'amber' | 'teal' | 'violet' | 'rose', BrandTokens> = {
+  blue: {
+    label: '极简科技蓝',
+    brand: '22 93 255',
+    brandHover: '64 128 255',
+    brandDeep: '14 66 210',
+    brandSoft: '232 243 255',
+    brandBorder: '190 218 255',
+    brandText: '22 93 255',
+    dark: {
+      brand: '60 126 255',
+      brandHover: '106 161 255',
+      brandDeep: '48 111 232',
+      brandSoft: '28 40 66',
+      brandBorder: '52 84 148',
+      brandText: '106 161 255',
+    },
+  },
   indigo: {
     label: '电弧靛蓝',
     brand: '79 70 229',
@@ -111,7 +128,7 @@ export const BRAND_PRESETS: Record<'indigo' | 'amber' | 'teal' | 'violet' | 'ros
 };
 
 export const CONTROL_HEIGHT: Record<Size, string> = {
-  sm: 'h-8 text-xs',
-  md: 'h-9 text-[13px]',
-  lg: 'h-[42px] text-sm',
+  sm: 'h-tk-sm text-xs',
+  md: 'h-tk-md text-[13px]',
+  lg: 'h-tk-lg text-sm',
 };

@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import {
+  Activity,
   AlertCircle,
   Bell,
+  Building2,
   Check,
+  ClipboardList,
   Copy,
   Database,
   Download,
   FileText,
   FolderKanban,
+  Globe,
+  Kanban,
   Layers,
   MoreHorizontal,
   Play,
@@ -16,11 +21,20 @@ import {
   Search,
   Settings2,
   Share2,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Table2,
   Trash2,
   WandSparkles,
 } from 'lucide-react';
+import { AdminIntegrationScene } from './scenes/AdminScene';
+import { ComplexFormIntegrationScene } from './scenes/ComplexFormScene';
+import { WebsiteIntegrationScene } from './scenes/WebsiteScene';
+import {
+  AnalyticsObservabilityScene,
+  KanbanWorkspaceScene,
+} from './scenes/WorkspaceExtrasScenes';
 import {
   AiImagePanel,
   AiPanel,
@@ -1228,45 +1242,112 @@ function StressMatrixScene() {
 }
 
 /* ============================================================================
- * 集成测试总入口页
+ * 集成场景画廊总入口页（8 大真实系统场景，全维度联动主题编辑器与明暗模式）
  * ============================================================================ */
+
+type SceneKey =
+  | 'website'
+  | 'admin'
+  | 'complex-form'
+  | 'editor'
+  | 'kanban'
+  | 'analytics'
+  | 'console'
+  | 'qa';
+
+const SCENE_CATALOG: Array<{
+  id: SceneKey;
+  label: string;
+  tagline: string;
+  icon: typeof Globe;
+}> = [
+  { id: 'website', label: '前端官网', tagline: 'SaaS 营销门户 · Hero / 能力标签 / 价格套餐 / FAQ / 页脚', icon: Globe },
+  { id: 'admin', label: '后台管理', tagline: '企业管理控制台 · 折叠侧栏 / 仪表盘 / RBAC 权限 / 订单 / 审计', icon: Building2 },
+  { id: 'complex-form', label: '复杂表单', tagline: '4 步企业编排向导 · 动态增删规则数组 / 校验 / 实时费用估算', icon: ClipboardList },
+  { id: 'editor', label: 'AI 编辑器', tagline: '画布工作台 · EditorShell / 分栏 / 图层树 / 双模 AI 助手', icon: Sparkles },
+  { id: 'kanban', label: '协作看板', tagline: '敏捷研发与模板库 · 跨列拖拽 Kanban / 模板画廊 / 任务抽屉', icon: Kanban },
+  { id: 'analytics', label: '数据监控', tagline: 'BI 与可观测大屏 · 吞吐延迟图 / 环形健康度 / 实时告警处置', icon: Activity },
+  { id: 'console', label: '高密度表格', tagline: '项目控制台 · 多选筛选 / 可展开汇总表格 / 嵌套浮层弹窗', icon: Table2 },
+  { id: 'qa', label: '对齐与压测', tagline: '像素级多控件基线对齐矩阵与受限容器 Portal 零裁切验证', icon: ShieldCheck },
+];
+
 export function IntegrationScenesPage() {
-  const [activeScene, setActiveScene] = useState<'console' | 'editor' | 'forms' | 'stress'>('console');
+  const [activeScene, setActiveScene] = useState<SceneKey>('website');
+  const [qaTab, setQaTab] = useState<'forms' | 'stress'>('forms');
+  const currentMeta = SCENE_CATALOG.find((s) => s.id === activeScene) ?? SCENE_CATALOG[0];
 
   return (
-    <div className="mx-auto max-w-[1260px] space-y-6">
-      <div className="tk-surface tk-brand-glow relative overflow-hidden rounded-3xl p-6 sm:p-7">
-        <div className="tk-dot-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="mx-auto max-w-[1400px] space-y-6">
+      {/* Clean Arco-Caliber Scene Gallery Header */}
+      <div className="space-y-4 border-b border-line pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-border/80 bg-brand-soft/80 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-brand-text dark:border-brand/40 dark:bg-brand/20">
-              INTEGRATION LAB · 4 REAL-WORLD SCENES
-            </div>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-fg sm:text-[28px]">
-              集成测试场景实验室
+            <h1 className="text-[24px] font-semibold tracking-tight text-fg">
+              集成场景画廊
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-fg-secondary sm:text-[13px]">
-              将全套组件按真实业务高密度组合在一起，搭配顶栏 <strong>SM/MD/LG 尺寸</strong>、<strong>5 套品牌色</strong> 与 <strong>黑白主题</strong> 实时压测对齐、裁切、溢出与对比度。
+            <p className="mt-1 text-[13px] text-fg-secondary">
+              覆盖品牌官网、企业后台、复杂多步表单、AI 编辑器、敏捷看板与监控大屏 8 大典型系统，全部实时响应浅/深主题与「主题编辑器」配置。
             </p>
           </div>
+          <span className="rounded-md bg-subtle px-2.5 py-1 text-xs text-fg-muted">
+            {currentMeta.tagline}
+          </span>
+        </div>
 
-          <Segmented
-            value={activeScene}
-            onValueChange={(v) => setActiveScene(v as typeof activeScene)}
-            options={[
-              { value: 'console', label: 'A. 项目控制台' },
-              { value: 'editor', label: 'B. 编辑器 + AI' },
-              { value: 'forms', label: 'C. 表单对齐压测' },
-              { value: 'stress', label: 'D. 溢出与浮层' },
-            ]}
-          />
+        {/* Clean Multi-System Scene Switcher */}
+        <div
+          role="tablist"
+          aria-label="集成场景切换"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {SCENE_CATALOG.map((scene) => {
+            const Icon = scene.icon;
+            const active = activeScene === scene.id;
+            return (
+              <button
+                key={scene.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`scene-tab-${scene.id}`}
+                onClick={() => setActiveScene(scene.id)}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] transition-colors ${
+                  active
+                    ? 'bg-brand text-brand-foreground font-medium'
+                    : 'bg-subtle text-fg-secondary hover:bg-muted hover:text-fg font-normal'
+                }`}
+              >
+                <Icon size={14} className="shrink-0" />
+                <span>{scene.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {activeScene === 'console' && <ConsoleIntegrationScene />}
+      {activeScene === 'website' && <WebsiteIntegrationScene />}
+      {activeScene === 'admin' && <AdminIntegrationScene />}
+      {activeScene === 'complex-form' && <ComplexFormIntegrationScene />}
       {activeScene === 'editor' && <StudioEditorScene />}
-      {activeScene === 'forms' && <FormAlignmentScene />}
-      {activeScene === 'stress' && <StressMatrixScene />}
+      {activeScene === 'kanban' && <KanbanWorkspaceScene />}
+      {activeScene === 'analytics' && <AnalyticsObservabilityScene />}
+      {activeScene === 'console' && <ConsoleIntegrationScene />}
+      {activeScene === 'qa' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <Segmented
+              size="sm"
+              value={qaTab}
+              onValueChange={(v) => setQaTab(v as 'forms' | 'stress')}
+              options={[
+                { value: 'forms', label: '多控件基线对齐矩阵' },
+                { value: 'stress', label: '溢出与 Portal 边界压测' },
+              ]}
+            />
+          </div>
+          {qaTab === 'forms' ? <FormAlignmentScene /> : <StressMatrixScene />}
+        </div>
+      )}
     </div>
   );
 }

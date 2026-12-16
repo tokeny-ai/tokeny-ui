@@ -33,8 +33,8 @@ export function TokenyLogoMark({ size = 28, className }: { size?: number; classN
     >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#7c6cff" />
-          <stop offset="1" stopColor="#4338ca" />
+          <stop offset="0" style={{ stopColor: 'rgb(var(--tkui-brand))' }} />
+          <stop offset="1" style={{ stopColor: 'rgb(var(--tkui-brand-deep))' }} />
         </linearGradient>
       </defs>
       <rect width="128" height="128" rx="30" fill={`url(#${gradId})`} />
@@ -84,11 +84,12 @@ export interface TokenyAppItem {
 }
 
 export const TOKENY_ECOSYSTEM_APPS: TokenyAppItem[] = [
-  { id: 'lumagrid', name: '光格', nameEn: 'LumaGrid', description: 'AI 视觉工作流与高清图像修图台', href: 'https://luma.tokeny-ai.com' },
-  { id: 'inkgrid', name: '墨格', nameEn: 'InkGrid', description: '专业打印报表与可视化模板设计器', href: 'https://ink.tokeny-ai.com' },
-  { id: 'phasegrid', name: '序格', nameEn: 'PhaseGrid', description: '甘特图排期与 AI 项目进度管家', href: 'https://phase.tokeny-ai.com' },
-  { id: 'diagramforge', name: '绘界', nameEn: 'DiagramForge', description: '架构图、思维导图与可视化协作画布', href: 'https://diagram.tokeny-ai.com' },
-  { id: 'taskgrid', name: '任务格', nameEn: 'TaskGrid', description: '多视图敏捷任务、看板与团队协同', href: 'https://task.tokeny-ai.com' },
+  { id: 'lumagrid', name: '光格', nameEn: 'LumaGrid', description: 'AI 视觉工作流与高清图像修图台', href: 'https://lumagrid.tokeny-ai.com' },
+  { id: 'inkgrid', name: '墨格', nameEn: 'InkGrid', description: '专业打印报表与可视化模板设计器', href: 'https://inkgrid.tokeny-ai.com' },
+  { id: 'phasegrid', name: '序格', nameEn: 'PhaseGrid', description: '甘特图排期与 AI 项目进度管家', href: 'https://phasegrid.tokeny-ai.com' },
+  { id: 'diagramforge', name: '绘界', nameEn: 'DiagramForge', description: '架构图、思维导图与可视化协作画布', href: 'https://diagramforge.tokeny-ai.com' },
+  { id: 'taskgrid', name: '事格', nameEn: 'TaskGrid', description: '多视图敏捷任务、看板与团队协同', href: 'https://taskgrid.tokeny-ai.com' },
+  { id: 'tomegrid', name: '典格', nameEn: 'TomeGrid', description: '实时协同知识库、脱敏对外交付门户与 AI 文档中心', href: 'https://tomegrid.tokeny-ai.com' },
 ];
 
 export function AppSwitcher({

@@ -76,15 +76,15 @@ export interface SelectProps {
 
 const TRIGGER_SIZES: Record<'xs' | Size, string> = {
   xs: 'min-h-[26px] px-2 text-[11px] rounded-md',
-  sm: 'min-h-8 px-2.5 text-xs rounded-lg',
-  md: 'min-h-9 px-3 text-[13px] rounded-[9px]',
-  lg: 'min-h-[42px] px-3.5 text-sm rounded-[11px]',
+  sm: 'min-h-tk-sm px-2.5 text-xs rounded-lg',
+  md: 'min-h-tk-md px-3 text-[13px] rounded-lg',
+  lg: 'min-h-tk-lg px-3.5 text-sm rounded-lg',
 };
 
 const TRIGGER_VARIANTS: Record<'default' | 'ghost' | 'pill', string> = {
-  default: 'border bg-surface shadow-tk-inset',
-  ghost: 'border border-transparent bg-transparent shadow-none hover:bg-subtle',
-  pill: 'border bg-surface rounded-full shadow-tk-inset',
+  default: 'border border-transparent bg-muted hover:bg-line/70 dark:hover:bg-line-strong/45',
+  ghost: 'border border-transparent bg-transparent hover:bg-muted',
+  pill: 'border border-transparent bg-muted rounded-full hover:bg-line/70 dark:hover:bg-line-strong/45',
 };
 
 /**
@@ -407,12 +407,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           TRIGGER_SIZES[resolvedSize],
           TRIGGER_VARIANTS[variant],
           error
-            ? 'border-red-400 focus-within:border-red-500 focus-within:ring-[3px] focus-within:ring-red-500/18'
+            ? 'border-transparent bg-red-500/10 focus-within:border-red-500 focus-within:bg-surface dark:focus-within:bg-canvas'
             : open
-              ? 'border-brand ring-[3px] ring-brand/15'
+              ? 'border-brand bg-surface dark:bg-canvas'
               : variant === 'ghost'
-                ? 'focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15'
-                : 'border-line-strong hover:border-fg-dim focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15',
+                ? 'focus-within:border-brand'
+                : 'focus-within:border-brand focus-within:bg-surface dark:focus-within:bg-canvas',
           disabled && 'cursor-not-allowed bg-muted/65 opacity-60',
           className,
         )}

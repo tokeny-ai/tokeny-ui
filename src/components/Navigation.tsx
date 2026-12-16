@@ -37,21 +37,21 @@ export interface TabsProps {
 }
 
 const TAB_LINE_SIZES: Record<Size, string> = {
-  sm: 'h-8 px-2.5 text-xs',
-  md: 'h-9 px-3.5 text-[13px]',
-  lg: 'h-[42px] px-4 text-sm',
+  sm: 'h-tk-sm px-2.5 text-xs',
+  md: 'h-tk-md px-3.5 text-[13px]',
+  lg: 'h-tk-lg px-4 text-sm',
 };
 
 const TAB_PILL_SIZES: Record<Size, string> = {
-  sm: 'h-6 px-2.5 text-xs',
-  md: 'h-7 px-3 text-[13px]',
-  lg: 'h-[34px] px-4 text-sm',
+  sm: 'h-[calc(var(--tkui-control-h-sm)-8px)] px-2.5 text-xs',
+  md: 'h-[calc(var(--tkui-control-h-md)-8px)] px-3 text-[13px]',
+  lg: 'h-[calc(var(--tkui-control-h-lg)-8px)] px-4 text-sm',
 };
 
 const TAB_PILL_TRACK: Record<Size, string> = {
-  sm: 'h-8 rounded-lg p-[3px]',
-  md: 'h-9 rounded-[10px] p-[3px]',
-  lg: 'h-[42px] rounded-xl p-[3px]',
+  sm: 'h-tk-sm rounded-lg p-[3px]',
+  md: 'h-tk-md rounded-lg p-[3px]',
+  lg: 'h-tk-lg rounded-lg p-[3px]',
 };
 
 /**
@@ -148,7 +148,7 @@ export function Tabs({
           className={cn(
             'relative inline-flex max-w-full items-center overflow-x-auto overflow-y-hidden tk-scrollbar-none tk-scroll-fade-x',
             variant === 'line' && 'gap-1',
-            variant === 'pills' && cn('gap-0.5 border border-line bg-muted/90', TAB_PILL_TRACK[resolvedSize]),
+            variant === 'pills' && cn('gap-0.5 bg-muted', TAB_PILL_TRACK[resolvedSize]),
             variant === 'card' && 'gap-1 -mb-px',
           )}
         >
@@ -160,10 +160,7 @@ export function Tabs({
                 'pointer-events-none absolute left-0 transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
                 variant === 'line'
                   ? 'tk-tab-indicator bottom-0 h-[2px] rounded-full bg-brand'
-                  : cn(
-                      'tk-seg-thumb bottom-[3px] top-[3px] bg-surface',
-                      resolvedSize === 'sm' ? 'rounded-[6px]' : resolvedSize === 'lg' ? 'rounded-[9px]' : 'rounded-[7px]',
-                    ),
+                  : 'tk-seg-thumb bottom-[3px] top-[3px] rounded-md bg-surface dark:bg-elevated',
               )}
             />
           )}
@@ -174,11 +171,11 @@ export function Tabs({
             const isPrimitiveBadge =
               typeof item.badge === 'string' || typeof item.badge === 'number';
             const tabClassName = cn(
-              'relative z-10 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35',
+              'relative z-10 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35',
+              active ? 'font-medium' : 'font-normal',
               'disabled:cursor-not-allowed disabled:opacity-45',
               variant === 'pills' ? TAB_PILL_SIZES[resolvedSize] : TAB_LINE_SIZES[resolvedSize],
-              variant === 'pills' &&
-                (resolvedSize === 'sm' ? 'rounded-[6px]' : resolvedSize === 'lg' ? 'rounded-[9px]' : 'rounded-[7px]'),
+              variant === 'pills' && 'rounded-md',
               variant === 'card' &&
                 cn(
                   'rounded-t-lg border border-b-0',
@@ -330,15 +327,15 @@ export interface SegmentedProps {
 }
 
 const SEG_TRACK: Record<Size, string> = {
-  sm: 'h-8 rounded-lg p-[3px]',
-  md: 'h-9 rounded-[10px] p-[3px]',
-  lg: 'h-[42px] rounded-xl p-[3px]',
+  sm: 'h-tk-sm rounded-lg p-[3px]',
+  md: 'h-tk-md rounded-lg p-[3px]',
+  lg: 'h-tk-lg rounded-lg p-[3px]',
 };
 
 const SEG_SIZES: Record<Size, string> = {
-  sm: 'h-6 px-2.5 text-xs rounded-[6px]',
-  md: 'h-7 px-3 text-[13px] rounded-[7px]',
-  lg: 'h-[34px] px-4 text-sm rounded-[9px]',
+  sm: 'h-[calc(var(--tkui-control-h-sm)-8px)] px-2.5 text-xs rounded-md',
+  md: 'h-[calc(var(--tkui-control-h-md)-8px)] px-3 text-[13px] rounded-md',
+  lg: 'h-[calc(var(--tkui-control-h-lg)-8px)] px-4 text-sm rounded-md',
 };
 
 export function Segmented({
@@ -417,7 +414,7 @@ export function Segmented({
         });
       }}
       className={cn(
-        'relative inline-flex items-center overflow-hidden border border-line bg-muted/90',
+        'relative inline-flex items-center overflow-hidden bg-muted',
         SEG_TRACK[resolvedSize],
         block && 'flex w-full',
         className,
@@ -427,10 +424,7 @@ export function Segmented({
         <span
           aria-hidden="true"
           style={{ transform: `translateX(${thumb.left - 3}px)`, width: thumb.width }}
-          className={cn(
-            'tk-seg-thumb pointer-events-none absolute bottom-[3px] left-[3px] top-[3px] bg-surface transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
-            resolvedSize === 'sm' ? 'rounded-[6px]' : resolvedSize === 'lg' ? 'rounded-[9px]' : 'rounded-[7px]',
-          )}
+          className="tk-seg-thumb pointer-events-none absolute bottom-[3px] left-[3px] top-[3px] rounded-md bg-surface transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-elevated"
         />
       )}
       {options.map((opt) => {
@@ -454,11 +448,11 @@ export function Segmented({
             disabled={opt.disabled}
             onClick={() => choose(opt.value)}
             className={cn(
-              'relative z-10 inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
+              'relative z-10 inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
               SEG_SIZES[resolvedSize],
               iconOnly && '!px-2',
               block && 'flex-1',
-              isCurrent ? 'text-fg' : 'text-fg-muted hover:text-fg',
+              isCurrent ? 'font-medium text-fg' : 'font-normal text-fg-muted hover:text-fg',
               opt.disabled && 'cursor-not-allowed opacity-45',
             )}
           >

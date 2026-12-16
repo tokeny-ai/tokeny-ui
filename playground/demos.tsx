@@ -98,9 +98,10 @@ import {
   type Tone,
 } from '../src';
 
+import { AiPanelShowcase } from './aiPanelDemo';
 import { EcosystemDemoSection } from './ecosystemDemos';
 
-/* ---------- Shared AntD-style DemoBox ---------- */
+/* ---------- Clean Arco-style DemoBox ---------- */
 export function DemoBox({
   title,
   description,
@@ -124,42 +125,53 @@ export function DemoBox({
   };
 
   return (
-    <div
-      className={`tk-surface flex flex-col overflow-hidden rounded-xl transition-colors ${
-        fullWidth ? 'lg:col-span-2' : ''
-      }`}
+    <section
+      className={`flex flex-col ${fullWidth ? 'lg:col-span-2' : ''}`}
     >
-      <div className="p-6">{children}</div>
-      <div className="border-t border-line bg-subtle/40 px-5 py-3.5 dark:bg-canvas/45">
-        <div className="text-[13px] font-bold text-fg">{title}</div>
-        {description && <p className="mt-1 text-xs leading-relaxed text-fg-muted">{description}</p>}
+      <div className="mb-3">
+        <h3 className="text-[15px] font-medium text-fg">{title}</h3>
+        {description && (
+          <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">{description}</p>
+        )}
       </div>
-      <div className="flex items-center justify-end gap-1 border-t border-dashed border-line bg-subtle/40 px-3 py-1.5 text-fg-muted dark:bg-canvas/45">
+
+      <div className="tk-surface rounded-lg p-6 transition-colors sm:p-7">
+        {children}
+      </div>
+
+      <div className="mt-2.5 flex items-center justify-end gap-1.5 text-fg-muted">
         <button
           type="button"
+          title={copied ? '已复制代码' : '复制代码'}
+          aria-label={copied ? '已复制代码' : '复制代码'}
           onClick={copy}
-          className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition hover:bg-muted hover:text-fg"
+          className="inline-flex h-7 items-center gap-1 rounded-full bg-muted/80 px-2.5 text-[11.5px] font-normal text-fg-secondary transition-colors hover:bg-muted hover:text-fg"
         >
           {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
-          <span>{copied ? '已复制' : '复制代码'}</span>
+          <span>{copied ? '已复制' : '复制'}</span>
         </button>
         <button
           type="button"
+          title={showCode ? '收起代码' : '查看代码'}
+          aria-label={showCode ? '收起代码' : '查看代码'}
           onClick={() => setShowCode((s) => !s)}
-          className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition hover:bg-muted hover:text-fg ${
-            showCode ? 'bg-brand-soft/80 text-brand-text dark:bg-brand/20' : ''
+          className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-normal transition-colors ${
+            showCode
+              ? 'bg-brand-soft text-brand-text'
+              : 'bg-muted/80 text-fg-secondary hover:bg-muted hover:text-fg'
           }`}
         >
           <Code2 size={12} />
-          <span>{showCode ? '收起代码' : '查看代码'}</span>
+          <span>{showCode ? '收起' : '代码'}</span>
         </button>
       </div>
+
       {showCode && (
-        <pre className="overflow-x-auto border-t border-line bg-subtle p-4 font-mono text-xs leading-relaxed text-fg-secondary tk-scrollbar">
+        <pre className="mt-2.5 overflow-x-auto rounded-lg border border-line bg-subtle p-4 font-mono text-xs leading-relaxed text-fg-secondary tk-scrollbar">
           <code>{code}</code>
         </pre>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -375,21 +387,25 @@ export function ComponentDetailDemos({ id }: { id: string }) {
 
           <DemoBox
             title="三档尺寸与图标按钮"
-            description="严格对应 32px (sm) / 36px (md) / 42px (lg)，支持加载态。"
-            code={`<Button variant="primary" size="sm">SM 32px</Button>
-<Button variant="primary" size="md">MD 36px</Button>
-<Button variant="primary" size="lg">LG 42px</Button>
+            description="默认标准密度对应 28px (sm) / 32px (md) / 36px (lg)，随主题边距密度实时联动。"
+            code={`<Button variant="primary" size="sm">SM 28px</Button>
+<Button variant="primary" size="md">MD 32px</Button>
+<Button variant="primary" size="lg">LG 36px</Button>
 <Button variant="primary" loading>处理中</Button>
 <IconButton label="设置" variant="secondary"><Settings2 size={15} /></IconButton>`}
           >
             <div className="flex flex-wrap items-center gap-2.5">
-              <Button variant="primary" size="sm">SM 32px</Button>
-              <Button variant="primary" size="md">MD 36px</Button>
-              <Button variant="primary" size="lg">LG 42px</Button>
+              <Button variant="primary" size="sm">SM 28px</Button>
+              <Button variant="primary" size="md">MD 32px</Button>
+              <Button variant="primary" size="lg">LG 36px</Button>
               <Button variant="primary" loading>处理中</Button>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-line pt-4">
               <IconButton label="设置" variant="secondary" size="sm"><Settings2 size={14} /></IconButton>
               <IconButton label="分享" variant="secondary" size="md"><Share2 size={15} /></IconButton>
               <IconButton label="下载" variant="secondary" size="lg"><Download size={16} /></IconButton>
+              <IconButton label="新建" variant="primary" size="md"><Plus size={15} /></IconButton>
+              <IconButton label="删除" variant="ghost" size="md"><Trash2 size={15} /></IconButton>
             </div>
           </DemoBox>
         </div>
@@ -1347,7 +1363,14 @@ toast.push({ tone: 'success', title: '保存成功', description: '已同步云�
                     contextItems={[{ label: '当前画布', value: '微服务架构总览' }]}
                     messages={aiMsgs}
                     prompts={['优化节点自动布局', '补齐网关容灾链路']}
-                    onSend={(t) => toast.push({ title: `AI 收到：${t}` })}
+                    onSend={(t) => {
+                      setAiMsgs((prev) => [
+                        ...prev,
+                        { id: `ed-u-${Date.now()}`, role: 'user', timestamp: '刚刚', content: t },
+                        { id: `ed-a-${Date.now() + 1}`, role: 'assistant', timestamp: '刚刚', content: `已针对画布执行「${t}」。` },
+                      ]);
+                      toast.push({ title: `AI 收到：${t}` });
+                    }}
                   />
                 }
               >
@@ -1361,42 +1384,7 @@ toast.push({ tone: 'success', title: '保存成功', description: '已同步云�
       );
 
     case 'ai-panel':
-      return (
-        <div className="grid grid-cols-1 gap-5">
-          <DemoBox
-            fullWidth
-            title="Tokeny AI 对话助手面板（支持黑白双主题）"
-            description="集成上下文摘要、剩余积分、Portal 模型选择、工具执行步骤、引用定位、操作确认卡与快捷指令。"
-            code={`<AiPanel points={1280} contextItems={[...]} messages={messages} prompts={[...]} onSend={send} onConfirm={confirm} />`}
-          >
-            <div className="mx-auto h-[680px] max-w-md">
-              <AiPanel
-                points={1280}
-                contextItems={[
-                  { label: '当前工作区', value: '绘界 / Q4 发布计划' },
-                  { label: '选中对象', value: '12 个节点' },
-                ]}
-                messages={aiMsgs}
-                prompts={['帮我整理当前内容', '给出下一步建议', '检查有没有遗漏']}
-                onClear={() => setAiMsgs([])}
-                onSend={(text) =>
-                  setAiMsgs((prev) => [
-                    ...prev,
-                    { id: `u-${Date.now()}`, role: 'user', timestamp: '刚刚', content: text },
-                    { id: `a-${Date.now() + 1}`, role: 'assistant', timestamp: '刚刚', content: `已收到「${text}」，正在结合当前上下文生成建议。` },
-                  ])
-                }
-                onConfirm={(msg) => {
-                  setAiMsgs((prev) =>
-                    prev.map((m) => (m.id === msg.id && m.confirmation ? { ...m, confirmation: { ...m.confirmation, confirmed: true } } : m)),
-                  );
-                  toast.push({ tone: 'success', title: '操作已应用' });
-                }}
-              />
-            </div>
-          </DemoBox>
-        </div>
-      );
+      return <AiPanelShowcase />;
 
     case 'ai-image':
       return (

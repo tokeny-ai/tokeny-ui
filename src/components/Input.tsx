@@ -36,16 +36,16 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 const INPUT_BOX_SIZES: Record<Size, string> = {
-  sm: 'h-8 px-2.5 text-xs gap-1.5 rounded-lg',
-  md: 'h-9 px-3 text-[13px] gap-2 rounded-[9px]',
-  lg: 'h-[42px] px-3.5 text-sm gap-2 rounded-[11px]',
+  sm: 'h-tk-sm px-2.5 text-xs gap-1.5 rounded-lg',
+  md: 'h-tk-md px-3 text-[13px] gap-2 rounded-lg',
+  lg: 'h-tk-lg px-3.5 text-sm gap-2 rounded-lg',
 };
 
 const STATUS_RING: Record<InputStatus, string> = {
-  default: 'border-line-strong focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15',
-  error: 'border-red-400 focus-within:border-red-500 focus-within:ring-[3px] focus-within:ring-red-500/18 dark:border-red-500/70',
-  warning: 'border-amber-400 focus-within:border-amber-500 focus-within:ring-[3px] focus-within:ring-amber-500/18 dark:border-amber-500/70',
-  success: 'border-emerald-400 focus-within:border-emerald-500 focus-within:ring-[3px] focus-within:ring-emerald-500/18 dark:border-emerald-500/70',
+  default: 'border-transparent bg-muted hover:bg-line/70 focus-within:border-brand focus-within:bg-surface dark:bg-muted dark:hover:bg-line-strong/45 dark:focus-within:bg-canvas',
+  error: 'border-transparent bg-red-500/10 hover:bg-red-500/15 focus-within:border-red-500 focus-within:bg-surface dark:focus-within:bg-canvas',
+  warning: 'border-transparent bg-amber-500/10 hover:bg-amber-500/15 focus-within:border-amber-500 focus-within:bg-surface dark:focus-within:bg-canvas',
+  success: 'border-transparent bg-emerald-500/10 hover:bg-emerald-500/15 focus-within:border-emerald-500 focus-within:bg-surface dark:focus-within:bg-canvas',
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
@@ -92,18 +92,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const isPassword = type === 'password' || passwordToggle;
   const resolvedType = isPassword ? (revealPassword ? 'text' : 'password') : type;
 
-  const coreBox = (
-    <div
-      className={cn(
-        'flex w-full min-w-0 items-center border bg-surface shadow-tk-inset transition-all duration-150 dark:bg-canvas/70',
-        INPUT_BOX_SIZES[resolvedSize],
-        STATUS_RING[effectiveStatus],
-        addonBefore && 'rounded-l-none border-l-0',
-        addonAfter && 'rounded-r-none border-r-0',
-        disabled && 'cursor-not-allowed bg-muted/65 opacity-60',
-        className,
-      )}
-    >
+  const hasAddons = Boolean(addonBefore || addonAfter);
+
+  const inputBody = (
+    <>
       {leadingIcon && (
         <span className="inline-flex shrink-0 items-center justify-center text-fg-muted">
           {leadingIcon}
@@ -168,20 +160,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           {trailingIcon}
         </span>
       )}
-    </div>
+    </>
   );
 
-  const hasAddons = Boolean(addonBefore || addonAfter);
   const addonHeight =
     resolvedSize === 'sm'
-      ? 'h-8 text-xs px-2.5'
+      ? 'h-tk-sm text-xs'
       : resolvedSize === 'lg'
-        ? 'h-[42px] text-sm px-3.5'
-        : 'h-9 text-[13px] px-3';
-  const addonRadiusL =
-    resolvedSize === 'sm' ? 'rounded-l-lg' : resolvedSize === 'lg' ? 'rounded-l-[11px]' : 'rounded-l-[9px]';
-  const addonRadiusR =
-    resolvedSize === 'sm' ? 'rounded-r-lg' : resolvedSize === 'lg' ? 'rounded-r-[11px]' : 'rounded-r-[9px]';
+        ? 'h-tk-lg text-sm'
+        : 'h-tk-md text-[13px]';
+  const addonPad =
+    resolvedSize === 'sm' ? 'px-2.5' : resolvedSize === 'lg' ? 'px-3.5' : 'px-3';
 
   return (
     <FormField
@@ -194,25 +183,33 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       className={wrapperClassName}
     >
       {hasAddons ? (
-        <div className="flex w-full min-w-0 items-stretch">
+        <div
+          className={cn(
+            'flex w-full min-w-0 items-stretch overflow-hidden rounded-lg border transition-colors duration-150',
+            addonHeight,
+            STATUS_RING[effectiveStatus],
+            disabled && 'cursor-not-allowed opacity-60',
+            className,
+          )}
+        >
           {addonBefore && (
             <span
               className={cn(
-                'inline-flex shrink-0 items-center border border-line-strong bg-subtle font-medium text-fg-muted',
-                addonRadiusL,
-                addonHeight,
+                'inline-flex shrink-0 select-none items-center border-r border-line bg-subtle/80 font-normal text-fg-muted',
+                addonPad,
               )}
             >
               {addonBefore}
             </span>
           )}
-          {coreBox}
+          <div className={cn('flex min-w-0 flex-1 items-center gap-2', addonPad)}>
+            {inputBody}
+          </div>
           {addonAfter && (
             <span
               className={cn(
-                'inline-flex shrink-0 items-center border border-line-strong bg-subtle font-medium text-fg-muted',
-                addonRadiusR,
-                addonHeight,
+                'inline-flex shrink-0 select-none items-center border-l border-line bg-subtle/80 font-normal text-fg-muted',
+                addonPad,
               )}
             >
               {addonAfter}
@@ -220,7 +217,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           )}
         </div>
       ) : (
-        coreBox
+        <div
+          className={cn(
+            'flex w-full min-w-0 items-center border transition-colors duration-150',
+            INPUT_BOX_SIZES[resolvedSize],
+            STATUS_RING[effectiveStatus],
+            disabled && 'cursor-not-allowed bg-muted/65 opacity-60',
+            className,
+          )}
+        >
+          {inputBody}
+        </div>
       )}
     </FormField>
   );
@@ -241,8 +248,8 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 
 const TEXTAREA_SIZES: Record<Size, string> = {
   sm: 'px-2.5 py-2 text-xs rounded-lg',
-  md: 'px-3 py-2.5 text-[13px] rounded-[9px]',
-  lg: 'px-3.5 py-3 text-sm rounded-[11px]',
+  md: 'px-3 py-2.5 text-[13px] rounded-lg',
+  lg: 'px-3.5 py-3 text-sm rounded-lg',
 };
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
@@ -331,13 +338,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           }}
           style={{ ...autoSizeStyle, ...style }}
           className={cn(
-            'tk-scrollbar w-full resize-y border bg-surface text-fg shadow-tk-inset outline-none transition-all duration-150 placeholder:text-fg-dim dark:bg-canvas/70',
+            'tk-scrollbar w-full resize-y border text-fg outline-none transition-colors duration-150 placeholder:text-fg-dim',
             !(autoSize && minRows) && 'min-h-[82px]',
             autoSize && 'tk-field-autosize',
             TEXTAREA_SIZES[resolvedSize],
             error
-              ? 'border-red-400 focus:border-red-500 focus:ring-[3px] focus:ring-red-500/18'
-              : 'border-line-strong focus:border-brand focus:ring-[3px] focus:ring-brand/15',
+              ? 'border-transparent bg-red-500/10 hover:bg-red-500/15 focus:border-red-500 focus:bg-surface dark:focus:bg-canvas'
+              : 'border-transparent bg-muted hover:bg-line/70 focus:border-brand focus:bg-surface dark:bg-muted dark:hover:bg-line-strong/45 dark:focus:bg-canvas',
             showCount && 'pb-7',
             disabled && 'cursor-not-allowed bg-muted/65 opacity-60',
             className,
@@ -392,9 +399,9 @@ export interface NumberInputProps {
 }
 
 const NUMBER_SIZES: Record<Size, { box: string; btn: string; input: string }> = {
-  sm: { box: 'h-8 rounded-lg text-xs', btn: 'w-7', input: 'text-xs' },
-  md: { box: 'h-9 rounded-[9px] text-[13px]', btn: 'w-8', input: 'text-[13px]' },
-  lg: { box: 'h-[42px] rounded-[11px] text-sm', btn: 'w-9', input: 'text-sm' },
+  sm: { box: 'h-tk-sm rounded-lg text-xs', btn: 'w-7', input: 'text-xs' },
+  md: { box: 'h-tk-md rounded-lg text-[13px]', btn: 'w-8', input: 'text-[13px]' },
+  lg: { box: 'h-tk-lg rounded-lg text-sm', btn: 'w-9', input: 'text-sm' },
 };
 
 export function NumberInput({
@@ -433,11 +440,11 @@ export function NumberInput({
     <FormField label={label} htmlFor={id} hint={hint} error={error} className={className}>
       <div
         className={cn(
-          'inline-flex w-full items-center overflow-hidden border bg-surface shadow-tk-inset transition-all duration-150 dark:bg-canvas/70',
+          'inline-flex w-full items-center overflow-hidden border transition-colors duration-150',
           sz.box,
           error
-            ? 'border-red-400 focus-within:border-red-500 focus-within:ring-[3px] focus-within:ring-red-500/18'
-            : 'border-line-strong focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15',
+            ? 'border-transparent bg-red-500/10 focus-within:border-red-500 focus-within:bg-surface dark:focus-within:bg-canvas'
+            : 'border-transparent bg-muted hover:bg-line/70 focus-within:border-brand focus-within:bg-surface dark:bg-muted dark:hover:bg-line-strong/45 dark:focus-within:bg-canvas',
           disabled && 'opacity-60',
         )}
       >

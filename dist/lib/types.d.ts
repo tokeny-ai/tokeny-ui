@@ -20,5 +20,5 @@ export interface BrandTokens {
         brandText?: string;
     };
 }
-export declare const BRAND_PRESETS: Record<'indigo' | 'amber' | 'teal' | 'violet' | 'rose', BrandTokens>;
+export declare const BRAND_PRESETS: Record<'blue' | 'indigo' | 'amber' | 'teal' | 'violet' | 'rose', BrandTokens>;
 export declare const CONTROL_HEIGHT: Record<Size, string>;

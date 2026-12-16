@@ -20,31 +20,31 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'border border-transparent bg-brand text-brand-foreground hover:bg-brand-hover active:bg-brand-deep active:scale-[0.985]',
+    'border border-transparent bg-brand text-brand-foreground hover:bg-brand-hover active:bg-brand-deep',
   secondary:
-    'border border-line-strong bg-surface text-fg hover:border-fg-dim hover:bg-subtle active:bg-muted/70 active:scale-[0.985] dark:bg-subtle dark:hover:bg-muted',
+    'border border-transparent bg-muted text-fg hover:bg-line/90 active:bg-line dark:bg-muted dark:text-fg dark:hover:bg-line-strong/70',
   outline:
-    'border border-brand/45 bg-transparent text-brand-text hover:bg-brand-soft/75 dark:border-brand-border dark:hover:bg-brand-soft/60 active:scale-[0.985]',
+    'border border-brand/60 bg-transparent text-brand-text hover:bg-brand-soft/60 dark:border-brand/70 dark:hover:bg-brand/15',
   soft:
-    'border border-brand-border/80 bg-brand-soft text-brand-text hover:bg-brand/15 dark:border-brand-border/85 dark:bg-brand-soft/90 dark:hover:bg-brand-soft active:scale-[0.985]',
+    'border border-transparent bg-brand-soft text-brand-text hover:bg-brand/15 dark:bg-brand/15 dark:hover:bg-brand/25',
   ghost:
-    'border border-transparent text-fg-secondary hover:bg-muted/90 hover:text-fg active:scale-[0.985]',
+    'border border-transparent bg-transparent text-fg-secondary hover:bg-muted hover:text-fg',
   danger:
-    'border border-transparent bg-red-600 text-white hover:bg-red-700 active:bg-red-800 active:scale-[0.985]',
+    'border border-transparent bg-[#F53F3F] text-white hover:bg-[#F76560] active:bg-[#CB272D] dark:bg-[#CB2634] dark:hover:bg-[#E03131] dark:active:bg-[#A1151E]',
   link:
     'h-auto border-transparent px-0 text-brand-text hover:text-brand-hover hover:underline underline-offset-4',
 };
 
 const BUTTON_SIZES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
-  md: 'h-9 px-3.5 text-[13px] gap-2',
-  lg: 'h-[42px] px-5 text-sm gap-2',
+  sm: 'h-tk-sm px-3 text-xs gap-1.5',
+  md: 'h-tk-md px-3.5 text-[13px] gap-2',
+  lg: 'h-tk-lg px-5 text-sm gap-2',
 };
 
 const BUTTON_SHAPES: Record<ButtonShape, Record<Size, string>> = {
-  default: { sm: 'rounded-lg', md: 'rounded-[9px]', lg: 'rounded-[11px]' },
+  default: { sm: 'rounded-lg', md: 'rounded-lg', lg: 'rounded-lg' },
   pill: { sm: 'rounded-full', md: 'rounded-full', lg: 'rounded-full' },
-  square: { sm: 'rounded-[4px]', md: 'rounded-[5px]', lg: 'rounded-[6px]' },
+  square: { sm: 'rounded-sm', md: 'rounded-sm', lg: 'rounded-sm' },
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -75,7 +75,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-semibold tracking-[-0.01em] transition-all duration-150',
+        'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-colors duration-150',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas',
         'disabled:pointer-events-none disabled:opacity-45',
         BUTTON_SIZES[resolvedSize],
@@ -108,9 +108,9 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const ICON_BTN_SIZES: Record<Size, string> = {
-  sm: 'h-8 w-8',
-  md: 'h-9 w-9',
-  lg: 'h-[42px] w-[42px]',
+  sm: 'h-tk-sm w-tk-sm',
+  md: 'h-tk-md w-tk-md',
+  lg: 'h-tk-lg w-tk-lg',
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -166,14 +166,14 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
 
 const GROUP_FIRST_RADIUS: Record<Size, string> = {
   sm: '[&>*:first-child]:rounded-l-lg [&>*:first-child_button]:rounded-l-lg',
-  md: '[&>*:first-child]:rounded-l-[9px] [&>*:first-child_button]:rounded-l-[9px]',
-  lg: '[&>*:first-child]:rounded-l-[11px] [&>*:first-child_button]:rounded-l-[11px]',
+  md: '[&>*:first-child]:rounded-l-lg [&>*:first-child_button]:rounded-l-lg',
+  lg: '[&>*:first-child]:rounded-l-lg [&>*:first-child_button]:rounded-l-lg',
 };
 
 const GROUP_LAST_RADIUS: Record<Size, string> = {
   sm: '[&>*:last-child]:rounded-r-lg [&>*:last-child_button]:rounded-r-lg',
-  md: '[&>*:last-child]:rounded-r-[9px] [&>*:last-child_button]:rounded-r-[9px]',
-  lg: '[&>*:last-child]:rounded-r-[11px] [&>*:last-child_button]:rounded-r-[11px]',
+  md: '[&>*:last-child]:rounded-r-lg [&>*:last-child_button]:rounded-r-lg',
+  lg: '[&>*:last-child]:rounded-r-lg [&>*:last-child_button]:rounded-r-lg',
 };
 
 export function ButtonGroup({

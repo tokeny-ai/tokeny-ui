@@ -8,13 +8,15 @@
 - Styles Entry: `import "@tokeny/ui/styles.css"` (Tailwind v3) or `@import "@tokeny/ui/v4.css"` (Tailwind v4)
 
 ## Mandatory Design Rules for AI Coding Agents
-1. Pure Flat Precision Studio aesthetic: NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows on flat buttons, cards, or tags.
-2. Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`) so Light & 5-tier Obsidian Dark themes stay automatically aligned.
-3. For multi-device workspaces (mobile/embedded/tablet/desktop), prefer `AdaptiveNavigationShell` instead of hand-wiring separate sidebars, rails, and bottom bars.
-4. For modals/forms that must work on mobile and embedded narrow panes, prefer `AdaptiveSheet` (auto BottomSheet on compact, Dialog on medium/expanded).
-5. For embedded or split-pane drawers, use `<Drawer contained />` or `AdaptiveNavigationShell` (defaults to `drawerScope="container"`).
-6. For business-embedded AI, wrap pages in `<AiWorkspaceProvider>`, expose selection via `useAiContext`, register safe frontend mutations via `useAiAction` (with `requiresApproval: true` for writes), mark AI-modified fields with `AiDraftHighlight`, and render structured agent responses with `AiBlockRenderer` (never raw HTML).
-7. Honor keyboard accessibility & CJK IME safety: use built-in `@tokeny/ui` inputs, Popover/FloatingSurface overlays, and `data-slot` / `data-state` attributes for verification.
+1. Pure Flat Neutral Enterprise aesthetic (Arco-calibrated): pure white light (`#FFFFFF` / `#F7F8FA` / `#F2F3F5`) and pure zero-blue charcoal dark (`#17171A` / `#232324` / `#2A2A2B` / `#2E2E30`) by default; NEVER add glossy `inset 0 1px 0` top bevel lines or `shadow-tk-brand` colored neon glows.
+2. Filled-neutral borderless controls by default (`bg-muted` with `border-transparent`, revealing crisp `border-brand` + `bg-surface` on focus) to eliminate nested box-in-box border clutter; reserve `1px` borders for structural cards, dialogs, and outline buttons.
+3. Use semantic design tokens (`bg-canvas`, `bg-surface`, `bg-subtle`, `bg-elevated`, `bg-muted`, `text-fg`, `text-fg-secondary`, `text-fg-muted`, `border-line`, `bg-brand`, `bg-brand-soft`, `text-brand-text`) so all Light/Dark surfaces stay aligned.
+4. For multi-device workspaces (mobile/embedded/tablet/desktop), prefer `AdaptiveNavigationShell` instead of hand-wiring separate sidebars, rails, and bottom bars.
+5. For modals/forms that must work on mobile and embedded narrow panes, prefer `AdaptiveSheet` (auto BottomSheet on compact, Dialog on medium/expanded).
+6. For embedded or split-pane drawers, use `<Drawer contained />` or `AdaptiveNavigationShell` (defaults to `drawerScope="container"`).
+7. For conversational AI assistants, use `<AiAssistantShell>` + `<AiPanel>` (DiagramForge 3-state standard: floating FAB launcher -> floating window <-> resizable right-docked sidebar with zero-remount switching, 44px multi-session header, borderless AI prose stream, collapsible thinking/tool rows, and all-in-one bottom composer).
+8. For business-embedded AI, wrap pages in `<AiWorkspaceProvider>`, expose selection via `useAiContext`, register safe frontend mutations via `useAiAction` (with `requiresApproval: true` for writes), mark AI-modified fields with `AiDraftHighlight`, and render structured agent responses with `AiBlockRenderer` (never raw HTML).
+9. Honor keyboard accessibility & CJK IME safety: use built-in `@tokeny/ui` inputs, Popover/FloatingSurface overlays, and `data-slot` / `data-state` attributes for verification.
 
 ## Anti-Patterns (Do NOT Emit)
 - Avoid: Hand-writing raw `<div className="fixed inset-0 bg-black/50">` modals -> Use: `Dialog`, `ConfirmDialog`, `PromptDialog`, `Drawer`, or `AdaptiveSheet`
@@ -23,32 +25,38 @@
 - Avoid: Isolated AI chat sidebar with duplicated context props everywhere -> Use: `<AiWorkspaceProvider>` + `useAiContext` + `useAiAction` + `<AiApprovalBar />`
 - Avoid: Glossy bevel shadows or neon brand drop shadows on flat surfaces -> Use: 1px borders (`border-line`) + 5-tier tonal surface contrast (`canvas` -> `surface` -> `subtle` -> `elevated` -> `muted`)
 
+## Theme System & Visual Theme Editor (`ThemeProvider` + `ThemeEditor` + `ThemeCustomizer`)
+- Full `ThemeConfig` dimensions: `name`, `mode` (light/dark/system), `brandPreset` (6 presets: blue #165DFF default, indigo, amber, teal, violet, rose) or `accentHex` (any #HEX auto-calibrated for Light & Dark), `surface` (neutral default, studio, zinc, stone, midnight) + optional `surfaceOverrides` per mode, `radius` (0/4/6/8/12px) or `customRadiusPx` (0-16px), `density` or `customControlHeightPx` / `customCardPaddingPx`, `borderStyle`, `elevation`, `font` or `customFontFamily`, `motion`, `size`.
+- Named 1-click presets (`THEME_PRESETS`): `tokeny` (Arco-calibrated default), `linear`, `paper`, `blueprint`, `cloud`.
+- Full visual studio `<ThemeEditor />` with live multi-scene preview, WCAG 2.1 contrast check, JSON import (`parseThemeConfigFile`), and 1-click config file export (`formatThemeJson`, `formatThemeCss`, `formatThemeTs`, `downloadThemeFile`).
+
 ## Semantic Surface & Color Hierarchy
 - Elevation tiers (Light Porcelain / Dark 5-tier Obsidian): `bg-canvas` -> `bg-surface` -> `bg-subtle` -> `bg-elevated` -> `bg-muted`
 - Typography: `text-fg` (primary), `text-fg-secondary`, `text-fg-muted`, `text-fg-dim`
 - Borders: `border-line`, `border-line-strong`
 - Brand: `bg-brand`, `bg-brand-soft`, `text-brand`, `text-brand-text` (auto-calibrated Light/Dark foreground for all 5 presets — never hardcode `dark:text-indigo-*`), `border-brand-border`, `text-brand-foreground`
 
-## Exported Components (117)
+## Exported Components (120)
 - **Adaptive & Mobile**: AdaptiveNavigationShell, AdaptiveSheet, BottomNavigationBar, BottomSheet, NavigationRail
-- **AI & Copilot**: AiApprovalBar, AiBlockRenderer, AiCopilotHeader, AiDraftHighlight, AiGhostInput, AiImagePanel, AiPanel, AiPromptBar, AiProposalCard, AiSelectionToolbar, AiSettingsDrawer, AiThoughtChain, AiWorkspaceProvider
+- **AI & Copilot**: AiApprovalBar, AiAssistantShell, AiBlockRenderer, AiCopilotHeader, AiDraftHighlight, AiGhostInput, AiImagePanel, AiPanel, AiPromptBar, AiProposalCard, AiSelectionToolbar, AiSettingsDrawer, AiThoughtChain, AiWorkspaceProvider
 - **Data Display**: Alert, Avatar, AvatarGroup, Banner, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Collapse, DataTable, Descriptions, EmptyState, ImagePreview, Progress, Result, Skeleton, Statistic, Timeline, Tree, Upload
 - **Data Entry**: Calendar, Checkbox, CheckboxGroup, ColorPicker, DatePicker, DateRangePicker, FormField, Input, NumberInput, OtpInput, RadioGroup, Rate, Select, Slider, Switch, TagInput, Textarea, TimePicker
 - **Editor & Canvas**: EditorStatusBar, FindBar, LayerTree, PropertyRow, PropertySection, ProSlider, ShortcutsModal, StatusBarItem, ZoomControlBar
 - **Feedback & Overlay**: CommandPalette, ConfirmDialog, Dialog, Drawer, DropdownMenu, ErrorBoundary, FloatingSurface, Popconfirm, Popover, PromptDialog, ToastProvider, ToastViewport, Tooltip
-- **Foundation**: ThemeProvider
+- **Foundation**: ThemeCustomizer, ThemeEditor, ThemeProvider
 - **General**: Badge, Button, ButtonGroup, CheckableTag, ConnectTokenyButton, CountBadge, IconButton, Tag
 - **Layout**: CodeBlock, CopyableText, Divider, Kbd, Splitter
 - **Navigation**: Breadcrumb, ContextMenu, Pagination, Segmented, Steps, Tabs
 - **Tokeny Ecosystem**: AppSwitcher, CreditsPill, EditorShell, InviteLinkPanel, KanbanBoard, LandingHeader, MemberPicker, NotificationCenter, QuotaPromptCard, ResourceCard, SpaceSwitcher, SsoLoginGate, TemplateGallery, TokenyLogoMark, TokenyUserMenu, UserPill, WorkspaceShell
 
-## Exported Hooks (10)
+## Exported Hooks (11)
 - `useAiAction`: `<TArgs extends Record<string, unknown> = Record<string, unknown>>(action: AiWorkspaceAction<TArgs>, enabled?: boolean): void` — 向当前 AiWorkspace 注册一个可被 AI Agent / 生成式卡片调用的安全前端动作。 自动使用稳定 ref 持有最新 handler 与 parameters，调用方直接传内联字面量也不会触发重复注册。
 - `useAiContext`: `(entry: AiWorkspaceContextEntry | null | undefined, enabled?: boolean): void` — 声明当前业务组件暴露给 AI 的上下文（如当前选中节点、表格勾选行、编辑段落）。 组件挂载时自动注册，字段变化时实时同步，卸载时自动清理； 自动对内联 data 对象/数组做结构稳定性对比，调用方无需手动 useMemo。
 - `useAiWorkspace`: `(): AiWorkspaceValue` — 读取 AiWorkspace 上下文（必须在 AiWorkspaceProvider 内部使用）
 - `useAiWorkspaceOptional`: `(): AiWorkspaceValue | null` — 读取可选的 AiWorkspace 上下文（在 Provider 外安全返回 null）
 - `useContainerSizeClass`: `(ref: RefObject<HTMLElement | null>, fallbackToWindow?: boolean, breakpoints?: WindowBreakpoints | undefined): WindowSizeInfo` — 容器级自适应 Hook（基于 ResizeObserver）： 专为嵌入 Tokeny 桌面端/侧栏预览或分栏容器设计，即使外层浏览器宽 1920px， 只要当前容器只有 460px 宽，也能精准识别为 `compact`。
 - `useEscapeStack`: `(active: boolean, onEscape: () => void, priority?: number): void` — Coordinates Escape-key handling across nested modals, drawers, popovers, and context menus. Higher priority (or later registration at equal priority) consumes Escape first so inner menus close without dismissing outer dialogs.
+- `usePersistedTheme`: `(storageKey?: string, initialOverrides?: Partial<ThemeConfig> | undefined): { config: ThemeConfig; setConfig: Dispatch<SetStateAction<ThemeConfig>>; updateConfig: (patch: Partial<...>) => void; applyPreset: (presetId: ThemePresetKey) => void; resetConfig: () => void; }`
 - `useToast`: `(): ToastContextValue`
 - `useTokenyTheme`: `(): ThemeContextValue`
 - `useWheelZoom`: `(containerRef: RefObject<HTMLElement | null>, setZoom: Dispatch<SetStateAction<number>>, options?: { min?: number | undefined; max?: number | undefined; enabled?: boolean | undefined; }): void`

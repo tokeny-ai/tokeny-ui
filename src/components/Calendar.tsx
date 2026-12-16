@@ -397,9 +397,9 @@ export function Calendar({
 }
 
 const PICKER_BOX_SIZES: Record<Size, string> = {
-  sm: 'h-8 px-2.5 text-xs gap-1.5 rounded-lg shadow-tk-inset',
-  md: 'h-9 px-3 text-[13px] gap-2 rounded-[9px] shadow-tk-inset',
-  lg: 'h-[42px] px-3.5 text-sm gap-2 rounded-[11px] shadow-tk-inset',
+  sm: 'h-tk-sm px-2.5 text-xs gap-1.5 rounded-lg',
+  md: 'h-tk-md px-3 text-[13px] gap-2 rounded-lg',
+  lg: 'h-tk-lg px-3.5 text-sm gap-2 rounded-lg',
 };
 
 export interface DatePickerProps {
@@ -484,12 +484,12 @@ export function DatePicker({
       <div
         ref={triggerRef}
         className={cn(
-          'flex w-full min-w-[132px] items-center border bg-surface text-fg transition-all duration-150',
+          'flex w-full min-w-[132px] items-center border text-fg transition-colors duration-150',
           open
-            ? 'border-brand ring-2 ring-brand/20'
+            ? 'border-brand bg-surface'
             : error
-              ? 'border-red-400 dark:border-red-500/70'
-              : 'border-line-strong hover:border-fg-dim',
+              ? 'border-transparent bg-red-500/[0.08] hover:bg-red-500/[0.12] dark:bg-red-500/[0.12]'
+              : 'border-transparent bg-muted hover:bg-line/70',
           disabled && 'cursor-not-allowed bg-subtle opacity-55',
           PICKER_BOX_SIZES[resolvedSize],
         )}
@@ -733,12 +733,12 @@ export function DateRangePicker({
       <div
         ref={triggerRef}
         className={cn(
-          'flex w-full min-w-[260px] items-center border bg-surface text-fg transition-all duration-150',
+          'flex w-full min-w-[260px] items-center border text-fg transition-colors duration-150',
           open
-            ? 'border-brand ring-2 ring-brand/20'
+            ? 'border-brand bg-surface'
             : error
-              ? 'border-red-400 dark:border-red-500/70'
-              : 'border-line-strong hover:border-fg-dim',
+              ? 'border-transparent bg-red-500/[0.08] hover:bg-red-500/[0.12] dark:bg-red-500/[0.12]'
+              : 'border-transparent bg-muted hover:bg-line/70',
           disabled && 'cursor-not-allowed bg-subtle opacity-55',
           PICKER_BOX_SIZES[resolvedSize],
         )}
@@ -968,12 +968,12 @@ export function TimePicker({
       <div
         ref={triggerRef}
         className={cn(
-          'flex w-full min-w-[140px] items-center border bg-surface text-fg transition-all duration-150',
+          'flex w-full min-w-[140px] items-center border text-fg transition-colors duration-150',
           open
-            ? 'border-brand ring-2 ring-brand/20'
+            ? 'border-brand bg-surface'
             : error
-              ? 'border-red-400'
-              : 'border-line-strong hover:border-fg-dim',
+              ? 'border-transparent bg-red-500/[0.08] hover:bg-red-500/[0.12] dark:bg-red-500/[0.12]'
+              : 'border-transparent bg-muted hover:bg-line/70',
           disabled && 'cursor-not-allowed bg-subtle opacity-55',
           PICKER_BOX_SIZES[resolvedSize],
         )}

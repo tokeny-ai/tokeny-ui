@@ -112,7 +112,7 @@ export function Dialog({
         </div>
       )}
       {!hideHeader && (
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-tk-panel py-[calc(var(--tkui-pad-panel)*0.75)]">
           <div className="flex min-w-0 items-start gap-3">
             {tone !== 'default' && (
               <span
@@ -148,7 +148,7 @@ export function Dialog({
       )}
       <div
         className={cn(
-          'min-h-0 flex-1 max-h-[78dvh] overflow-y-auto px-5 py-5 tk-scrollbar tk-scrollbar-stable',
+          'min-h-0 flex-1 max-h-[78dvh] overflow-y-auto p-tk-panel tk-scrollbar tk-scrollbar-stable',
           bodyClassName,
         )}
       >
@@ -157,7 +157,7 @@ export function Dialog({
       {footer && (
         <div
           className={cn(
-            'flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5',
+            'flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-tk-panel py-[calc(var(--tkui-pad-panel)*0.68)]',
             asSheet && 'pb-[max(0.85rem,env(safe-area-inset-bottom))]',
           )}
         >
@@ -485,7 +485,7 @@ export function Drawer({
 
   const drawerInner = (
     <>
-      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4">
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-tk-panel py-[calc(var(--tkui-pad-panel)*0.75)]">
         <div className="min-w-0">
           <h2 id={titleId} className="tk-heading-balance text-base font-bold text-fg">
             {title}
@@ -503,11 +503,11 @@ export function Drawer({
           </IconButton>
         </div>
       </header>
-      <div className={cn('min-h-0 flex-1 overflow-y-auto px-5 py-5 tk-scrollbar tk-scrollbar-stable', bodyClassName)}>
+      <div className={cn('min-h-0 flex-1 overflow-y-auto p-tk-panel tk-scrollbar tk-scrollbar-stable', bodyClassName)}>
         {children}
       </div>
       {footer && (
-        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-5 py-3.5 pb-[max(0.85rem,env(safe-area-inset-bottom))]">
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-tk-panel py-[calc(var(--tkui-pad-panel)*0.68)] pb-[max(0.85rem,env(safe-area-inset-bottom))]">
           {footer}
         </footer>
       )}

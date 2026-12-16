@@ -53,6 +53,8 @@ export interface AiCopilotHeaderProps {
   showSettings?: boolean;
   settingsOpen?: boolean;
   needsSetup?: boolean;
+  /** 可选头部右侧扩展插槽（如紧凑型 CreditsPill 积分胶囊） */
+  headerExtra?: ReactNode;
   onSwitchSession: (id: string) => void;
   onCreateSession: () => void;
   onRenameSession?: (id: string, nextTitle: string) => void;
@@ -74,6 +76,7 @@ export function AiCopilotHeader({
   showSettings = false,
   settingsOpen = false,
   needsSetup = false,
+  headerExtra,
   onSwitchSession,
   onCreateSession,
   onRenameSession,
@@ -144,7 +147,8 @@ export function AiCopilotHeader({
         </button>
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-1">
+        {headerExtra}
         <button
           type="button"
           data-testid="agent-new-session-btn"

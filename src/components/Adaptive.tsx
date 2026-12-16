@@ -490,6 +490,7 @@ export function BottomSheet({
       data-testid={testId}
       data-dialog-variant="sheet"
       data-sheet-height={height}
+      data-dragging={dragging ? 'true' : undefined}
       style={
         dragging
           ? { transform: `translateY(${dragY}px)`, transition: 'none' }
@@ -853,10 +854,10 @@ export function AdaptiveNavigationShell({
                     aria-current={active ? 'page' : undefined}
                     onClick={() => handleSidebarItemClick(item)}
                     className={cn(
-                      'flex h-9 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
+                      'flex h-9 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
                       active
-                        ? 'bg-brand-soft/80 font-semibold text-brand-text dark:bg-brand/20'
-                        : 'text-fg-secondary hover:bg-muted hover:text-fg',
+                        ? 'bg-muted font-medium text-brand-text'
+                        : 'font-normal text-fg-secondary hover:bg-subtle hover:text-fg',
                       item.disabled && 'cursor-not-allowed opacity-45',
                     )}
                   >

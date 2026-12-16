@@ -1055,6 +1055,7 @@ export function EcosystemDemoSection({ id }: { id: string }) {
       );
     }
 
+    case 'theme-system':
     case 'ai-embedded':
     case 'ai-generative-ui':
       return <AiNativeDemoSection id={id} />;
